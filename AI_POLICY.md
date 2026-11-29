@@ -52,6 +52,10 @@ This means that for new or infrequent contributors, we may refuse reviews of PRs
 We look for a high-level description and motivation of what a PR will include.
 We do not recommend opening PRs without having had a discussion with a member of the [Core Developer team](https://www.mdanalysis.org/pages/governance/#mdanalysis-core-developers) on an associated issue.
 
+An issue that was discovered by an LLM or LLM-driven fuzzer may be considered low priority if the real world use case isn't fully clear.
+Whenever possible, make the real-world relevance of a problem or a proposed feature clear and describe in detail how it was encountered, what barriers it creates, or which gaps patching the bug or implementing the feature will close.
+
+
 ## Policy details
 
 Contributors that use AI tools must follow the policy described in this document.
