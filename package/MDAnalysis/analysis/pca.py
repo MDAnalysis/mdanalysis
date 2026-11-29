@@ -354,12 +354,10 @@ class PCA(AnalysisBase):
             )
         self.cov /= self.n_frames - 1
         del self._frame_data
-        # covariance matrix is symmetric and real-valued by
-        # construction, so we can use faster eigh
-        eigenvals, eigenvects = np.linalg.eigh(self.cov)
-        # eigh returns ascending order; reverse for descending
-        self._variance = eigenvals[::-1]
-        self._p_components = eigenvects[:, ::-1]
+        e_vals, e_vects = np.linalg.eigh(self.cov)
+        self._variance = e_vals[::-1]
+        # f-order helps performance of downstream matmuls
+        self._p_components = np.asfortranarray(e_vects[:, ::-1])
         self._calculated = True
         self.n_components = self._n_components
 

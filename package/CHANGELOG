@@ -14,14 +14,103 @@ The rules for this file:
 
 
 -------------------------------------------------------------------------------
-??/??/?? IAlibay, orbeckst, marinegor, tylerjereddy, ljwoods2, marinegor,
+??/??/?? IAlibay, sumitsaraswat362, BradyAJohnston, carlosvega, erikfransson,
+         orbeckst, jberg5
+
+ * 2.12.0
+
+Fixes
+ * PCA now uses `eigh`, which fixes complex-valued `variance` and `p_components`
+   on numpy 2.5 and later (issue #5351). It also lowers memory use and
+   speeds up `run()` and `transform()`. Eigenvector signs may differ.
+ * reduced resident memory (RSS) of the NCDF (Amber) file reader when used with
+   `mmap=True` (default for files on disk): on Linux, it no longer grows the RSS
+   towards the size of the whole trajectory file. Not changed on macOS (where
+   growth is file cache that is reclaimed under memory pressure) and Windows.
+   (issue #5541, Discussion #4792, see PR #5463 for details).
+
+Enhancements
+ * Improved PCA performance by computing covariance matrix via batched BLAS matrix
+   multiply instead of per-frame outer product accumulation (PR #5352)
+ * Added the `compute_pairs_only` keyword to `analysis.contacts.Contacts` to
+   evaluate only the reference contact pairs instead of the full distance
+   matrix, as a performance option; the default is unchanged
+   (Issue #5517, PR #5515)
+ * Added `chain` selection keyword as an alias of `chainID`, also usable in
+   `same chain as` selections
+ * InterRDF and InterRDF_s now expose computed average box volume and densities
+   as results.box_volume, results.normalization_density, and (for InterRDF)
+   results.density_1 and results.density_2 when norm is "rdf" or "density"
+   (Issue #5362, PR #5482)
+
+Changes
+ * Type hints now use PEP 604 syntax (``X | None``, ``A | B``) instead of
+   ``typing.Optional``/``typing.Union``; parameters that default to ``None``
+   are annotated as optional and their docstrings updated to match.
+   `lib.distances.apply_PBC` no longer defaults ``box`` to ``None`` (it was
+   always required) and ``return_distances`` in the capped distance functions
+   is annotated as ``bool`` (PR #5531)
+
+Deprecations
+
+
+10/21/26 IAlibay, orbeckst, marinegor, tylerjereddy, ljwoods2,
          spyke7, talagayev, tanii1125, BradyAJohnston, hejamu, jeremyleung521,
          harshitgajjela-droid, kunjsinha, aygarwal, jauy123, Dreamstick9,
-         ollyfutur, Amarendra22, charity-g, ParthUppal523, jberg5
+         ollyfutur, Amarendra22, charity-g, ParthUppal523, apoorva-01, RMeli,
+         raulloiscuns, Aryaman-Chaudhri, sici17, AkshitBoora
 
  * 2.11.0
 
 Fixes
+ * Fixed PBC handling in triclinic boxes in `_triclinic_pbc()` (used by
+   `distances.apply_PBC()`) and `lib.nsgrid.NSGrid` (used by `capped_distance`
+   and `self_capped_distance`):
+   - `apply_PBC()`, `AtomGroup.wrap()`/`pack_into_box()`, `center*(wrap=True)`,
+     `AtomGroup.unwrap()` with `reference="com"`/`"cog"` and the
+     `transformations.wrap` transformation could leave atoms (or compound
+     centers) outside the primary unit cell in boxes with both b_x and c_y
+     non-zero (e.g. truncated octahedra); they were shifted by whole box
+     vectors, so periodic distances were unaffected, but results that depend on
+     absolute wrapped positions (e.g. dipole moments, densities, written
+     coordinates) may change.
+   - `capped_distance()` and `self_capped_distance()` with the `nsgrid` or
+     `pkdtree` methods (and hence bond guessing, distance-based selections)
+     could miss pairs within the cutoff; `nsgrid` was affected in triclinic
+     boxes with two or more non-90º angles (e.g. rhombic dodecahedron),
+     `pkdtree` in boxes with both b_x and c_y non-zero (e.g. truncated
+     octahedron).
+   (Issue #4906, PR #5496)
+ * `InterRDF_s` with a parallel backend returned wrong counts for one
+   pair of groups and failed for more than two (`nested_array_sum`
+   summed exactly two pairs) (Issue #5496, PR #5497)
+ * Fixed `HydrogenBondAutoCorrel.run()` returning NaN when a run starts
+   without hydrogen bonds. Such runs are now skipped with a RuntimeWarning,
+   and a ValueError is raised if all runs are skipped (Issue #5483, PR #5492)
+ * `GNMAnalysis` silently and wrongly reduced the split `eigenvectors` array
+   via hstack instead of vstack when using multiprocessing, and would raise
+   an error with uneven split of frames across workers (Issue #5494, PR #5495)
+ * `AnalysisBase.run()` now interprets NumPy boolean arrays passed to `frames`
+   as frame masks instead of integer frame indices (Issue #5472)
+ * Mass (u) has been added to MDAnalysis base units and clarified that physical
+   constants use CODATA 2010 values (Issue #3944, PR #5439)
+ * Added `.gitattributes` to enforce LF (\n) as line endings and renormalized
+   existing files to conform (Issue #5315, PR #5446)
+ * `AtomGroup.rotate()` and the `rotateby` trajectory transformation now
+   also rotate velocities and forces besides positions. This also affects
+   `MDAnalysis.analysis.align.alignto()` and `AlignTraj`, since they
+   apply their fit via `AtomGroup.rotate()`. Note: this changes existing
+   behavior, as velocities/forces were previously left untouched by
+   rotation. (Issue #5421, PR #5452)
+ * Fix FileLock tests for XTC and TRR: lock file is no longer removed (#5382)
+ * InterRDF now correctly returns bins in parallel (PR #5344)
+ * `Merge()` no longer raises a TypeError on Universes that have a `cmaps`
+   attribute; cmaps are now combined like the other connection attributes
+   (bonds, angles, dihedrals, impropers) (Issue #3672).
+ * The `principal_axes` method in :class:`Masses` now uses
+   `np.linalg.eigh` instead of `np.linalg.eig`, improving numerical
+   stability. This may lead to slightly different results from previous
+   version of MDAnalysis (#5403, PR #5404).
  * `MDAnalysis.analysis.nucleicacids.WatsonCrickDist`, `MinorPairDist`,
    and `MajorPairDist` now match residue names against the full resname
    instead of only the first character, fixing incorrect behaviour with
@@ -60,6 +149,13 @@ Fixes
    DSSP by porting upstream PyDSSP 0.9.1 fix (Issue #4913)
 
 Enhancements
+ * Add reading single-frame files from mmCIF, also known as PDBx format, using
+   crystallographic library `gemmi` as a backend (Issue #2367 and extension of
+   #4303, also solves #5089, PR #4712).
+ * Added ASV benchmark for XYZ trajectory reading (PR #5441)
+ * Added ASV benchmark for PDB trajectory reading (PR #5394)
+ * Read Linear Angle bonded interaction entries from GROMACS TPR files and
+   add the angles to the topology (Issue #5361, PR #5372)
  * Enables parallelization for analysis.atomicdistances.AtomicDistances
    (Issue #4662, PR #4822)
  * DSSP uses ``capped_distance`` and ``calc_bonds`` for faster distance
@@ -80,25 +176,23 @@ Enhancements
  * Added new function `MDAnalysis.fetch.from_PDB` to download structure files from wwPDB
    using `pooch` as optional dependency (Issue #4907, PR #4943)
  * Added benchmarks for package.MDAnalysis.analysis.msd.EinsteinMSD (PR #5277)
- * Improved PCA performance by computing covariance matrix via batched BLAS matrix
-   multiply instead of per-frame outer product accumulation, and using
-   symmetric eigendecomposition (eigh) instead of general eig (PR #5352)
  * Improved performance of `AtomGroup.wrap()` with compounds (PR #5220)
  * Adds support for parsing `.tpr` files produced by GROMACS 2026.0
  * Enables parallelization for analysis.diffusionmap.DistanceMatrix
    (Issue #4679, PR #4745)
+ * TPRReader now reads box vectors from TPR files and exposes them as
+   ``Universe.dimensions`` (Issue #5375)
 
 Changes
  * The msd.py inside analysis is changed, and ProgressBar is implemented inside
    _conclude_simple and _conclude_fft functions instead of tqdm (Issue #5144, PR #5153)
 
-Deprecations
-
 
 10/18/25 IAlibay, orbeckst, BHM-Bob, TRY-ER, Abdulrahman-PROG, pbuslaev,
          yuxuanzhuang, yuyuan871111, tanishy7777, tulga-rdn, Gareth-elliott,
          hmacdope, tylerjereddy, cbouy, talagayev, DrDomenicoMarson, amruthesht,
-         p-j-smith, gitzhangch, raulloiscuns
+         p-j-smith, gitzhangch, raulloiscuns, lexi-x, namiroues, jpkrowe, schuhmc,
+         gitsirsha, Pradyumn-cloud
 
  * 2.10.0
 
@@ -171,7 +265,6 @@ Enhancements
    MDAnalysisTest.util (PR #5038)
  * Enables parallelization for `analysis.polymer.PersistenceLength` (Issue #4671, PR #5074)
 
-
 Changes
  * Output precision for LAMMPS Data files set to 10 decimals (PR #5053)
  * Support for Python 3.10 was removed, in line with SPEC0 (PR #5121).
@@ -181,7 +274,6 @@ Changes
  * Removed undocumented and unused attribute
    `analysis.lineardensity.LinearDensity.totalmass` (PR #5007)
  * Remove `default` channel from RTD conda env. (Issue # 5036, PR # 5037)
-
 
 Deprecations
  * The RDKit converter parameter `NoImplicit` has been deprecated in favour of
@@ -237,6 +329,8 @@ Changes
  * 2.8.0
 
 Fixes
+ * Fix `test_imd.py` test failures after imdclient 0.2.4
+   increased default timeout by ensuring EOF sent (Issue #5442, PR #5443)
  * Allows bond/angle/dihedral connectivity to be guessed additively with
    `to_guess`, and as a replacement of existing values with `force_guess`.
    Also updates cached bond attributes when updating bonds. (Issue #4759, PR #4761)
