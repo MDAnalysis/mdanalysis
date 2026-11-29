@@ -303,7 +303,7 @@ class DSSP(AnalysisBase):
        forbidden to participate in the hydrogen bond network). Previous version could yield
        wrong assignment of prolines.
 
-    .. versionchanged:: 2.11.0
+    .. versionchanged:: 2.12.0
        Residues that start a chain (the first residue, and every residue whose
        N atom is more than 2.5 Å from the C atom of the residue before it, the
        start of another chain or a gap) are no hydrogen bond donors, as in
