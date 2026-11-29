@@ -94,6 +94,9 @@ Code reviewers may ask you to explicitly confirm that your code does not infring
 
 All code merged into MDAnalysis repositories must be reviewed by a human reviewer. Instructions / suggestions from human reviewers always take precedence over those of non-human reviewers.
 
+Scientific code has to be correct and if we lack human expertise to to assess or validate the code then we cannot include it.
+For example, contributions that provide speedups at the price of code obfuscation, may fail to attract a reviewer and may then be rejected; additionaly, code has to be maintainable by humans, so it's the contributor's responsibility to produce human-readable code.
+
 
 ### 6. Consequences for failure to comply to this policy
 
