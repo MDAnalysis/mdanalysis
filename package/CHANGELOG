@@ -150,7 +150,7 @@ Enhancements
  * DSSP finds the hydrogens of all residues with one selection instead of
    one per residue, so constructing DSSP is 30-50x faster, and fills in
    hydrogen positions without a loop over residues for
-   ``guess_hydrogens=False`` (PR #XXXX)
+   ``guess_hydrogens=False`` (PR #5504)
  * Add reading single-frame files from mmCIF, also known as PDBx format, using
    crystallographic library `gemmi` as a backend (Issue #2367 and extension of
    #4303, also solves #5089, PR #4712).
