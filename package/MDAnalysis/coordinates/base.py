@@ -647,9 +647,8 @@ class _Readermeta(abc.ABCMeta):
 
     # Auto register upon class creation
     def __init__(cls, name, bases, classdict):
-        type.__init__(
-            type, name, bases, classdict
-        )  # pylint: disable=non-parent-init-called
+        # pylint: disable-next=non-parent-init-called
+        type.__init__(type, name, bases, classdict)
         try:
             fmt = asiterable(classdict["format"])
         except KeyError:
@@ -903,9 +902,7 @@ class ProtoReader(IOBase, metaclass=_Readermeta):
 
     def _read_frame_with_aux(self, frame):
         """Move to *frame*, updating ts with trajectory, transformations and auxiliary data."""
-        ts = self._read_frame(
-            frame
-        )  # pylint: disable=assignment-from-no-return
+        ts = self._read_frame(frame)
         for aux in self.aux_list:
             ts = self._auxs[aux].update_ts(ts)
 
