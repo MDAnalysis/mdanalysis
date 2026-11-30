@@ -77,6 +77,7 @@ Classes
    :inherited-members:
 
 """
+
 import numpy as np
 import warnings
 import logging
@@ -256,8 +257,7 @@ class PDBParser(TopologyReaderBase):
             )
         except RuntimeError:
             warnings.warn(
-                "CONECT records was corrupt, "
-                "bonds will not be parsed"
+                "CONECT records was corrupt, " "bonds will not be parsed"
             )
         else:
             # Issue 2832: don't append Bonds if there are no bonds
@@ -339,7 +339,9 @@ class PDBParser(TopologyReaderBase):
                     icodes.append(line[26:27].strip())
 
                 occupancies.append(float_or_default(line[54:60], 0.0))
-                tempfactors.append(float_or_default(line[60:66], 1.0))  # AKA bfactor
+                tempfactors.append(
+                    float_or_default(line[60:66], 1.0)
+                )  # AKA bfactor
 
                 segids.append(line[72:76].strip())
 
@@ -495,7 +497,8 @@ class PDBParser(TopologyReaderBase):
         # If the serials wrapped, this won't work
         if self._wrapped_serials:
             warnings.warn(
-                "Invalid atom serials were present, bonds will not" " be parsed"
+                "Invalid atom serials were present, bonds will not"
+                " be parsed"
             )
             raise AttributeError  # gets caught in parse
 
@@ -560,5 +563,7 @@ def _parse_conect(conect):
         warnings.warn("Found CONECT record with single entry, ignoring this")
         return atom_id, []  # return empty list to allow iteration over nothing
 
-    bond_atoms = (int(conect[11 + i * 5 : 16 + i * 5]) for i in range(n_bond_atoms))
+    bond_atoms = (
+        int(conect[11 + i * 5 : 16 + i * 5]) for i in range(n_bond_atoms)
+    )
     return atom_id, bond_atoms
