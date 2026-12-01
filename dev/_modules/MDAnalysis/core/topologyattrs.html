@@ -390,18 +390,14 @@
         <span class="p">)</span>
         <span class="k">raise</span> <span class="n">NoDataError</span><span class="p">(</span><span class="n">message</span><span class="p">)</span>
 
-    <span class="n">annotation</span> <span class="o">=</span> <span class="n">textwrap</span><span class="o">.</span><span class="n">dedent</span><span class="p">(</span>
-<span class="w">        </span><span class="sd">"""\</span>
-<span class="sd">        .. note::</span>
+    <span class="n">annotation</span> <span class="o">=</span> <span class="n">textwrap</span><span class="o">.</span><span class="n">dedent</span><span class="p">(</span><span class="s2">"""</span><span class="se">\</span>
+<span class="s2">        .. note::</span>
 
-<span class="sd">          This requires the underlying topology to have {}. Otherwise, a</span>
-<span class="sd">          :exc:`~MDAnalysis.exceptions.NoDataError` is raised.</span>
+<span class="s2">          This requires the underlying topology to have </span><span class="si">{}</span><span class="s2">. Otherwise, a</span>
+<span class="s2">          :exc:`~MDAnalysis.exceptions.NoDataError` is raised.</span>
 
 
-<span class="sd">    """</span><span class="o">.</span><span class="n">format</span><span class="p">(</span>
-            <span class="n">attribute_name</span>
-        <span class="p">)</span>
-    <span class="p">)</span>
+<span class="s2">    """</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">attribute_name</span><span class="p">))</span>
     <span class="c1"># The original docstring is assumed to be formatted with black</span>
     <span class="c1"># (i.e., *all text* lines are already indented, the first line</span>
     <span class="c1"># is a triple quote followed by newline)</span>
@@ -2274,7 +2270,7 @@
                 <span class="n">recenteredpos</span> <span class="o">=</span> <span class="n">atomgroup</span><span class="o">.</span><span class="n">positions</span> <span class="o">-</span> <span class="n">com</span>
             <span class="n">eig_vals</span> <span class="o">=</span> <span class="n">_gyration</span><span class="p">(</span><span class="n">recenteredpos</span><span class="p">,</span> <span class="n">masses</span><span class="p">)</span>
         <span class="k">else</span><span class="p">:</span>
-            <span class="p">(</span><span class="n">atom_masks</span><span class="p">,</span> <span class="n">compound_masks</span><span class="p">,</span> <span class="n">n_compounds</span><span class="p">)</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="n">atom_masks</span><span class="p">,</span> <span class="n">compound_masks</span><span class="p">,</span> <span class="n">n_compounds</span> <span class="o">=</span> <span class="p">(</span>
                 <span class="n">atomgroup</span><span class="o">.</span><span class="n">_split_by_compound_indices</span><span class="p">(</span><span class="n">compound</span><span class="p">)</span>
             <span class="p">)</span>
 
@@ -2765,7 +2761,7 @@
                 <span class="s2">"ij,ij-&gt;j"</span><span class="p">,</span> <span class="n">recenteredpos</span><span class="p">,</span> <span class="n">charges</span><span class="p">[:,</span> <span class="n">np</span><span class="o">.</span><span class="n">newaxis</span><span class="p">]</span>
             <span class="p">)</span>
         <span class="k">else</span><span class="p">:</span>
-            <span class="p">(</span><span class="n">atom_masks</span><span class="p">,</span> <span class="n">compound_masks</span><span class="p">,</span> <span class="n">n_compounds</span><span class="p">)</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="n">atom_masks</span><span class="p">,</span> <span class="n">compound_masks</span><span class="p">,</span> <span class="n">n_compounds</span> <span class="o">=</span> <span class="p">(</span>
                 <span class="n">atomgroup</span><span class="o">.</span><span class="n">_split_by_compound_indices</span><span class="p">(</span><span class="n">compound</span><span class="p">)</span>
             <span class="p">)</span>
 
@@ -2982,7 +2978,7 @@
                 <span class="n">recenteredpos</span> <span class="o">=</span> <span class="n">atomgroup</span><span class="o">.</span><span class="n">positions</span> <span class="o">-</span> <span class="n">ref</span>
             <span class="n">quad_tensor</span> <span class="o">=</span> <span class="n">__quadrupole_tensor</span><span class="p">(</span><span class="n">recenteredpos</span><span class="p">,</span> <span class="n">charges</span><span class="p">)</span>
         <span class="k">else</span><span class="p">:</span>
-            <span class="p">(</span><span class="n">atom_masks</span><span class="p">,</span> <span class="n">compound_masks</span><span class="p">,</span> <span class="n">n_compounds</span><span class="p">)</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="n">atom_masks</span><span class="p">,</span> <span class="n">compound_masks</span><span class="p">,</span> <span class="n">n_compounds</span> <span class="o">=</span> <span class="p">(</span>
                 <span class="n">atomgroup</span><span class="o">.</span><span class="n">_split_by_compound_indices</span><span class="p">(</span><span class="n">compound</span><span class="p">)</span>
             <span class="p">)</span>
 

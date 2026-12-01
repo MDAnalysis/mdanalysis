@@ -272,6 +272,7 @@
 <span class="sd">.. _GitHub Discussions: https://github.com/MDAnalysis/mdanalysis/discussions</span>
 
 <span class="sd">"""</span>
+
 <span class="kn">import</span><span class="w"> </span><span class="nn">scipy.io.netcdf</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
@@ -286,6 +287,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">.</span><span class="w"> </span><span class="kn">import</span> <span class="n">base</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">..lib</span><span class="w"> </span><span class="kn">import</span> <span class="n">util</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">..lib.util</span><span class="w"> </span><span class="kn">import</span> <span class="n">store_init_arguments</span>
+
 <span class="n">logger</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="s2">"MDAnalysis.coordinates.AMBER"</span><span class="p">)</span>
 
 
@@ -293,7 +295,9 @@
     <span class="kn">import</span><span class="w"> </span><span class="nn">netCDF4</span>
 <span class="k">except</span> <span class="ne">ImportError</span><span class="p">:</span>
     <span class="n">netCDF4</span> <span class="o">=</span> <span class="kc">None</span>
-    <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">"netCDF4 is not available. Writing AMBER ncdf files will be slow."</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span>
+        <span class="s2">"netCDF4 is not available. Writing AMBER ncdf files will be slow."</span>
+    <span class="p">)</span>
 
 
 <div class="viewcode-block" id="TRJReader">
@@ -319,8 +323,9 @@
 <span class="sd">       Frames now 0-based instead of 1-based.</span>
 <span class="sd">       kwarg `delta` renamed to `dt`, for uniformity with other Readers</span>
 <span class="sd">    """</span>
-    <span class="nb">format</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'TRJ'</span><span class="p">,</span> <span class="s1">'MDCRD'</span><span class="p">,</span> <span class="s1">'CRDBOX'</span><span class="p">]</span>
-    <span class="n">units</span> <span class="o">=</span> <span class="p">{</span><span class="s1">'time'</span><span class="p">:</span> <span class="s1">'ps'</span><span class="p">,</span> <span class="s1">'length'</span><span class="p">:</span> <span class="s1">'Angstrom'</span><span class="p">}</span>
+
+    <span class="nb">format</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"TRJ"</span><span class="p">,</span> <span class="s2">"MDCRD"</span><span class="p">,</span> <span class="s2">"CRDBOX"</span><span class="p">]</span>
+    <span class="n">units</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"time"</span><span class="p">:</span> <span class="s2">"ps"</span><span class="p">,</span> <span class="s2">"length"</span><span class="p">:</span> <span class="s2">"Angstrom"</span><span class="p">}</span>
     <span class="n">_Timestep</span> <span class="o">=</span> <span class="n">Timestep</span>
 
     <span class="nd">@store_init_arguments</span>
@@ -336,14 +341,16 @@
 
         <span class="c1"># FORMAT(10F8.3)  (X(i), Y(i), Z(i), i=1,NATOM)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">default_line_parser</span> <span class="o">=</span> <span class="n">util</span><span class="o">.</span><span class="n">FORTRANReader</span><span class="p">(</span><span class="s2">"10F8.3"</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">lines_per_frame</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ceil</span><span class="p">(</span><span class="mf">3.0</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_atoms</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">default_line_parser</span><span class="p">)))</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">lines_per_frame</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span>
+            <span class="n">np</span><span class="o">.</span><span class="n">ceil</span><span class="p">(</span><span class="mf">3.0</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_atoms</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">default_line_parser</span><span class="p">))</span>
+        <span class="p">)</span>
         <span class="c1"># The last line per frame might have fewer than 10</span>
         <span class="c1"># We determine right away what parser we need for the last</span>
         <span class="c1"># line because it will be the same for all frames.</span>
         <span class="n">last_per_line</span> <span class="o">=</span> <span class="mi">3</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_atoms</span> <span class="o">%</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">default_line_parser</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">last_line_parser</span> <span class="o">=</span> <span class="n">util</span><span class="o">.</span><span class="n">FORTRANReader</span><span class="p">(</span><span class="s2">"</span><span class="si">{0:d}</span><span class="s2">F8.3"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span>
-            <span class="n">last_per_line</span><span class="p">))</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">last_line_parser</span> <span class="o">=</span> <span class="n">util</span><span class="o">.</span><span class="n">FORTRANReader</span><span class="p">(</span>
+            <span class="s2">"</span><span class="si">{0:d}</span><span class="s2">F8.3"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">last_per_line</span><span class="p">)</span>
+        <span class="p">)</span>
 
         <span class="c1"># FORMAT(10F8.3)  BOX(1), BOX(2), BOX(3)</span>
         <span class="c1"># is this always on a separate line??</span>
@@ -388,7 +395,7 @@
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">periodic</span><span class="p">:</span>
             <span class="n">line</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">trjfile</span><span class="p">)</span>
             <span class="n">box</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">box_line_parser</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="n">line</span><span class="p">)</span>
-            <span class="n">ts</span><span class="o">.</span><span class="n">dimensions</span> <span class="o">=</span> <span class="n">box</span> <span class="o">+</span> <span class="p">[</span><span class="mf">90.</span><span class="p">,</span> <span class="mf">90.</span><span class="p">,</span> <span class="mf">90.</span><span class="p">]</span>  <span class="c1"># assumed</span>
+            <span class="n">ts</span><span class="o">.</span><span class="n">dimensions</span> <span class="o">=</span> <span class="n">box</span> <span class="o">+</span> <span class="p">[</span><span class="mf">90.0</span><span class="p">,</span> <span class="mf">90.0</span><span class="p">,</span> <span class="mf">90.0</span><span class="p">]</span>  <span class="c1"># assumed</span>
 
         <span class="c1"># probably slow ... could be optimized by storing the coordinates in</span>
         <span class="c1"># X,Y,Z lists or directly filling the array; the array/reshape is not</span>
@@ -436,7 +443,11 @@
         <span class="n">nentries</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">default_line_parser</span><span class="o">.</span><span class="n">number_of_matches</span><span class="p">(</span><span class="n">line</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">nentries</span> <span class="o">==</span> <span class="mi">3</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">periodic</span> <span class="o">=</span> <span class="kc">True</span>
-            <span class="n">ts</span><span class="o">.</span><span class="n">dimensions</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">box_line_parser</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="n">line</span><span class="p">)</span> <span class="o">+</span> <span class="p">[</span><span class="mf">90.</span><span class="p">,</span> <span class="mf">90.</span><span class="p">,</span> <span class="mf">90.</span><span class="p">]</span>
+            <span class="n">ts</span><span class="o">.</span><span class="n">dimensions</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">box_line_parser</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="n">line</span><span class="p">)</span> <span class="o">+</span> <span class="p">[</span>
+                <span class="mf">90.0</span><span class="p">,</span>
+                <span class="mf">90.0</span><span class="p">,</span>
+                <span class="mf">90.0</span><span class="p">,</span>
+            <span class="p">]</span>
         <span class="k">else</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">periodic</span> <span class="o">=</span> <span class="kc">False</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
@@ -489,7 +500,8 @@
             <span class="c1"># Chimera uses this check</span>
             <span class="k">raise</span> <span class="ne">OSError</span><span class="p">(</span>
                 <span class="s2">"Header of AMBER formatted trajectory has more than 80 chars. "</span>
-                <span class="s2">"This is probably not a AMBER trajectory."</span><span class="p">)</span>
+                <span class="s2">"This is probably not a AMBER trajectory."</span>
+            <span class="p">)</span>
         <span class="c1"># reset ts</span>
         <span class="n">ts</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">ts</span>
         <span class="n">ts</span><span class="o">.</span><span class="n">frame</span> <span class="o">=</span> <span class="o">-</span><span class="mi">1</span>
@@ -581,13 +593,15 @@
 
 <span class="sd">    """</span>
 
-    <span class="nb">format</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'NCDF'</span><span class="p">,</span> <span class="s1">'NC'</span><span class="p">]</span>
+    <span class="nb">format</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"NCDF"</span><span class="p">,</span> <span class="s2">"NC"</span><span class="p">]</span>
     <span class="n">multiframe</span> <span class="o">=</span> <span class="kc">True</span>
     <span class="n">version</span> <span class="o">=</span> <span class="s2">"1.0"</span>
-    <span class="n">units</span> <span class="o">=</span> <span class="p">{</span><span class="s1">'time'</span><span class="p">:</span> <span class="s1">'ps'</span><span class="p">,</span>
-             <span class="s1">'length'</span><span class="p">:</span> <span class="s1">'Angstrom'</span><span class="p">,</span>
-             <span class="s1">'velocity'</span><span class="p">:</span> <span class="s1">'Angstrom/ps'</span><span class="p">,</span>
-             <span class="s1">'force'</span><span class="p">:</span> <span class="s1">'kcal/(mol*Angstrom)'</span><span class="p">}</span>
+    <span class="n">units</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="s2">"time"</span><span class="p">:</span> <span class="s2">"ps"</span><span class="p">,</span>
+        <span class="s2">"length"</span><span class="p">:</span> <span class="s2">"Angstrom"</span><span class="p">,</span>
+        <span class="s2">"velocity"</span><span class="p">:</span> <span class="s2">"Angstrom/ps"</span><span class="p">,</span>
+        <span class="s2">"force"</span><span class="p">:</span> <span class="s2">"kcal/(mol*Angstrom)"</span><span class="p">,</span>
+    <span class="p">}</span>
 
     <span class="n">_Timestep</span> <span class="o">=</span> <span class="n">Timestep</span>
 
@@ -599,55 +613,66 @@
         <span class="nb">super</span><span class="p">(</span><span class="n">NCDFReader</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
 
         <span class="c1"># ensure maskandscale is off so we don't end up double scaling</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">trjfile</span> <span class="o">=</span> <span class="n">NCDFPicklable</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">filename</span><span class="p">,</span>
-                                     <span class="n">mmap</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_mmap</span><span class="p">,</span>
-                                     <span class="n">maskandscale</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">trjfile</span> <span class="o">=</span> <span class="n">NCDFPicklable</span><span class="p">(</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">filename</span><span class="p">,</span> <span class="n">mmap</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_mmap</span><span class="p">,</span> <span class="n">maskandscale</span><span class="o">=</span><span class="kc">False</span>
+        <span class="p">)</span>
 
         <span class="c1"># AMBER NetCDF files should always have a convention</span>
         <span class="k">try</span><span class="p">:</span>
             <span class="n">conventions</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">trjfile</span><span class="o">.</span><span class="n">Conventions</span>
-            <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="s1">'AMBER'</span> <span class="ow">in</span> <span class="n">conventions</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s1">'utf-8'</span><span class="p">)</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s1">','</span><span class="p">)</span> <span class="ow">or</span>
-                    <span class="s1">'AMBER'</span> <span class="ow">in</span> <span class="n">conventions</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s1">'utf-8'</span><span class="p">)</span><span class="o">.</span><span class="n">split</span><span class="p">()):</span>
-                <span class="n">errmsg</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"NCDF trajectory </span><span class="si">{0}</span><span class="s2"> does not conform to AMBER "</span>
-                          <span class="s2">"specifications, "</span>
-                          <span class="s2">"http://ambermd.org/netcdf/nctraj.xhtml "</span>
-                          <span class="s2">"('AMBER' must be one of the token in attribute "</span>
-                          <span class="s2">"Conventions)"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">filename</span><span class="p">))</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span>
+                <span class="s2">"AMBER"</span> <span class="ow">in</span> <span class="n">conventions</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s2">"utf-8"</span><span class="p">)</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">","</span><span class="p">)</span>
+                <span class="ow">or</span> <span class="s2">"AMBER"</span> <span class="ow">in</span> <span class="n">conventions</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s2">"utf-8"</span><span class="p">)</span><span class="o">.</span><span class="n">split</span><span class="p">()</span>
+            <span class="p">):</span>
+                <span class="n">errmsg</span> <span class="o">=</span> <span class="p">(</span>
+                    <span class="s2">"NCDF trajectory </span><span class="si">{0}</span><span class="s2"> does not conform to AMBER "</span>
+                    <span class="s2">"specifications, "</span>
+                    <span class="s2">"http://ambermd.org/netcdf/nctraj.xhtml "</span>
+                    <span class="s2">"('AMBER' must be one of the token in attribute "</span>
+                    <span class="s2">"Conventions)"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">filename</span><span class="p">)</span>
+                <span class="p">)</span>
                 <span class="n">logger</span><span class="o">.</span><span class="n">fatal</span><span class="p">(</span><span class="n">errmsg</span><span class="p">)</span>
                 <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="n">errmsg</span><span class="p">)</span>
         <span class="k">except</span> <span class="ne">AttributeError</span><span class="p">:</span>
             <span class="n">errmsg</span> <span class="o">=</span> <span class="s2">"NCDF trajectory </span><span class="si">{0}</span><span class="s2"> is missing Conventions"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span>
-                      <span class="bp">self</span><span class="o">.</span><span class="n">filename</span><span class="p">)</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">filename</span>
+            <span class="p">)</span>
             <span class="n">logger</span><span class="o">.</span><span class="n">fatal</span><span class="p">(</span><span class="n">errmsg</span><span class="p">)</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">errmsg</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="kc">None</span>
 
         <span class="c1"># AMBER NetCDF files should also have a ConventionVersion</span>
         <span class="k">try</span><span class="p">:</span>
-            <span class="n">ConventionVersion</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">trjfile</span><span class="o">.</span><span class="n">ConventionVersion</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s1">'utf-8'</span><span class="p">)</span>
+            <span class="n">ConventionVersion</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">trjfile</span><span class="o">.</span><span class="n">ConventionVersion</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s2">"utf-8"</span><span class="p">)</span>
             <span class="k">if</span> <span class="ow">not</span> <span class="n">ConventionVersion</span> <span class="o">==</span> <span class="bp">self</span><span class="o">.</span><span class="n">version</span><span class="p">:</span>
-                <span class="n">wmsg</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"NCDF trajectory format is </span><span class="si">{0!s}</span><span class="s2"> but the reader "</span>
-                        <span class="s2">"implements format </span><span class="si">{1!s}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span>
-                         <span class="n">ConventionVersion</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">version</span><span class="p">))</span>
+                <span class="n">wmsg</span> <span class="o">=</span> <span class="p">(</span>
+                    <span class="s2">"NCDF trajectory format is </span><span class="si">{0!s}</span><span class="s2"> but the reader "</span>
+                    <span class="s2">"implements format </span><span class="si">{1!s}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span>
+                        <span class="n">ConventionVersion</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">version</span>
+                    <span class="p">)</span>
+                <span class="p">)</span>
                 <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span><span class="n">wmsg</span><span class="p">)</span>
                 <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="n">wmsg</span><span class="p">)</span>
         <span class="k">except</span> <span class="ne">AttributeError</span><span class="p">:</span>
             <span class="n">errmsg</span> <span class="o">=</span> <span class="s2">"NCDF trajectory </span><span class="si">{0}</span><span class="s2"> is missing ConventionVersion"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span>
-                      <span class="bp">self</span><span class="o">.</span><span class="n">filename</span><span class="p">)</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">filename</span>
+            <span class="p">)</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">errmsg</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="kc">None</span>
 
         <span class="c1"># The AMBER NetCDF standard enforces 64 bit offsets</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">trjfile</span><span class="o">.</span><span class="n">version_byte</span> <span class="o">==</span> <span class="mi">2</span><span class="p">:</span>
-            <span class="n">errmsg</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"NCDF trajectory </span><span class="si">{0}</span><span class="s2"> does not conform to AMBER "</span>
-                      <span class="s2">"specifications, as detailed in "</span>
-                      <span class="s2">"https://ambermd.org/netcdf/nctraj.xhtml "</span>
-                      <span class="s2">"(NetCDF file does not use 64 bit offsets "</span>
-                      <span class="s2">"[version_byte = 2])"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">filename</span><span class="p">))</span>
+            <span class="n">errmsg</span> <span class="o">=</span> <span class="p">(</span>
+                <span class="s2">"NCDF trajectory </span><span class="si">{0}</span><span class="s2"> does not conform to AMBER "</span>
+                <span class="s2">"specifications, as detailed in "</span>
+                <span class="s2">"https://ambermd.org/netcdf/nctraj.xhtml "</span>
+                <span class="s2">"(NetCDF file does not use 64 bit offsets "</span>
+                <span class="s2">"[version_byte = 2])"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">filename</span><span class="p">)</span>
+            <span class="p">)</span>
             <span class="n">logger</span><span class="o">.</span><span class="n">fatal</span><span class="p">(</span><span class="n">errmsg</span><span class="p">)</span>
             <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="n">errmsg</span><span class="p">)</span>
 
         <span class="c1"># The AMBER NetCDF standard enforces 3D coordinates</span>
         <span class="k">try</span><span class="p">:</span>
-            <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">trjfile</span><span class="o">.</span><span class="n">dimensions</span><span class="p">[</span><span class="s1">'spatial'</span><span class="p">]</span> <span class="o">==</span> <span class="mi">3</span><span class="p">:</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">trjfile</span><span class="o">.</span><span class="n">dimensions</span><span class="p">[</span><span class="s2">"spatial"</span><span class="p">]</span> <span class="o">==</span> <span class="mi">3</span><span class="p">:</span>
                 <span class="n">errmsg</span> <span class="o">=</span> <span class="s2">"Incorrect spatial value for NCDF trajectory file"</span>
                 <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="n">errmsg</span><span class="p">)</span>
         <span class="k">except</span> <span class="ne">KeyError</span><span class="p">:</span>
@@ -656,38 +681,48 @@
 
         <span class="c1"># AMBER NetCDF specs require program and programVersion. Warn users</span>
         <span class="c1"># if those attributes do not exist</span>
-        <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="nb">hasattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">trjfile</span><span class="p">,</span> <span class="s1">'program'</span><span class="p">)</span> <span class="ow">and</span>
-                <span class="nb">hasattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">trjfile</span><span class="p">,</span> <span class="s1">'programVersion'</span><span class="p">)):</span>
-            <span class="n">wmsg</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"NCDF trajectory </span><span class="si">{0}</span><span class="s2"> may not fully adhere to AMBER "</span>
-                    <span class="s2">"standards as either the `program` or `programVersion` "</span>
-                    <span class="s2">"attributes are missing"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">filename</span><span class="p">))</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span>
+            <span class="nb">hasattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">trjfile</span><span class="p">,</span> <span class="s2">"program"</span><span class="p">)</span>
+            <span class="ow">and</span> <span class="nb">hasattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">trjfile</span><span class="p">,</span> <span class="s2">"programVersion"</span><span class="p">)</span>
+        <span class="p">):</span>
+            <span class="n">wmsg</span> <span class="o">=</span> <span class="p">(</span>
+                <span class="s2">"NCDF trajectory </span><span class="si">{0}</span><span class="s2"> may not fully adhere to AMBER "</span>
+                <span class="s2">"standards as either the `program` or `programVersion` "</span>
+                <span class="s2">"attributes are missing"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">filename</span><span class="p">)</span>
+            <span class="p">)</span>
             <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span><span class="n">wmsg</span><span class="p">)</span>
             <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="n">wmsg</span><span class="p">)</span>
 
         <span class="k">try</span><span class="p">:</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">n_atoms</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">trjfile</span><span class="o">.</span><span class="n">dimensions</span><span class="p">[</span><span class="s1">'atom'</span><span class="p">]</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">n_atoms</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">trjfile</span><span class="o">.</span><span class="n">dimensions</span><span class="p">[</span><span class="s2">"atom"</span><span class="p">]</span>
             <span class="k">if</span> <span class="n">n_atoms</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">n_atoms</span> <span class="o">!=</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_atoms</span><span class="p">:</span>
-                <span class="n">errmsg</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"Supplied n_atoms (</span><span class="si">{0}</span><span class="s2">) != natom from ncdf (</span><span class="si">{1}</span><span class="s2">). "</span>
-                          <span class="s2">"Note: n_atoms can be None and then the ncdf value "</span>
-                          <span class="s2">"is used!"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">n_atoms</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_atoms</span><span class="p">))</span>
+                <span class="n">errmsg</span> <span class="o">=</span> <span class="p">(</span>
+                    <span class="s2">"Supplied n_atoms (</span><span class="si">{0}</span><span class="s2">) != natom from ncdf (</span><span class="si">{1}</span><span class="s2">). "</span>
+                    <span class="s2">"Note: n_atoms can be None and then the ncdf value "</span>
+                    <span class="s2">"is used!"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">n_atoms</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_atoms</span><span class="p">)</span>
+                <span class="p">)</span>
                 <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">errmsg</span><span class="p">)</span>
         <span class="k">except</span> <span class="ne">KeyError</span><span class="p">:</span>
-            <span class="n">errmsg</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"NCDF trajectory </span><span class="si">{0}</span><span class="s2"> does not contain atom "</span>
-                      <span class="s2">"information"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">filename</span><span class="p">))</span>
+            <span class="n">errmsg</span> <span class="o">=</span> <span class="p">(</span>
+                <span class="s2">"NCDF trajectory </span><span class="si">{0}</span><span class="s2"> does not contain atom "</span>
+                <span class="s2">"information"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">filename</span><span class="p">)</span>
+            <span class="p">)</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">errmsg</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="kc">None</span>
 
         <span class="k">try</span><span class="p">:</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">n_frames</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">trjfile</span><span class="o">.</span><span class="n">dimensions</span><span class="p">[</span><span class="s1">'frame'</span><span class="p">]</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">n_frames</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">trjfile</span><span class="o">.</span><span class="n">dimensions</span><span class="p">[</span><span class="s2">"frame"</span><span class="p">]</span>
             <span class="c1"># example trajectory when read with scipy.io.netcdf has</span>
             <span class="c1"># dimensions['frame'] == None (indicating a record dimension that</span>
             <span class="c1"># can grow) whereas if read with netCDF4 I get</span>
             <span class="c1"># len(dimensions['frame']) ==  10: in any case, we need to get</span>
             <span class="c1"># the number of frames from somewhere such as the time variable:</span>
             <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_frames</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">n_frames</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">trjfile</span><span class="o">.</span><span class="n">variables</span><span class="p">[</span><span class="s1">'coordinates'</span><span class="p">]</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">n_frames</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">trjfile</span><span class="o">.</span><span class="n">variables</span><span class="p">[</span><span class="s2">"coordinates"</span><span class="p">]</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
         <span class="k">except</span> <span class="ne">KeyError</span><span class="p">:</span>
-            <span class="n">errmsg</span> <span class="o">=</span> <span class="p">(</span><span class="sa">f</span><span class="s2">"NCDF trajectory </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">filename</span><span class="si">}</span><span class="s2"> does not contain "</span>
-                      <span class="sa">f</span><span class="s2">"frame information"</span><span class="p">)</span>
+            <span class="n">errmsg</span> <span class="o">=</span> <span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"NCDF trajectory </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">filename</span><span class="si">}</span><span class="s2"> does not contain "</span>
+                <span class="sa">f</span><span class="s2">"frame information"</span>
+            <span class="p">)</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">errmsg</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="kc">None</span>
 
         <span class="k">try</span><span class="p">:</span>
@@ -701,75 +736,95 @@
         <span class="c1"># checks for not-implemented features (other units would need to be</span>
         <span class="c1"># hacked into MDAnalysis.units)</span>
         <span class="k">try</span><span class="p">:</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">_verify_units</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">trjfile</span><span class="o">.</span><span class="n">variables</span><span class="p">[</span><span class="s1">'time'</span><span class="p">]</span><span class="o">.</span><span class="n">units</span><span class="p">,</span> <span class="s1">'picosecond'</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_verify_units</span><span class="p">(</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">trjfile</span><span class="o">.</span><span class="n">variables</span><span class="p">[</span><span class="s2">"time"</span><span class="p">]</span><span class="o">.</span><span class="n">units</span><span class="p">,</span> <span class="s2">"picosecond"</span>
+            <span class="p">)</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">has_time</span> <span class="o">=</span> <span class="kc">True</span>
         <span class="k">except</span> <span class="ne">KeyError</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">has_time</span> <span class="o">=</span> <span class="kc">False</span>
-            <span class="n">wmsg</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"NCDF trajectory does not contain `time` information;"</span>
-                    <span class="s2">" `time` will be set as an increasing index"</span><span class="p">)</span>  
+            <span class="n">wmsg</span> <span class="o">=</span> <span class="p">(</span>
+                <span class="s2">"NCDF trajectory does not contain `time` information;"</span>
+                <span class="s2">" `time` will be set as an increasing index"</span>
+            <span class="p">)</span>
             <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span><span class="n">wmsg</span><span class="p">)</span>
             <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="n">wmsg</span><span class="p">)</span>
 
-
-        <span class="bp">self</span><span class="o">.</span><span class="n">_verify_units</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">trjfile</span><span class="o">.</span><span class="n">variables</span><span class="p">[</span><span class="s1">'coordinates'</span><span class="p">]</span><span class="o">.</span><span class="n">units</span><span class="p">,</span>
-                           <span class="s1">'angstrom'</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_verify_units</span><span class="p">(</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">trjfile</span><span class="o">.</span><span class="n">variables</span><span class="p">[</span><span class="s2">"coordinates"</span><span class="p">]</span><span class="o">.</span><span class="n">units</span><span class="p">,</span> <span class="s2">"angstrom"</span>
+        <span class="p">)</span>
 
         <span class="c1"># Check for scale_factor attributes for all data variables and</span>
         <span class="c1"># store this to multiply through later (Issue #2323)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">scale_factors</span> <span class="o">=</span> <span class="p">{</span><span class="s1">'time'</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
-                              <span class="s1">'cell_lengths'</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
-                              <span class="s1">'cell_angles'</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
-                              <span class="s1">'coordinates'</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
-                              <span class="s1">'velocities'</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
-                              <span class="s1">'forces'</span><span class="p">:</span> <span class="kc">None</span><span class="p">}</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">scale_factors</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="s2">"time"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
+            <span class="s2">"cell_lengths"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
+            <span class="s2">"cell_angles"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
+            <span class="s2">"coordinates"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
+            <span class="s2">"velocities"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
+            <span class="s2">"forces"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="p">}</span>
 
         <span class="k">for</span> <span class="n">variable</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">trjfile</span><span class="o">.</span><span class="n">variables</span><span class="p">:</span>
-            <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">trjfile</span><span class="o">.</span><span class="n">variables</span><span class="p">[</span><span class="n">variable</span><span class="p">],</span> <span class="s1">'scale_factor'</span><span class="p">):</span>
+            <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">trjfile</span><span class="o">.</span><span class="n">variables</span><span class="p">[</span><span class="n">variable</span><span class="p">],</span> <span class="s2">"scale_factor"</span><span class="p">):</span>
                 <span class="k">if</span> <span class="n">variable</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">scale_factors</span><span class="p">:</span>
-                    <span class="n">scale_factor</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">trjfile</span><span class="o">.</span><span class="n">variables</span><span class="p">[</span><span class="n">variable</span><span class="p">]</span><span class="o">.</span><span class="n">scale_factor</span>
+                    <span class="n">scale_factor</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">trjfile</span><span class="o">.</span><span class="n">variables</span><span class="p">[</span>
+                        <span class="n">variable</span>
+                    <span class="p">]</span><span class="o">.</span><span class="n">scale_factor</span>
                     <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">scale_factor</span><span class="p">,</span> <span class="p">(</span><span class="nb">float</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">floating</span><span class="p">)):</span>
                         <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">scale_factor</span><span class="si">}</span><span class="s2"> is not a float"</span><span class="p">)</span>
                     <span class="bp">self</span><span class="o">.</span><span class="n">scale_factors</span><span class="p">[</span><span class="n">variable</span><span class="p">]</span> <span class="o">=</span> <span class="n">scale_factor</span>
                 <span class="k">else</span><span class="p">:</span>
-                    <span class="n">errmsg</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"scale_factors for variable </span><span class="si">{0}</span><span class="s2"> are "</span>
-                              <span class="s2">"not implemented"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">variable</span><span class="p">))</span>
+                    <span class="n">errmsg</span> <span class="o">=</span> <span class="p">(</span>
+                        <span class="s2">"scale_factors for variable </span><span class="si">{0}</span><span class="s2"> are "</span>
+                        <span class="s2">"not implemented"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">variable</span><span class="p">)</span>
+                    <span class="p">)</span>
                     <span class="k">raise</span> <span class="ne">NotImplementedError</span><span class="p">(</span><span class="n">errmsg</span><span class="p">)</span>
 
-        <span class="bp">self</span><span class="o">.</span><span class="n">has_velocities</span> <span class="o">=</span> <span class="s1">'velocities'</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">trjfile</span><span class="o">.</span><span class="n">variables</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">has_velocities</span> <span class="o">=</span> <span class="s2">"velocities"</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">trjfile</span><span class="o">.</span><span class="n">variables</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">has_velocities</span><span class="p">:</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">_verify_units</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">trjfile</span><span class="o">.</span><span class="n">variables</span><span class="p">[</span><span class="s1">'velocities'</span><span class="p">]</span><span class="o">.</span><span class="n">units</span><span class="p">,</span>
-                               <span class="s1">'angstrom/picosecond'</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_verify_units</span><span class="p">(</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">trjfile</span><span class="o">.</span><span class="n">variables</span><span class="p">[</span><span class="s2">"velocities"</span><span class="p">]</span><span class="o">.</span><span class="n">units</span><span class="p">,</span>
+                <span class="s2">"angstrom/picosecond"</span><span class="p">,</span>
+            <span class="p">)</span>
 
-        <span class="bp">self</span><span class="o">.</span><span class="n">has_forces</span> <span class="o">=</span> <span class="s1">'forces'</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">trjfile</span><span class="o">.</span><span class="n">variables</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">has_forces</span> <span class="o">=</span> <span class="s2">"forces"</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">trjfile</span><span class="o">.</span><span class="n">variables</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">has_forces</span><span class="p">:</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">_verify_units</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">trjfile</span><span class="o">.</span><span class="n">variables</span><span class="p">[</span><span class="s1">'forces'</span><span class="p">]</span><span class="o">.</span><span class="n">units</span><span class="p">,</span>
-                               <span class="s1">'kilocalorie/mole/angstrom'</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_verify_units</span><span class="p">(</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">trjfile</span><span class="o">.</span><span class="n">variables</span><span class="p">[</span><span class="s2">"forces"</span><span class="p">]</span><span class="o">.</span><span class="n">units</span><span class="p">,</span>
+                <span class="s2">"kilocalorie/mole/angstrom"</span><span class="p">,</span>
+            <span class="p">)</span>
 
-        <span class="bp">self</span><span class="o">.</span><span class="n">periodic</span> <span class="o">=</span> <span class="s1">'cell_lengths'</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">trjfile</span><span class="o">.</span><span class="n">variables</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">periodic</span> <span class="o">=</span> <span class="s2">"cell_lengths"</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">trjfile</span><span class="o">.</span><span class="n">variables</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">periodic</span><span class="p">:</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">_verify_units</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">trjfile</span><span class="o">.</span><span class="n">variables</span><span class="p">[</span><span class="s1">'cell_lengths'</span><span class="p">]</span><span class="o">.</span><span class="n">units</span><span class="p">,</span>
-                               <span class="s1">'angstrom'</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_verify_units</span><span class="p">(</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">trjfile</span><span class="o">.</span><span class="n">variables</span><span class="p">[</span><span class="s2">"cell_lengths"</span><span class="p">]</span><span class="o">.</span><span class="n">units</span><span class="p">,</span> <span class="s2">"angstrom"</span>
+            <span class="p">)</span>
             <span class="c1"># As of v1.0.0 only `degree` is accepted as a unit</span>
-            <span class="n">cell_angle_units</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">trjfile</span><span class="o">.</span><span class="n">variables</span><span class="p">[</span><span class="s1">'cell_angles'</span><span class="p">]</span><span class="o">.</span><span class="n">units</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">_verify_units</span><span class="p">(</span><span class="n">cell_angle_units</span><span class="p">,</span> <span class="s1">'degree'</span><span class="p">)</span>
+            <span class="n">cell_angle_units</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">trjfile</span><span class="o">.</span><span class="n">variables</span><span class="p">[</span><span class="s2">"cell_angles"</span><span class="p">]</span><span class="o">.</span><span class="n">units</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_verify_units</span><span class="p">(</span><span class="n">cell_angle_units</span><span class="p">,</span> <span class="s2">"degree"</span><span class="p">)</span>
 
         <span class="bp">self</span><span class="o">.</span><span class="n">_current_frame</span> <span class="o">=</span> <span class="mi">0</span>
 
-        <span class="bp">self</span><span class="o">.</span><span class="n">ts</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_Timestep</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">n_atoms</span><span class="p">,</span>
-                                 <span class="n">velocities</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">has_velocities</span><span class="p">,</span>
-                                 <span class="n">forces</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">has_forces</span><span class="p">,</span>
-                                 <span class="n">reader</span><span class="o">=</span><span class="bp">self</span><span class="p">,</span>  <span class="c1"># for dt</span>
-                                 <span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="n">_ts_kwargs</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">ts</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_Timestep</span><span class="p">(</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">n_atoms</span><span class="p">,</span>
+            <span class="n">velocities</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">has_velocities</span><span class="p">,</span>
+            <span class="n">forces</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">has_forces</span><span class="p">,</span>
+            <span class="n">reader</span><span class="o">=</span><span class="bp">self</span><span class="p">,</span>  <span class="c1"># for dt</span>
+            <span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="n">_ts_kwargs</span><span class="p">,</span>
+        <span class="p">)</span>
 
         <span class="c1"># load first data frame</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_read_frame</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
 
     <span class="nd">@staticmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">_verify_units</span><span class="p">(</span><span class="n">eval_unit</span><span class="p">,</span> <span class="n">expected_units</span><span class="p">):</span>
-        <span class="k">if</span> <span class="n">eval_unit</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s1">'utf-8'</span><span class="p">)</span> <span class="o">!=</span> <span class="n">expected_units</span><span class="p">:</span>
-            <span class="n">errmsg</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"NETCDFReader currently assumes that the trajectory "</span>
-                      <span class="s2">"was written in units of </span><span class="si">{0}</span><span class="s2"> instead of </span><span class="si">{1}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span>
-                       <span class="n">eval_unit</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s1">'utf-8'</span><span class="p">),</span> <span class="n">expected_units</span><span class="p">))</span>
+        <span class="k">if</span> <span class="n">eval_unit</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="o">!=</span> <span class="n">expected_units</span><span class="p">:</span>
+            <span class="n">errmsg</span> <span class="o">=</span> <span class="p">(</span>
+                <span class="s2">"NETCDFReader currently assumes that the trajectory "</span>
+                <span class="s2">"was written in units of </span><span class="si">{0}</span><span class="s2"> instead of </span><span class="si">{1}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span>
+                    <span class="n">eval_unit</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s2">"utf-8"</span><span class="p">),</span> <span class="n">expected_units</span>
+                <span class="p">)</span>
+            <span class="p">)</span>
             <span class="k">raise</span> <span class="ne">NotImplementedError</span><span class="p">(</span><span class="n">errmsg</span><span class="p">)</span>
 
 <div class="viewcode-block" id="NCDFReader.parse_n_atoms">
@@ -777,7 +832,7 @@
     <span class="nd">@staticmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">parse_n_atoms</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
         <span class="k">with</span> <span class="n">scipy</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">netcdf_file</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="n">mmap</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
-            <span class="n">n_atoms</span> <span class="o">=</span> <span class="n">f</span><span class="o">.</span><span class="n">dimensions</span><span class="p">[</span><span class="s1">'atom'</span><span class="p">]</span>
+            <span class="n">n_atoms</span> <span class="o">=</span> <span class="n">f</span><span class="o">.</span><span class="n">dimensions</span><span class="p">[</span><span class="s2">"atom"</span><span class="p">]</span>
         <span class="k">return</span> <span class="n">n_atoms</span></div>
 
 
@@ -805,28 +860,31 @@
             <span class="c1"># convention... for netcdf could also be a slice</span>
             <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="s2">"frame must be a positive integer or zero"</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">frame</span> <span class="o">&gt;=</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_frames</span> <span class="ow">or</span> <span class="n">frame</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">IndexError</span><span class="p">(</span><span class="s2">"frame index must be 0 &lt;= frame &lt; </span><span class="si">{0}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">n_frames</span><span class="p">))</span>
+            <span class="k">raise</span> <span class="ne">IndexError</span><span class="p">(</span>
+                <span class="s2">"frame index must be 0 &lt;= frame &lt; </span><span class="si">{0}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">n_frames</span><span class="p">)</span>
+            <span class="p">)</span>
         <span class="c1"># note: self.trjfile.variables['coordinates'].shape == (frames, n_atoms, 3)</span>
-        <span class="n">ts</span><span class="o">.</span><span class="n">_pos</span><span class="p">[:]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_var_and_scale</span><span class="p">(</span><span class="s1">'coordinates'</span><span class="p">,</span> <span class="n">frame</span><span class="p">)</span>
+        <span class="n">ts</span><span class="o">.</span><span class="n">_pos</span><span class="p">[:]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_var_and_scale</span><span class="p">(</span><span class="s2">"coordinates"</span><span class="p">,</span> <span class="n">frame</span><span class="p">)</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">has_time</span><span class="p">:</span>
-            <span class="n">ts</span><span class="o">.</span><span class="n">time</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_var_and_scale</span><span class="p">(</span><span class="s1">'time'</span><span class="p">,</span> <span class="n">frame</span><span class="p">)</span>
+            <span class="n">ts</span><span class="o">.</span><span class="n">time</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_var_and_scale</span><span class="p">(</span><span class="s2">"time"</span><span class="p">,</span> <span class="n">frame</span><span class="p">)</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">has_velocities</span><span class="p">:</span>
-            <span class="n">ts</span><span class="o">.</span><span class="n">_velocities</span><span class="p">[:]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_var_and_scale</span><span class="p">(</span><span class="s1">'velocities'</span><span class="p">,</span> <span class="n">frame</span><span class="p">)</span>
+            <span class="n">ts</span><span class="o">.</span><span class="n">_velocities</span><span class="p">[:]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_var_and_scale</span><span class="p">(</span><span class="s2">"velocities"</span><span class="p">,</span> <span class="n">frame</span><span class="p">)</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">has_forces</span><span class="p">:</span>
-            <span class="n">ts</span><span class="o">.</span><span class="n">_forces</span><span class="p">[:]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_var_and_scale</span><span class="p">(</span><span class="s1">'forces'</span><span class="p">,</span> <span class="n">frame</span><span class="p">)</span>
+            <span class="n">ts</span><span class="o">.</span><span class="n">_forces</span><span class="p">[:]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_var_and_scale</span><span class="p">(</span><span class="s2">"forces"</span><span class="p">,</span> <span class="n">frame</span><span class="p">)</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">periodic</span><span class="p">:</span>
             <span class="n">unitcell</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span>
-            <span class="n">unitcell</span><span class="p">[:</span><span class="mi">3</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_var_and_scale</span><span class="p">(</span><span class="s1">'cell_lengths'</span><span class="p">,</span> <span class="n">frame</span><span class="p">)</span>
-            <span class="n">unitcell</span><span class="p">[</span><span class="mi">3</span><span class="p">:]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_var_and_scale</span><span class="p">(</span><span class="s1">'cell_angles'</span><span class="p">,</span> <span class="n">frame</span><span class="p">)</span>
+            <span class="n">unitcell</span><span class="p">[:</span><span class="mi">3</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_var_and_scale</span><span class="p">(</span><span class="s2">"cell_lengths"</span><span class="p">,</span> <span class="n">frame</span><span class="p">)</span>
+            <span class="n">unitcell</span><span class="p">[</span><span class="mi">3</span><span class="p">:]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_var_and_scale</span><span class="p">(</span><span class="s2">"cell_angles"</span><span class="p">,</span> <span class="n">frame</span><span class="p">)</span>
             <span class="n">ts</span><span class="o">.</span><span class="n">dimensions</span> <span class="o">=</span> <span class="n">unitcell</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">convert_units</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">convert_pos_from_native</span><span class="p">(</span><span class="n">ts</span><span class="o">.</span><span class="n">_pos</span><span class="p">)</span>  <span class="c1"># in-place !</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">convert_time_from_native</span><span class="p">(</span>
-                <span class="n">ts</span><span class="o">.</span><span class="n">time</span><span class="p">)</span>  <span class="c1"># in-place ! (hope this works...)</span>
+                <span class="n">ts</span><span class="o">.</span><span class="n">time</span>
+            <span class="p">)</span>  <span class="c1"># in-place ! (hope this works...)</span>
             <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">has_velocities</span><span class="p">:</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">convert_velocities_from_native</span><span class="p">(</span><span class="n">ts</span><span class="o">.</span><span class="n">_velocities</span><span class="p">,</span>
-                                                    <span class="n">inplace</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">convert_velocities_from_native</span><span class="p">(</span>
+                    <span class="n">ts</span><span class="o">.</span><span class="n">_velocities</span><span class="p">,</span> <span class="n">inplace</span><span class="o">=</span><span class="kc">True</span>
+                <span class="p">)</span>
             <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">has_forces</span><span class="p">:</span>
                 <span class="bp">self</span><span class="o">.</span><span class="n">convert_forces_from_native</span><span class="p">(</span><span class="n">ts</span><span class="o">.</span><span class="n">_forces</span><span class="p">,</span> <span class="n">inplace</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
             <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">periodic</span><span class="p">:</span>
@@ -868,8 +926,8 @@
 <span class="sd">        AttributeError which triggers the default 1 ps return of dt().</span>
 <span class="sd">        """</span>
         <span class="k">try</span><span class="p">:</span>
-            <span class="n">t1</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">trjfile</span><span class="o">.</span><span class="n">variables</span><span class="p">[</span><span class="s1">'time'</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span>
-            <span class="n">t0</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">trjfile</span><span class="o">.</span><span class="n">variables</span><span class="p">[</span><span class="s1">'time'</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span>
+            <span class="n">t1</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">trjfile</span><span class="o">.</span><span class="n">variables</span><span class="p">[</span><span class="s2">"time"</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span>
+            <span class="n">t0</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">trjfile</span><span class="o">.</span><span class="n">variables</span><span class="p">[</span><span class="s2">"time"</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span>
         <span class="k">except</span> <span class="p">(</span><span class="ne">IndexError</span><span class="p">,</span> <span class="ne">KeyError</span><span class="p">):</span>
             <span class="k">raise</span> <span class="ne">AttributeError</span>
         <span class="k">return</span> <span class="n">t1</span> <span class="o">-</span> <span class="n">t0</span>
@@ -928,13 +986,13 @@
 <span class="sd">        -------</span>
 <span class="sd">        :class:`NCDFWriter`</span>
 <span class="sd">        """</span>
-        <span class="n">n_atoms</span> <span class="o">=</span> <span class="n">kwargs</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s1">'n_atoms'</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_atoms</span><span class="p">)</span>
-        <span class="n">kwargs</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="s1">'remarks'</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">remarks</span><span class="p">)</span>
-        <span class="n">kwargs</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="s1">'convert_units'</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">convert_units</span><span class="p">)</span>
-        <span class="n">kwargs</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="s1">'velocities'</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">has_velocities</span><span class="p">)</span>
-        <span class="n">kwargs</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="s1">'forces'</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">has_forces</span><span class="p">)</span>
+        <span class="n">n_atoms</span> <span class="o">=</span> <span class="n">kwargs</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"n_atoms"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_atoms</span><span class="p">)</span>
+        <span class="n">kwargs</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="s2">"remarks"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">remarks</span><span class="p">)</span>
+        <span class="n">kwargs</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="s2">"convert_units"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">convert_units</span><span class="p">)</span>
+        <span class="n">kwargs</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="s2">"velocities"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">has_velocities</span><span class="p">)</span>
+        <span class="n">kwargs</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="s2">"forces"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">has_forces</span><span class="p">)</span>
         <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">scale_factors</span><span class="p">:</span>
-            <span class="n">kwargs</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="sa">f</span><span class="s1">'scale_</span><span class="si">{</span><span class="n">key</span><span class="si">}</span><span class="s1">'</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">scale_factors</span><span class="p">[</span><span class="n">key</span><span class="p">])</span>
+            <span class="n">kwargs</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="sa">f</span><span class="s2">"scale_</span><span class="si">{</span><span class="n">key</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">scale_factors</span><span class="p">[</span><span class="n">key</span><span class="p">])</span>
         <span class="k">return</span> <span class="n">NCDFWriter</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="n">n_atoms</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span></div>
 </div>
 
@@ -1071,19 +1129,32 @@
 
 <span class="sd">    """</span>
 
-    <span class="nb">format</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'NC'</span><span class="p">,</span> <span class="s1">'NCDF'</span><span class="p">]</span>
+    <span class="nb">format</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"NC"</span><span class="p">,</span> <span class="s2">"NCDF"</span><span class="p">]</span>
     <span class="n">multiframe</span> <span class="o">=</span> <span class="kc">True</span>
     <span class="n">version</span> <span class="o">=</span> <span class="s2">"1.0"</span>
-    <span class="n">units</span> <span class="o">=</span> <span class="p">{</span><span class="s1">'time'</span><span class="p">:</span> <span class="s1">'ps'</span><span class="p">,</span>
-             <span class="s1">'length'</span><span class="p">:</span> <span class="s1">'Angstrom'</span><span class="p">,</span>
-             <span class="s1">'velocity'</span><span class="p">:</span> <span class="s1">'Angstrom/ps'</span><span class="p">,</span>
-             <span class="s1">'force'</span><span class="p">:</span> <span class="s1">'kcal/(mol*Angstrom)'</span><span class="p">}</span>
+    <span class="n">units</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="s2">"time"</span><span class="p">:</span> <span class="s2">"ps"</span><span class="p">,</span>
+        <span class="s2">"length"</span><span class="p">:</span> <span class="s2">"Angstrom"</span><span class="p">,</span>
+        <span class="s2">"velocity"</span><span class="p">:</span> <span class="s2">"Angstrom/ps"</span><span class="p">,</span>
+        <span class="s2">"force"</span><span class="p">:</span> <span class="s2">"kcal/(mol*Angstrom)"</span><span class="p">,</span>
+    <span class="p">}</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">filename</span><span class="p">,</span> <span class="n">n_atoms</span><span class="p">,</span> <span class="n">remarks</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">convert_units</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-                 <span class="n">velocities</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">forces</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">scale_time</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
-                 <span class="n">scale_cell_lengths</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">scale_cell_angles</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
-                 <span class="n">scale_coordinates</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">scale_velocities</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
-                 <span class="n">scale_forces</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">filename</span><span class="p">,</span>
+        <span class="n">n_atoms</span><span class="p">,</span>
+        <span class="n">remarks</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">convert_units</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+        <span class="n">velocities</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+        <span class="n">forces</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+        <span class="n">scale_time</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">scale_cell_lengths</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">scale_cell_angles</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">scale_coordinates</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">scale_velocities</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">scale_forces</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
+    <span class="p">):</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">filename</span> <span class="o">=</span> <span class="n">filename</span>
         <span class="k">if</span> <span class="n">n_atoms</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"NCDFWriter: no atoms in output trajectory"</span><span class="p">)</span>
@@ -1091,7 +1162,10 @@
         <span class="c1"># convert length and time to base units on the fly?</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">convert_units</span> <span class="o">=</span> <span class="n">convert_units</span>
 
-        <span class="bp">self</span><span class="o">.</span><span class="n">remarks</span> <span class="o">=</span> <span class="n">remarks</span> <span class="ow">or</span> <span class="s2">"AMBER NetCDF format (MDAnalysis.coordinates.trj.NCDFWriter)"</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">remarks</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="n">remarks</span>
+            <span class="ow">or</span> <span class="s2">"AMBER NetCDF format (MDAnalysis.coordinates.trj.NCDFWriter)"</span>
+        <span class="p">)</span>
 
         <span class="bp">self</span><span class="o">.</span><span class="n">_first_frame</span> <span class="o">=</span> <span class="kc">True</span>  <span class="c1"># signals to open trajectory</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">trjfile</span> <span class="o">=</span> <span class="kc">None</span>  <span class="c1"># open on first write with _init_netcdf()</span>
@@ -1100,16 +1174,18 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">has_forces</span> <span class="o">=</span> <span class="n">forces</span>
 
         <span class="bp">self</span><span class="o">.</span><span class="n">scale_factors</span> <span class="o">=</span> <span class="p">{</span>
-                <span class="s1">'time'</span><span class="p">:</span> <span class="n">scale_time</span><span class="p">,</span>
-                <span class="s1">'cell_lengths'</span><span class="p">:</span> <span class="n">scale_cell_lengths</span><span class="p">,</span>
-                <span class="s1">'cell_angles'</span><span class="p">:</span> <span class="n">scale_cell_angles</span><span class="p">,</span>
-                <span class="s1">'coordinates'</span><span class="p">:</span> <span class="n">scale_coordinates</span><span class="p">,</span>
-                <span class="s1">'velocities'</span><span class="p">:</span> <span class="n">scale_velocities</span><span class="p">,</span>
-                <span class="s1">'forces'</span><span class="p">:</span> <span class="n">scale_forces</span><span class="p">}</span>
+            <span class="s2">"time"</span><span class="p">:</span> <span class="n">scale_time</span><span class="p">,</span>
+            <span class="s2">"cell_lengths"</span><span class="p">:</span> <span class="n">scale_cell_lengths</span><span class="p">,</span>
+            <span class="s2">"cell_angles"</span><span class="p">:</span> <span class="n">scale_cell_angles</span><span class="p">,</span>
+            <span class="s2">"coordinates"</span><span class="p">:</span> <span class="n">scale_coordinates</span><span class="p">,</span>
+            <span class="s2">"velocities"</span><span class="p">:</span> <span class="n">scale_velocities</span><span class="p">,</span>
+            <span class="s2">"forces"</span><span class="p">:</span> <span class="n">scale_forces</span><span class="p">,</span>
+        <span class="p">}</span>
         <span class="c1"># NCDF standard enforces float scale_factors</span>
         <span class="k">for</span> <span class="n">value</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">scale_factors</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
             <span class="k">if</span> <span class="p">(</span><span class="n">value</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">and</span> <span class="p">(</span>
-                    <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="p">(</span><span class="nb">float</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">floating</span><span class="p">))):</span>
+                <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="p">(</span><span class="nb">float</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">floating</span><span class="p">))</span>
+            <span class="p">):</span>
                 <span class="n">errmsg</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"scale_factor </span><span class="si">{</span><span class="n">value</span><span class="si">}</span><span class="s2"> is not a float"</span>
                 <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="n">errmsg</span><span class="p">)</span>
 
@@ -1137,88 +1213,102 @@
         <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_first_frame</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">IOError</span><span class="p">(</span>
                 <span class="n">errno</span><span class="o">.</span><span class="n">EIO</span><span class="p">,</span>
-                <span class="s2">"Attempt to write to closed file </span><span class="si">{0}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">filename</span><span class="p">))</span>
+                <span class="s2">"Attempt to write to closed file </span><span class="si">{0}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">filename</span><span class="p">),</span>
+            <span class="p">)</span>
 
         <span class="k">if</span> <span class="n">netCDF4</span><span class="p">:</span>
-            <span class="n">ncfile</span> <span class="o">=</span> <span class="n">netCDF4</span><span class="o">.</span><span class="n">Dataset</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">filename</span><span class="p">,</span> <span class="s1">'w'</span><span class="p">,</span>
-                                     <span class="nb">format</span><span class="o">=</span><span class="s1">'NETCDF3_64BIT'</span><span class="p">)</span>
+            <span class="n">ncfile</span> <span class="o">=</span> <span class="n">netCDF4</span><span class="o">.</span><span class="n">Dataset</span><span class="p">(</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">filename</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">,</span> <span class="nb">format</span><span class="o">=</span><span class="s2">"NETCDF3_64BIT"</span>
+            <span class="p">)</span>
         <span class="k">else</span><span class="p">:</span>
-            <span class="n">ncfile</span> <span class="o">=</span> <span class="n">scipy</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">netcdf_file</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">filename</span><span class="p">,</span>
-                                          <span class="n">mode</span><span class="o">=</span><span class="s1">'w'</span><span class="p">,</span> <span class="n">version</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
-                                          <span class="n">maskandscale</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
-            <span class="n">wmsg</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"Could not find netCDF4 module. Falling back to MUCH "</span>
-                    <span class="s2">"slower scipy.io.netcdf implementation for writing."</span><span class="p">)</span>
+            <span class="n">ncfile</span> <span class="o">=</span> <span class="n">scipy</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">netcdf_file</span><span class="p">(</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">filename</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s2">"w"</span><span class="p">,</span> <span class="n">version</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">maskandscale</span><span class="o">=</span><span class="kc">False</span>
+            <span class="p">)</span>
+            <span class="n">wmsg</span> <span class="o">=</span> <span class="p">(</span>
+                <span class="s2">"Could not find netCDF4 module. Falling back to MUCH "</span>
+                <span class="s2">"slower scipy.io.netcdf implementation for writing."</span>
+            <span class="p">)</span>
             <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="n">wmsg</span><span class="p">)</span>
             <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span><span class="n">wmsg</span><span class="p">)</span>
 
         <span class="c1"># Set global attributes.</span>
-        <span class="nb">setattr</span><span class="p">(</span><span class="n">ncfile</span><span class="p">,</span> <span class="s1">'program'</span><span class="p">,</span> <span class="s1">'MDAnalysis.coordinates.TRJ.NCDFWriter'</span><span class="p">)</span>
-        <span class="nb">setattr</span><span class="p">(</span><span class="n">ncfile</span><span class="p">,</span> <span class="s1">'programVersion'</span><span class="p">,</span> <span class="n">MDAnalysis</span><span class="o">.</span><span class="n">__version__</span><span class="p">)</span>
-        <span class="nb">setattr</span><span class="p">(</span><span class="n">ncfile</span><span class="p">,</span> <span class="s1">'Conventions'</span><span class="p">,</span> <span class="s1">'AMBER'</span><span class="p">)</span>
-        <span class="nb">setattr</span><span class="p">(</span><span class="n">ncfile</span><span class="p">,</span> <span class="s1">'ConventionVersion'</span><span class="p">,</span> <span class="s1">'1.0'</span><span class="p">)</span>
-        <span class="nb">setattr</span><span class="p">(</span><span class="n">ncfile</span><span class="p">,</span> <span class="s1">'application'</span><span class="p">,</span> <span class="s1">'MDAnalysis'</span><span class="p">)</span>
+        <span class="nb">setattr</span><span class="p">(</span><span class="n">ncfile</span><span class="p">,</span> <span class="s2">"program"</span><span class="p">,</span> <span class="s2">"MDAnalysis.coordinates.TRJ.NCDFWriter"</span><span class="p">)</span>
+        <span class="nb">setattr</span><span class="p">(</span><span class="n">ncfile</span><span class="p">,</span> <span class="s2">"programVersion"</span><span class="p">,</span> <span class="n">MDAnalysis</span><span class="o">.</span><span class="n">__version__</span><span class="p">)</span>
+        <span class="nb">setattr</span><span class="p">(</span><span class="n">ncfile</span><span class="p">,</span> <span class="s2">"Conventions"</span><span class="p">,</span> <span class="s2">"AMBER"</span><span class="p">)</span>
+        <span class="nb">setattr</span><span class="p">(</span><span class="n">ncfile</span><span class="p">,</span> <span class="s2">"ConventionVersion"</span><span class="p">,</span> <span class="s2">"1.0"</span><span class="p">)</span>
+        <span class="nb">setattr</span><span class="p">(</span><span class="n">ncfile</span><span class="p">,</span> <span class="s2">"application"</span><span class="p">,</span> <span class="s2">"MDAnalysis"</span><span class="p">)</span>
 
         <span class="c1"># Create dimensions</span>
-        <span class="n">ncfile</span><span class="o">.</span><span class="n">createDimension</span><span class="p">(</span><span class="s1">'frame'</span><span class="p">,</span>
-                               <span class="kc">None</span><span class="p">)</span>  <span class="c1"># unlimited number of steps (can append)</span>
-        <span class="n">ncfile</span><span class="o">.</span><span class="n">createDimension</span><span class="p">(</span><span class="s1">'atom'</span><span class="p">,</span>
-                               <span class="bp">self</span><span class="o">.</span><span class="n">n_atoms</span><span class="p">)</span>  <span class="c1"># number of atoms in system</span>
-        <span class="n">ncfile</span><span class="o">.</span><span class="n">createDimension</span><span class="p">(</span><span class="s1">'spatial'</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>  <span class="c1"># number of spatial dimensions</span>
-        <span class="n">ncfile</span><span class="o">.</span><span class="n">createDimension</span><span class="p">(</span><span class="s1">'cell_spatial'</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>  <span class="c1"># unitcell lengths</span>
-        <span class="n">ncfile</span><span class="o">.</span><span class="n">createDimension</span><span class="p">(</span><span class="s1">'cell_angular'</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>  <span class="c1"># unitcell angles</span>
-        <span class="n">ncfile</span><span class="o">.</span><span class="n">createDimension</span><span class="p">(</span><span class="s1">'label'</span><span class="p">,</span> <span class="mi">5</span><span class="p">)</span>  <span class="c1"># needed for cell_angular</span>
+        <span class="n">ncfile</span><span class="o">.</span><span class="n">createDimension</span><span class="p">(</span>
+            <span class="s2">"frame"</span><span class="p">,</span> <span class="kc">None</span>
+        <span class="p">)</span>  <span class="c1"># unlimited number of steps (can append)</span>
+        <span class="n">ncfile</span><span class="o">.</span><span class="n">createDimension</span><span class="p">(</span>
+            <span class="s2">"atom"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_atoms</span>
+        <span class="p">)</span>  <span class="c1"># number of atoms in system</span>
+        <span class="n">ncfile</span><span class="o">.</span><span class="n">createDimension</span><span class="p">(</span><span class="s2">"spatial"</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>  <span class="c1"># number of spatial dimensions</span>
+        <span class="n">ncfile</span><span class="o">.</span><span class="n">createDimension</span><span class="p">(</span><span class="s2">"cell_spatial"</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>  <span class="c1"># unitcell lengths</span>
+        <span class="n">ncfile</span><span class="o">.</span><span class="n">createDimension</span><span class="p">(</span><span class="s2">"cell_angular"</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>  <span class="c1"># unitcell angles</span>
+        <span class="n">ncfile</span><span class="o">.</span><span class="n">createDimension</span><span class="p">(</span><span class="s2">"label"</span><span class="p">,</span> <span class="mi">5</span><span class="p">)</span>  <span class="c1"># needed for cell_angular</span>
 
         <span class="c1"># Create variables.</span>
-        <span class="n">coords</span> <span class="o">=</span> <span class="n">ncfile</span><span class="o">.</span><span class="n">createVariable</span><span class="p">(</span><span class="s1">'coordinates'</span><span class="p">,</span> <span class="s1">'f4'</span><span class="p">,</span>
-                                       <span class="p">(</span><span class="s1">'frame'</span><span class="p">,</span> <span class="s1">'atom'</span><span class="p">,</span> <span class="s1">'spatial'</span><span class="p">))</span>
-        <span class="nb">setattr</span><span class="p">(</span><span class="n">coords</span><span class="p">,</span> <span class="s1">'units'</span><span class="p">,</span> <span class="s1">'angstrom'</span><span class="p">)</span>
-        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">scale_factors</span><span class="p">[</span><span class="s1">'coordinates'</span><span class="p">]:</span>
-            <span class="n">coords</span><span class="o">.</span><span class="n">scale_factor</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">scale_factors</span><span class="p">[</span><span class="s1">'coordinates'</span><span class="p">]</span>
+        <span class="n">coords</span> <span class="o">=</span> <span class="n">ncfile</span><span class="o">.</span><span class="n">createVariable</span><span class="p">(</span>
+            <span class="s2">"coordinates"</span><span class="p">,</span> <span class="s2">"f4"</span><span class="p">,</span> <span class="p">(</span><span class="s2">"frame"</span><span class="p">,</span> <span class="s2">"atom"</span><span class="p">,</span> <span class="s2">"spatial"</span><span class="p">)</span>
+        <span class="p">)</span>
+        <span class="nb">setattr</span><span class="p">(</span><span class="n">coords</span><span class="p">,</span> <span class="s2">"units"</span><span class="p">,</span> <span class="s2">"angstrom"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">scale_factors</span><span class="p">[</span><span class="s2">"coordinates"</span><span class="p">]:</span>
+            <span class="n">coords</span><span class="o">.</span><span class="n">scale_factor</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">scale_factors</span><span class="p">[</span><span class="s2">"coordinates"</span><span class="p">]</span>
 
-        <span class="n">spatial</span> <span class="o">=</span> <span class="n">ncfile</span><span class="o">.</span><span class="n">createVariable</span><span class="p">(</span><span class="s1">'spatial'</span><span class="p">,</span> <span class="s1">'c'</span><span class="p">,</span> <span class="p">(</span><span class="s1">'spatial'</span><span class="p">,</span> <span class="p">))</span>
-        <span class="n">spatial</span><span class="p">[:]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="s1">'xyz'</span><span class="p">))</span>
+        <span class="n">spatial</span> <span class="o">=</span> <span class="n">ncfile</span><span class="o">.</span><span class="n">createVariable</span><span class="p">(</span><span class="s2">"spatial"</span><span class="p">,</span> <span class="s2">"c"</span><span class="p">,</span> <span class="p">(</span><span class="s2">"spatial"</span><span class="p">,))</span>
+        <span class="n">spatial</span><span class="p">[:]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="s2">"xyz"</span><span class="p">))</span>
 
-        <span class="n">time</span> <span class="o">=</span> <span class="n">ncfile</span><span class="o">.</span><span class="n">createVariable</span><span class="p">(</span><span class="s1">'time'</span><span class="p">,</span> <span class="s1">'f4'</span><span class="p">,</span> <span class="p">(</span><span class="s1">'frame'</span><span class="p">,))</span>
-        <span class="nb">setattr</span><span class="p">(</span><span class="n">time</span><span class="p">,</span> <span class="s1">'units'</span><span class="p">,</span> <span class="s1">'picosecond'</span><span class="p">)</span>
-        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">scale_factors</span><span class="p">[</span><span class="s1">'time'</span><span class="p">]:</span>
-            <span class="n">time</span><span class="o">.</span><span class="n">scale_factor</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">scale_factors</span><span class="p">[</span><span class="s1">'time'</span><span class="p">]</span>
+        <span class="n">time</span> <span class="o">=</span> <span class="n">ncfile</span><span class="o">.</span><span class="n">createVariable</span><span class="p">(</span><span class="s2">"time"</span><span class="p">,</span> <span class="s2">"f4"</span><span class="p">,</span> <span class="p">(</span><span class="s2">"frame"</span><span class="p">,))</span>
+        <span class="nb">setattr</span><span class="p">(</span><span class="n">time</span><span class="p">,</span> <span class="s2">"units"</span><span class="p">,</span> <span class="s2">"picosecond"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">scale_factors</span><span class="p">[</span><span class="s2">"time"</span><span class="p">]:</span>
+            <span class="n">time</span><span class="o">.</span><span class="n">scale_factor</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">scale_factors</span><span class="p">[</span><span class="s2">"time"</span><span class="p">]</span>
 
         <span class="bp">self</span><span class="o">.</span><span class="n">periodic</span> <span class="o">=</span> <span class="n">periodic</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">periodic</span><span class="p">:</span>
-            <span class="n">cell_lengths</span> <span class="o">=</span> <span class="n">ncfile</span><span class="o">.</span><span class="n">createVariable</span><span class="p">(</span><span class="s1">'cell_lengths'</span><span class="p">,</span> <span class="s1">'f8'</span><span class="p">,</span>
-                                                 <span class="p">(</span><span class="s1">'frame'</span><span class="p">,</span> <span class="s1">'cell_spatial'</span><span class="p">))</span>
-            <span class="nb">setattr</span><span class="p">(</span><span class="n">cell_lengths</span><span class="p">,</span> <span class="s1">'units'</span><span class="p">,</span> <span class="s1">'angstrom'</span><span class="p">)</span>
-            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">scale_factors</span><span class="p">[</span><span class="s1">'cell_lengths'</span><span class="p">]:</span>
-                <span class="n">cell_lengths</span><span class="o">.</span><span class="n">scale_factor</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">scale_factors</span><span class="p">[</span><span class="s1">'cell_lengths'</span><span class="p">]</span>
+            <span class="n">cell_lengths</span> <span class="o">=</span> <span class="n">ncfile</span><span class="o">.</span><span class="n">createVariable</span><span class="p">(</span>
+                <span class="s2">"cell_lengths"</span><span class="p">,</span> <span class="s2">"f8"</span><span class="p">,</span> <span class="p">(</span><span class="s2">"frame"</span><span class="p">,</span> <span class="s2">"cell_spatial"</span><span class="p">)</span>
+            <span class="p">)</span>
+            <span class="nb">setattr</span><span class="p">(</span><span class="n">cell_lengths</span><span class="p">,</span> <span class="s2">"units"</span><span class="p">,</span> <span class="s2">"angstrom"</span><span class="p">)</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">scale_factors</span><span class="p">[</span><span class="s2">"cell_lengths"</span><span class="p">]:</span>
+                <span class="n">cell_lengths</span><span class="o">.</span><span class="n">scale_factor</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">scale_factors</span><span class="p">[</span><span class="s2">"cell_lengths"</span><span class="p">]</span>
 
-            <span class="n">cell_spatial</span> <span class="o">=</span> <span class="n">ncfile</span><span class="o">.</span><span class="n">createVariable</span><span class="p">(</span><span class="s1">'cell_spatial'</span><span class="p">,</span> <span class="s1">'c'</span><span class="p">,</span>
-                                                 <span class="p">(</span><span class="s1">'cell_spatial'</span><span class="p">,</span> <span class="p">))</span>
-            <span class="n">cell_spatial</span><span class="p">[:]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="s1">'abc'</span><span class="p">))</span>
+            <span class="n">cell_spatial</span> <span class="o">=</span> <span class="n">ncfile</span><span class="o">.</span><span class="n">createVariable</span><span class="p">(</span>
+                <span class="s2">"cell_spatial"</span><span class="p">,</span> <span class="s2">"c"</span><span class="p">,</span> <span class="p">(</span><span class="s2">"cell_spatial"</span><span class="p">,)</span>
+            <span class="p">)</span>
+            <span class="n">cell_spatial</span><span class="p">[:]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="s2">"abc"</span><span class="p">))</span>
 
-            <span class="n">cell_angles</span> <span class="o">=</span> <span class="n">ncfile</span><span class="o">.</span><span class="n">createVariable</span><span class="p">(</span><span class="s1">'cell_angles'</span><span class="p">,</span> <span class="s1">'f8'</span><span class="p">,</span>
-                                                <span class="p">(</span><span class="s1">'frame'</span><span class="p">,</span> <span class="s1">'cell_angular'</span><span class="p">))</span>
-            <span class="nb">setattr</span><span class="p">(</span><span class="n">cell_angles</span><span class="p">,</span> <span class="s1">'units'</span><span class="p">,</span> <span class="s1">'degree'</span><span class="p">)</span>
-            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">scale_factors</span><span class="p">[</span><span class="s1">'cell_angles'</span><span class="p">]:</span>
-                <span class="n">cell_angles</span><span class="o">.</span><span class="n">scale_factor</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">scale_factors</span><span class="p">[</span><span class="s1">'cell_angles'</span><span class="p">]</span>
+            <span class="n">cell_angles</span> <span class="o">=</span> <span class="n">ncfile</span><span class="o">.</span><span class="n">createVariable</span><span class="p">(</span>
+                <span class="s2">"cell_angles"</span><span class="p">,</span> <span class="s2">"f8"</span><span class="p">,</span> <span class="p">(</span><span class="s2">"frame"</span><span class="p">,</span> <span class="s2">"cell_angular"</span><span class="p">)</span>
+            <span class="p">)</span>
+            <span class="nb">setattr</span><span class="p">(</span><span class="n">cell_angles</span><span class="p">,</span> <span class="s2">"units"</span><span class="p">,</span> <span class="s2">"degree"</span><span class="p">)</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">scale_factors</span><span class="p">[</span><span class="s2">"cell_angles"</span><span class="p">]:</span>
+                <span class="n">cell_angles</span><span class="o">.</span><span class="n">scale_factor</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">scale_factors</span><span class="p">[</span><span class="s2">"cell_angles"</span><span class="p">]</span>
 
-            <span class="n">cell_angular</span> <span class="o">=</span> <span class="n">ncfile</span><span class="o">.</span><span class="n">createVariable</span><span class="p">(</span><span class="s1">'cell_angular'</span><span class="p">,</span> <span class="s1">'c'</span><span class="p">,</span>
-                                                 <span class="p">(</span><span class="s1">'cell_angular'</span><span class="p">,</span> <span class="s1">'label'</span><span class="p">))</span>
-            <span class="n">cell_angular</span><span class="p">[:]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">([</span><span class="nb">list</span><span class="p">(</span><span class="s1">'alpha'</span><span class="p">),</span> <span class="nb">list</span><span class="p">(</span><span class="s1">'beta '</span><span class="p">),</span> <span class="nb">list</span><span class="p">(</span>
-                <span class="s1">'gamma'</span><span class="p">)])</span>
+            <span class="n">cell_angular</span> <span class="o">=</span> <span class="n">ncfile</span><span class="o">.</span><span class="n">createVariable</span><span class="p">(</span>
+                <span class="s2">"cell_angular"</span><span class="p">,</span> <span class="s2">"c"</span><span class="p">,</span> <span class="p">(</span><span class="s2">"cell_angular"</span><span class="p">,</span> <span class="s2">"label"</span><span class="p">)</span>
+            <span class="p">)</span>
+            <span class="n">cell_angular</span><span class="p">[:]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span>
+                <span class="p">[</span><span class="nb">list</span><span class="p">(</span><span class="s2">"alpha"</span><span class="p">),</span> <span class="nb">list</span><span class="p">(</span><span class="s2">"beta "</span><span class="p">),</span> <span class="nb">list</span><span class="p">(</span><span class="s2">"gamma"</span><span class="p">)]</span>
+            <span class="p">)</span>
 
         <span class="c1"># These properties are optional, and are specified on Writer creation</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">has_velocities</span><span class="p">:</span>
-            <span class="n">velocs</span> <span class="o">=</span> <span class="n">ncfile</span><span class="o">.</span><span class="n">createVariable</span><span class="p">(</span><span class="s1">'velocities'</span><span class="p">,</span> <span class="s1">'f4'</span><span class="p">,</span>
-                                           <span class="p">(</span><span class="s1">'frame'</span><span class="p">,</span> <span class="s1">'atom'</span><span class="p">,</span> <span class="s1">'spatial'</span><span class="p">))</span>
-            <span class="nb">setattr</span><span class="p">(</span><span class="n">velocs</span><span class="p">,</span> <span class="s1">'units'</span><span class="p">,</span> <span class="s1">'angstrom/picosecond'</span><span class="p">)</span>
-            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">scale_factors</span><span class="p">[</span><span class="s1">'velocities'</span><span class="p">]:</span>
-                <span class="n">velocs</span><span class="o">.</span><span class="n">scale_factor</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">scale_factors</span><span class="p">[</span><span class="s1">'velocities'</span><span class="p">]</span>
+            <span class="n">velocs</span> <span class="o">=</span> <span class="n">ncfile</span><span class="o">.</span><span class="n">createVariable</span><span class="p">(</span>
+                <span class="s2">"velocities"</span><span class="p">,</span> <span class="s2">"f4"</span><span class="p">,</span> <span class="p">(</span><span class="s2">"frame"</span><span class="p">,</span> <span class="s2">"atom"</span><span class="p">,</span> <span class="s2">"spatial"</span><span class="p">)</span>
+            <span class="p">)</span>
+            <span class="nb">setattr</span><span class="p">(</span><span class="n">velocs</span><span class="p">,</span> <span class="s2">"units"</span><span class="p">,</span> <span class="s2">"angstrom/picosecond"</span><span class="p">)</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">scale_factors</span><span class="p">[</span><span class="s2">"velocities"</span><span class="p">]:</span>
+                <span class="n">velocs</span><span class="o">.</span><span class="n">scale_factor</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">scale_factors</span><span class="p">[</span><span class="s2">"velocities"</span><span class="p">]</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">has_forces</span><span class="p">:</span>
-            <span class="n">forces</span> <span class="o">=</span> <span class="n">ncfile</span><span class="o">.</span><span class="n">createVariable</span><span class="p">(</span><span class="s1">'forces'</span><span class="p">,</span> <span class="s1">'f4'</span><span class="p">,</span>
-                                           <span class="p">(</span><span class="s1">'frame'</span><span class="p">,</span> <span class="s1">'atom'</span><span class="p">,</span> <span class="s1">'spatial'</span><span class="p">))</span>
-            <span class="nb">setattr</span><span class="p">(</span><span class="n">forces</span><span class="p">,</span> <span class="s1">'units'</span><span class="p">,</span> <span class="s1">'kilocalorie/mole/angstrom'</span><span class="p">)</span>
-            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">scale_factors</span><span class="p">[</span><span class="s1">'forces'</span><span class="p">]:</span>
-                <span class="n">forces</span><span class="o">.</span><span class="n">scale_factor</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">scale_factors</span><span class="p">[</span><span class="s1">'forces'</span><span class="p">]</span>
+            <span class="n">forces</span> <span class="o">=</span> <span class="n">ncfile</span><span class="o">.</span><span class="n">createVariable</span><span class="p">(</span>
+                <span class="s2">"forces"</span><span class="p">,</span> <span class="s2">"f4"</span><span class="p">,</span> <span class="p">(</span><span class="s2">"frame"</span><span class="p">,</span> <span class="s2">"atom"</span><span class="p">,</span> <span class="s2">"spatial"</span><span class="p">)</span>
+            <span class="p">)</span>
+            <span class="nb">setattr</span><span class="p">(</span><span class="n">forces</span><span class="p">,</span> <span class="s2">"units"</span><span class="p">,</span> <span class="s2">"kilocalorie/mole/angstrom"</span><span class="p">)</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">scale_factors</span><span class="p">[</span><span class="s2">"forces"</span><span class="p">]:</span>
+                <span class="n">forces</span><span class="o">.</span><span class="n">scale_factor</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">scale_factors</span><span class="p">[</span><span class="s2">"forces"</span><span class="p">]</span>
 
         <span class="c1"># Important for netCDF4! Disable maskandscale for created variables!</span>
         <span class="c1"># Won't work if called before variable creation!</span>
@@ -1276,7 +1366,8 @@
 
         <span class="k">if</span> <span class="n">ts</span><span class="o">.</span><span class="n">n_atoms</span> <span class="o">!=</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_atoms</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">IOError</span><span class="p">(</span>
-                <span class="s2">"NCDFWriter: Timestep does not have the correct number of atoms"</span><span class="p">)</span>
+                <span class="s2">"NCDFWriter: Timestep does not have the correct number of atoms"</span>
+            <span class="p">)</span>
 
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">trjfile</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="c1"># first time step: analyze data and open trajectory accordingly</span>
@@ -1333,35 +1424,35 @@
 
         <span class="c1"># write step</span>
         <span class="c1"># coordinates</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_set_frame_var_and_scale</span><span class="p">(</span><span class="s1">'coordinates'</span><span class="p">,</span> <span class="n">pos</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_set_frame_var_and_scale</span><span class="p">(</span><span class="s2">"coordinates"</span><span class="p">,</span> <span class="n">pos</span><span class="p">)</span>
 
         <span class="c1"># time</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_set_frame_var_and_scale</span><span class="p">(</span><span class="s1">'time'</span><span class="p">,</span> <span class="n">time</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_set_frame_var_and_scale</span><span class="p">(</span><span class="s2">"time"</span><span class="p">,</span> <span class="n">time</span><span class="p">)</span>
 
         <span class="c1"># unitcell</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">periodic</span><span class="p">:</span>
             <span class="c1"># cell lengths</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">_set_frame_var_and_scale</span><span class="p">(</span><span class="s1">'cell_lengths'</span><span class="p">,</span> <span class="n">unitcell</span><span class="p">[:</span><span class="mi">3</span><span class="p">])</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_set_frame_var_and_scale</span><span class="p">(</span><span class="s2">"cell_lengths"</span><span class="p">,</span> <span class="n">unitcell</span><span class="p">[:</span><span class="mi">3</span><span class="p">])</span>
 
-            <span class="bp">self</span><span class="o">.</span><span class="n">_set_frame_var_and_scale</span><span class="p">(</span><span class="s1">'cell_angles'</span><span class="p">,</span> <span class="n">unitcell</span><span class="p">[</span><span class="mi">3</span><span class="p">:])</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_set_frame_var_and_scale</span><span class="p">(</span><span class="s2">"cell_angles"</span><span class="p">,</span> <span class="n">unitcell</span><span class="p">[</span><span class="mi">3</span><span class="p">:])</span>
 
         <span class="c1"># velocities</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">has_velocities</span><span class="p">:</span>
             <span class="n">velocities</span> <span class="o">=</span> <span class="n">ts</span><span class="o">.</span><span class="n">_velocities</span>
             <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">convert_units</span><span class="p">:</span>
                 <span class="n">velocities</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">convert_velocities_to_native</span><span class="p">(</span>
-                    <span class="n">velocities</span><span class="p">,</span> <span class="n">inplace</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+                    <span class="n">velocities</span><span class="p">,</span> <span class="n">inplace</span><span class="o">=</span><span class="kc">False</span>
+                <span class="p">)</span>
 
-            <span class="bp">self</span><span class="o">.</span><span class="n">_set_frame_var_and_scale</span><span class="p">(</span><span class="s1">'velocities'</span><span class="p">,</span> <span class="n">velocities</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_set_frame_var_and_scale</span><span class="p">(</span><span class="s2">"velocities"</span><span class="p">,</span> <span class="n">velocities</span><span class="p">)</span>
 
         <span class="c1"># forces</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">has_forces</span><span class="p">:</span>
             <span class="n">forces</span> <span class="o">=</span> <span class="n">ts</span><span class="o">.</span><span class="n">_forces</span>
             <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">convert_units</span><span class="p">:</span>
-                <span class="n">forces</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">convert_forces_to_native</span><span class="p">(</span>
-                    <span class="n">forces</span><span class="p">,</span> <span class="n">inplace</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+                <span class="n">forces</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">convert_forces_to_native</span><span class="p">(</span><span class="n">forces</span><span class="p">,</span> <span class="n">inplace</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 
-            <span class="bp">self</span><span class="o">.</span><span class="n">_set_frame_var_and_scale</span><span class="p">(</span><span class="s1">'forces'</span><span class="p">,</span> <span class="n">forces</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_set_frame_var_and_scale</span><span class="p">(</span><span class="s2">"forces"</span><span class="p">,</span> <span class="n">forces</span><span class="p">)</span>
 
         <span class="bp">self</span><span class="o">.</span><span class="n">trjfile</span><span class="o">.</span><span class="n">sync</span><span class="p">()</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">curr_frame</span> <span class="o">+=</span> <span class="mi">1</span>
@@ -1439,13 +1530,19 @@
 
 <span class="sd">    .. _`scipy netcdf API documentation`: https://docs.scipy.org/doc/scipy/reference/generated/scipy.io.netcdf_file.html</span>
 <span class="sd">    """</span>
+
     <span class="k">def</span><span class="w"> </span><span class="nf">__getstate__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-        <span class="k">return</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">filename</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">use_mmap</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">version_byte</span><span class="p">,</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">maskandscale</span><span class="p">)</span>
+        <span class="k">return</span> <span class="p">(</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">filename</span><span class="p">,</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">use_mmap</span><span class="p">,</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">version_byte</span><span class="p">,</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">maskandscale</span><span class="p">,</span>
+        <span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">__setstate__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">args</span><span class="p">):</span>
-        <span class="bp">self</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">args</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">mmap</span><span class="o">=</span><span class="n">args</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">version</span><span class="o">=</span><span class="n">args</span><span class="p">[</span><span class="mi">2</span><span class="p">],</span>
-                      <span class="n">maskandscale</span><span class="o">=</span><span class="n">args</span><span class="p">[</span><span class="mi">3</span><span class="p">])</span></div>
+        <span class="bp">self</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span>
+            <span class="n">args</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">mmap</span><span class="o">=</span><span class="n">args</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">version</span><span class="o">=</span><span class="n">args</span><span class="p">[</span><span class="mi">2</span><span class="p">],</span> <span class="n">maskandscale</span><span class="o">=</span><span class="n">args</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span>
+        <span class="p">)</span></div>
 
 </pre></div>
 

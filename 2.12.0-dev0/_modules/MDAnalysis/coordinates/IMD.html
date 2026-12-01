@@ -145,30 +145,30 @@
 <span class="sd">IMDReader --- :mod:`MDAnalysis.coordinates.IMD`</span>
 <span class="sd">^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^</span>
 
-<span class="sd">This module provides support for reading molecular dynamics simulation data via the </span>
+<span class="sd">This module provides support for reading molecular dynamics simulation data via the</span>
 <span class="sd">`Interactive Molecular Dynamics (IMD) protocol v3 &lt;https://imdclient.readthedocs.io/en/latest/protocol_v3.html&gt;`_.</span>
 <span class="sd">The IMD protocol allows two-way communicating molecular simulation data through a socket.</span>
 <span class="sd">Via IMD, a simulation engine sends data to a receiver (in this case, the IMDClient) and the receiver can send forces and specific control</span>
-<span class="sd">requests (such as pausing, resuming, or terminating the simulation) back to the simulation engine. </span>
+<span class="sd">requests (such as pausing, resuming, or terminating the simulation) back to the simulation engine.</span>
 
 <span class="sd">.. note::</span>
 <span class="sd">   This reader only supports IMDv3, which is implemented in GROMACS, LAMMPS, and NAMD at varying</span>
-<span class="sd">   stages of development. See the `imdclient simulation engine docs`_ for more. </span>
+<span class="sd">   stages of development. See the `imdclient simulation engine docs`_ for more.</span>
 <span class="sd">   While IMDv2 is widely available in simulation engines, it was designed primarily for visualization</span>
 <span class="sd">   and gaps are allowed in the stream (i.e., an inconsistent number of integrator time steps between transmitted coordinate arrays is allowed)</span>
 
 <span class="sd">The :class:`IMDReader` connects to a simulation via a socket and receives coordinate,</span>
 <span class="sd">velocity, force, and energy data as the simulation progresses. This allows for real-time</span>
-<span class="sd">monitoring and analysis of ongoing simulations. It uses the `imdclient package &lt;https://github.com/Becksteinlab/imdclient&gt;`_ </span>
+<span class="sd">monitoring and analysis of ongoing simulations. It uses the `imdclient package &lt;https://github.com/Becksteinlab/imdclient&gt;`_</span>
 <span class="sd">(dependency) to implement the IMDv3 protocol and manage the socket connection and data parsing.</span>
 
 <span class="sd">.. seealso::</span>
 <span class="sd">   :class:`IMDReader`</span>
 <span class="sd">      Technical details and parameter options for the reader class</span>
-<span class="sd">   </span>
+
 <span class="sd">   `imdclient documentation &lt;https://imdclient.readthedocs.io/&gt;`_</span>
 <span class="sd">      Complete documentation for the IMDClient package</span>
-<span class="sd">      </span>
+
 <span class="sd">   `IMDClient GitHub repository &lt;https://github.com/Becksteinlab/imdclient&gt;`_</span>
 <span class="sd">      Source code and development resources</span>
 
@@ -178,7 +178,7 @@
 <span class="sd">-------------</span>
 
 <span class="sd">As an example of reading a stream, after configuring GROMACS to run a simulation with IMDv3 enabled</span>
-<span class="sd">(see the `imdclient simulation engine docs`_ for </span>
+<span class="sd">(see the `imdclient simulation engine docs`_ for</span>
 <span class="sd">up-to-date resources on configuring each simulation engine), use the following commands:</span>
 
 <span class="sd">.. code-block:: bash</span>
@@ -198,8 +198,8 @@
 <span class="sd">        print(f'{ts.time:8.3f} {sel[0].position} {sel[0].velocity} {sel[0].force} {u.dimensions[0:3]}')</span>
 
 <span class="sd">.. important::</span>
-<span class="sd">   **Jupyter Notebook Users**: When using IMDReader in Jupyter notebooks, be aware that </span>
-<span class="sd">   **kernel restarts will not gracefully close active IMD connections**. This can leave </span>
+<span class="sd">   **Jupyter Notebook Users**: When using IMDReader in Jupyter notebooks, be aware that</span>
+<span class="sd">   **kernel restarts will not gracefully close active IMD connections**. This can leave</span>
 <span class="sd">   socket connections open, potentially preventing new connections to the same stream.</span>
 
 <span class="sd">   Always use ``try/except/finally`` blocks to ensure proper cleanup:</span>
@@ -207,7 +207,7 @@
 <span class="sd">   .. code-block:: python</span>
 
 <span class="sd">       import MDAnalysis as mda</span>
-<span class="sd">       </span>
+
 <span class="sd">       try:</span>
 <span class="sd">           u = mda.Universe("topol.tpr", "imd://localhost:8889")</span>
 <span class="sd">       except Exception as e:</span>
@@ -222,19 +222,19 @@
 <span class="sd">               # Ensure connection is closed</span>
 <span class="sd">               u.trajectory.close()</span>
 
-<span class="sd">   Always explicitly call ``u.trajectory.close()`` when finished with analysis to </span>
+<span class="sd">   Always explicitly call ``u.trajectory.close()`` when finished with analysis to</span>
 <span class="sd">   ensure connection is closed properly.</span>
 
 <span class="sd">Important Limitations</span>
 <span class="sd">---------------------</span>
 
-<span class="sd">.. warning::  </span>
-<span class="sd">   The IMDReader has some important limitations that are inherent in streaming data.  </span>
+<span class="sd">.. warning::</span>
+<span class="sd">   The IMDReader has some important limitations that are inherent in streaming data.</span>
 
-<span class="sd">Since IMD streams data in real-time from a running simulation, it has fundamental </span>
+<span class="sd">Since IMD streams data in real-time from a running simulation, it has fundamental</span>
 <span class="sd">constraints that differ from traditional trajectory readers:</span>
 
-<span class="sd">* **No random access**: Cannot jump to arbitrary frame numbers or seek backwards  </span>
+<span class="sd">* **No random access**: Cannot jump to arbitrary frame numbers or seek backwards</span>
 <span class="sd">* **Forward-only access**: You can only move forward through frames as they arrive</span>
 <span class="sd">* **No trajectory length**: The total number of frames is unknown until the simulation ends</span>
 <span class="sd">* **Single-use iteration**: Cannot restart or rewind once the stream has been consumed</span>
@@ -251,17 +251,17 @@
 <span class="sd">Multiple Client Connections</span>
 <span class="sd">---------------------------</span>
 
-<span class="sd">The ability to establish multiple simultaneous connections to the same IMD port is </span>
-<span class="sd">**MD engine implementation dependent**. Some simulation engines may allow multiple </span>
-<span class="sd">clients to connect concurrently, while others may reject or fail additional connection </span>
+<span class="sd">The ability to establish multiple simultaneous connections to the same IMD port is</span>
+<span class="sd">**MD engine implementation dependent**. Some simulation engines may allow multiple</span>
+<span class="sd">clients to connect concurrently, while others may reject or fail additional connection</span>
 <span class="sd">attempts.</span>
 
-<span class="sd">See the `imdclient simulation engine docs`_ for further details. </span>
+<span class="sd">See the `imdclient simulation engine docs`_ for further details.</span>
 
 <span class="sd">.. important::</span>
-<span class="sd">   Even when multiple connections are supported by the simulation engine, each connection </span>
-<span class="sd">   receives its own independent data stream. These streams may contain different data </span>
-<span class="sd">   depending on the simulation engine's configuration, so multiple connections should </span>
+<span class="sd">   Even when multiple connections are supported by the simulation engine, each connection</span>
+<span class="sd">   receives its own independent data stream. These streams may contain different data</span>
+<span class="sd">   depending on the simulation engine's configuration, so multiple connections should</span>
 <span class="sd">   not be assumed to provide identical data streams.</span>
 
 <span class="sd">Classes</span>

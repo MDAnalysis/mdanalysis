@@ -232,7 +232,7 @@
 <span class="sd">rotational superposition use the superposition keyword. This will calculate a</span>
 <span class="sd">minimized RMSD between the reference and mobile structure::</span>
 
-<span class="sd">   &gt;&gt;&gt; rmsd(mobile.select_atoms('name CA').positions, ref.select_atoms('name CA').positions, </span>
+<span class="sd">   &gt;&gt;&gt; rmsd(mobile.select_atoms('name CA').positions, ref.select_atoms('name CA').positions,</span>
 <span class="sd">   ...      superposition=True)</span>
 <span class="sd">   6.809396586471815</span>
 
@@ -281,7 +281,7 @@
 <span class="sd">   &gt;&gt;&gt; trj = mda.Universe(PSF, DCD)         # trajectory of change 1AKE-&gt;4AKE</span>
 <span class="sd">   &gt;&gt;&gt; alignment = align.AlignTraj(trj, ref, filename='rmsfit.dcd')</span>
 <span class="sd">   &gt;&gt;&gt; alignment.run()</span>
-<span class="sd">   &lt;MDAnalysis.analysis.align.AlignTraj object at ...&gt; </span>
+<span class="sd">   &lt;MDAnalysis.analysis.align.AlignTraj object at ...&gt;</span>
 
 <span class="sd">It is also possible to align two arbitrary structures by providing a</span>
 <span class="sd">mapping between atoms based on a sequence alignment. This allows</span>
@@ -333,6 +333,7 @@
 <span class="sd">.. autofunction:: get_matching_atoms</span>
 
 <span class="sd">"""</span>
+
 <span class="kn">import</span><span class="w"> </span><span class="nn">os.path</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>

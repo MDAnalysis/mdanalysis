@@ -233,6 +233,7 @@
 <span class="sd">    at.level.plural  # Returns AtomGroup class</span>
 
 <span class="sd">"""</span>
+
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">namedtuple</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">functools</span>
@@ -1336,7 +1337,7 @@
         <span class="c1"># preempt at this point whether or not stable sorting will be needed</span>
         <span class="c1"># later for unwrap (so that we don't split now with non-stable sort,</span>
         <span class="c1"># only to have to re-split with stable sort if unwrap is requested).</span>
-        <span class="p">(</span><span class="n">atom_masks</span><span class="p">,</span> <span class="n">compound_masks</span><span class="p">,</span> <span class="n">n_compounds</span><span class="p">)</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="n">atom_masks</span><span class="p">,</span> <span class="n">compound_masks</span><span class="p">,</span> <span class="n">n_compounds</span> <span class="o">=</span> <span class="p">(</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_split_by_compound_indices</span><span class="p">(</span><span class="n">comp</span><span class="p">)</span>
         <span class="p">)</span>
 
@@ -1547,7 +1548,7 @@
         <span class="k">if</span> <span class="n">comp</span> <span class="o">==</span> <span class="s2">"group"</span><span class="p">:</span>
             <span class="k">return</span> <span class="n">function</span><span class="p">(</span><span class="n">attribute_values</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
 
-        <span class="p">(</span><span class="n">atom_masks</span><span class="p">,</span> <span class="n">compound_masks</span><span class="p">,</span> <span class="n">n_compounds</span><span class="p">)</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="n">atom_masks</span><span class="p">,</span> <span class="n">compound_masks</span><span class="p">,</span> <span class="n">n_compounds</span> <span class="o">=</span> <span class="p">(</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_split_by_compound_indices</span><span class="p">(</span><span class="n">comp</span><span class="p">)</span>
         <span class="p">)</span>
 

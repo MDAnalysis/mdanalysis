@@ -153,7 +153,7 @@
 <span class="sd">-------</span>
 
 <span class="sd">The :class:`Results` class is an extension of a built-in dictionary</span>
-<span class="sd">type, that holds all assigned attributes in :attr:`self.data` and </span>
+<span class="sd">type, that holds all assigned attributes in :attr:`self.data` and</span>
 <span class="sd">allows for access either via dict-like syntax, or via class-like syntax:</span>
 
 <span class="sd">.. code-block:: python</span>
@@ -165,7 +165,7 @@
 
 
 <span class="sd">The :class:`ResultsGroup` can merge multiple :class:`Results` objects.</span>
-<span class="sd">It is mainly used by :class:`MDAnalysis.analysis.base.AnalysisBase` class, </span>
+<span class="sd">It is mainly used by :class:`MDAnalysis.analysis.base.AnalysisBase` class,</span>
 <span class="sd">that uses :meth:`ResultsGroup.merge()` method to aggregate results from</span>
 <span class="sd">multiple workers, initialized during a parallel run:</span>
 
@@ -173,7 +173,7 @@
 
 <span class="sd">    from MDAnalysis.analysis.results import Results, ResultsGroup</span>
 <span class="sd">    import numpy as np</span>
-<span class="sd">    </span>
+
 <span class="sd">    r1, r2 = Results(), Results()</span>
 <span class="sd">    r1.masses = [1, 2, 3, 4, 5]</span>
 <span class="sd">    r2.masses = [0, 0, 0, 0]</span>

@@ -300,6 +300,7 @@
 <span class="sd">.. footbibliography::</span>
 
 <span class="sd">"""</span>
+
 <span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
 
@@ -552,9 +553,9 @@
         <span class="c1"># It is described in two degrees of freedom</span>
         <span class="c1"># by the polar angle and azimuth</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_root</span><span class="o">.</span><span class="n">dimensions</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="p">(</span><span class="n">p0</span><span class="p">,</span> <span class="n">p1</span><span class="p">,</span> <span class="n">p2</span><span class="p">)</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_root</span><span class="o">.</span><span class="n">positions</span>
+            <span class="n">p0</span><span class="p">,</span> <span class="n">p1</span><span class="p">,</span> <span class="n">p2</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_root</span><span class="o">.</span><span class="n">positions</span>
         <span class="k">else</span><span class="p">:</span>
-            <span class="p">(</span><span class="n">p0</span><span class="p">,</span> <span class="n">p1</span><span class="p">,</span> <span class="n">p2</span><span class="p">)</span> <span class="o">=</span> <span class="n">make_whole</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_root</span><span class="p">,</span> <span class="n">inplace</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+            <span class="n">p0</span><span class="p">,</span> <span class="n">p1</span><span class="p">,</span> <span class="n">p2</span> <span class="o">=</span> <span class="n">make_whole</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_root</span><span class="p">,</span> <span class="n">inplace</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
         <span class="n">v01</span> <span class="o">=</span> <span class="n">p1</span> <span class="o">-</span> <span class="n">p0</span>
         <span class="n">v21</span> <span class="o">=</span> <span class="n">p1</span> <span class="o">-</span> <span class="n">p2</span>
         <span class="c1"># Internal coordinates</span>
@@ -702,8 +703,8 @@
 <span class="sd">        """</span>
         <span class="c1"># Split the bat vector into more convenient variables</span>
         <span class="n">origin</span> <span class="o">=</span> <span class="n">bat_frame</span><span class="p">[:</span><span class="mi">3</span><span class="p">]</span>
-        <span class="p">(</span><span class="n">phi</span><span class="p">,</span> <span class="n">theta</span><span class="p">,</span> <span class="n">omega</span><span class="p">)</span> <span class="o">=</span> <span class="n">bat_frame</span><span class="p">[</span><span class="mi">3</span><span class="p">:</span><span class="mi">6</span><span class="p">]</span>
-        <span class="p">(</span><span class="n">r01</span><span class="p">,</span> <span class="n">r12</span><span class="p">,</span> <span class="n">a012</span><span class="p">)</span> <span class="o">=</span> <span class="n">bat_frame</span><span class="p">[</span><span class="mi">6</span><span class="p">:</span><span class="mi">9</span><span class="p">]</span>
+        <span class="n">phi</span><span class="p">,</span> <span class="n">theta</span><span class="p">,</span> <span class="n">omega</span> <span class="o">=</span> <span class="n">bat_frame</span><span class="p">[</span><span class="mi">3</span><span class="p">:</span><span class="mi">6</span><span class="p">]</span>
+        <span class="n">r01</span><span class="p">,</span> <span class="n">r12</span><span class="p">,</span> <span class="n">a012</span> <span class="o">=</span> <span class="n">bat_frame</span><span class="p">[</span><span class="mi">6</span><span class="p">:</span><span class="mi">9</span><span class="p">]</span>
         <span class="n">n_torsions</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_ag</span><span class="o">.</span><span class="n">n_atoms</span> <span class="o">-</span> <span class="mi">3</span>
         <span class="n">bonds</span> <span class="o">=</span> <span class="n">bat_frame</span><span class="p">[</span><span class="mi">9</span> <span class="p">:</span> <span class="n">n_torsions</span> <span class="o">+</span> <span class="mi">9</span><span class="p">]</span>
         <span class="n">angles</span> <span class="o">=</span> <span class="n">bat_frame</span><span class="p">[</span><span class="n">n_torsions</span> <span class="o">+</span> <span class="mi">9</span> <span class="p">:</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">n_torsions</span> <span class="o">+</span> <span class="mi">9</span><span class="p">]</span>

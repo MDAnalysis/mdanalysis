@@ -265,7 +265,7 @@
 <span class="sd">        def get_supported_backends(cls):</span>
 <span class="sd">            return ('serial', 'multiprocessing', 'dask',)</span>
 
-<span class="sd">        </span>
+
 <span class="sd">        def _get_aggregator(self):</span>
 <span class="sd">          return ResultsGroup(lookup={'timeseries': ResultsGroup.ndarray_vstack})</span>
 
@@ -290,6 +290,7 @@
 <span class="sd">tools if only the single-frame analysis function needs to be written.</span>
 
 <span class="sd">"""</span>
+
 <span class="kn">import</span><span class="w"> </span><span class="nn">inspect</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">itertools</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>

@@ -174,9 +174,9 @@
 <span class="sd">Any masses that are in the file will be read; any missing values will be guessed.</span>
 <span class="sd">Bonds, angles, dihedrals and impropers are also read from the file.</span>
 
-<span class="sd">If an ITP file is passed without a ``[ molecules ]`` directive, passing </span>
-<span class="sd">``infer_system=True`` (the default option) will create a Universe with </span>
-<span class="sd">1 molecule of each defined ``moleculetype``. </span>
+<span class="sd">If an ITP file is passed without a ``[ molecules ]`` directive, passing</span>
+<span class="sd">``infer_system=True`` (the default option) will create a Universe with</span>
+<span class="sd">1 molecule of each defined ``moleculetype``.</span>
 <span class="sd">If a ``[ molecules ]`` section is present, ``infer_system`` is ignored.</span>
 
 <span class="sd">If files are included with the `#include` directive, they will also be read.</span>
@@ -213,7 +213,7 @@
 <span class="sd">Preprocessor variables</span>
 <span class="sd">----------------------</span>
 
-<span class="sd">ITP files are often defined with lines that depend on </span>
+<span class="sd">ITP files are often defined with lines that depend on</span>
 <span class="sd">whether a keyword flag is given. For example, this modified TIP5P water file:</span>
 
 <span class="sd">.. code-block:: none</span>
@@ -241,8 +241,8 @@
 <span class="sd">    #endif</span>
 
 
-<span class="sd">Define these preprocessor variables by passing keyword arguments. Any arguments that you </span>
-<span class="sd">pass in *override* any variables defined in the file. For example, the universe below </span>
+<span class="sd">Define these preprocessor variables by passing keyword arguments. Any arguments that you</span>
+<span class="sd">pass in *override* any variables defined in the file. For example, the universe below</span>
 <span class="sd">will have charges of 3 for the HW1 and HW2 atoms::</span>
 
 <span class="sd">    import MDAnalysis as mda</span>
@@ -270,6 +270,7 @@
 <span class="sd">   :inherited-members:</span>
 
 <span class="sd">"""</span>
+
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">defaultdict</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 

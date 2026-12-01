@@ -282,6 +282,7 @@
 <span class="sd">.. autofunction:: minimize_vectors(vectors, box)</span>
 
 <span class="sd">"""</span>
+
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy.typing</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">npt</span>
 
@@ -297,7 +298,6 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">.nsgrid</span><span class="w"> </span><span class="kn">import</span> <span class="n">FastNS</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.c_distances</span><span class="w"> </span><span class="kn">import</span> <span class="n">_minimize_vectors_ortho</span><span class="p">,</span> <span class="n">_minimize_vectors_triclinic</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">._distopia</span><span class="w"> </span><span class="kn">import</span> <span class="n">HAS_DISTOPIA</span>
-
 
 <span class="c1"># hack to select backend with backend=&lt;backend&gt; kwarg. Note that</span>
 <span class="c1"># the cython parallel code (prange) in parallel.distances is</span>
