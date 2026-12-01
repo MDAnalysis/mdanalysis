@@ -129,15 +129,4 @@ MDAnalysis = [
 [tool.black]
 line-length = 79
 target-version = ['py311', 'py312', 'py313']
-extend-exclude = '''
-(
-__pycache__
-| MDAnalysis/coordinates/TRJ\.py
-| MDAnalysis/coordinates/__init__\.py
-| MDAnalysis/coordinates/base\.py
-| MDAnalysis/topology/PDBParser\.py
-| MDAnalysis/topology/__init__\.py
-| .*\.pyx
-)
-'''
-required-version = '24'
+required-version = '26'

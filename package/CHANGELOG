@@ -15,7 +15,7 @@ The rules for this file:
 
 -------------------------------------------------------------------------------
 ??/??/?? IAlibay, sumitsaraswat362, BradyAJohnston, carlosvega, erikfransson,
-         orbeckst, jberg5, javin1106
+         orbeckst, jberg5, jpkrowe, javin1106
 
  * 2.12.0
 
@@ -50,6 +50,8 @@ Changes
    `lib.distances.apply_PBC` no longer defaults ``box`` to ``None`` (it was
    always required) and ``return_distances`` in the capped distance functions
    is annotated as ``bool`` (PR #5531)
+ * Codebase is now formatted with black version `26` (previously `24`)
+   (Issue #5553, PR #5564)
 
 Deprecations
 
