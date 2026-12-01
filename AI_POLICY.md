@@ -43,7 +43,7 @@ Trust is something that we are building together through repeated, positive inte
 
 ### How contributions will be assessed
 
-Please understand that reviewing capacity is very limited for the project, so large PRs which appear to not have the requisite understanding might not get reviewed, and eventually closed or redirected.
+Please understand that reviewing capacity is very limited for the project, so PRs which appear to not have the requisite understanding or are not human-readable might not get reviewed, and eventually closed or redirected.
 Understanding from authors about what code they are contributing and how it fits into the larger picture is crucial; for new features in particular, we are looking for domain expertise.
 If reviewers feel there is a lack of understanding from looking at the code, PR descriptions, or just general interactions with a contributor, we reserve the right to close the PR to save time and resources.
 
@@ -51,6 +51,9 @@ Given the limited reviewing capacity, time and effort of reviewing and educating
 This means that for new or infrequent contributors, we may refuse reviews of PRs without an associated initial discussion on a corresponding issue.
 We look for a high-level description and motivation of what a PR will include.
 We do not recommend opening PRs without having had a discussion with a member of the [Core Developer team](https://www.mdanalysis.org/pages/governance/#mdanalysis-core-developers) on an associated issue.
+
+Humans review and maintain the code so it is the contributor's responsibility to produce *human-readable code*, which means that initially the contributor should be able to understand and be able to explain the code line by line and that it should follow established patterns in the code base, use consistent naming, include good comments, and be modularized at the appropriate level of complexity.
+Additionally, because LLMs can generate large amounts of code in seconds, contributors should consider splitting PRs into smaller self-contained chunks to simplify review by a human.
 
 An issue that was discovered by an LLM or LLM-driven fuzzer may be considered low priority if the real world use case isn't fully clear.
 Whenever possible, make the real-world relevance of a problem or a proposed feature clear and describe in detail how it was encountered, what barriers it creates, or which gaps patching the bug or implementing the feature will close.
@@ -79,7 +82,7 @@ You may use AI help to, for instance, generate a reproducer case, or format tabl
 
 ### 3. Language translation
 
-MDAnalysis aims to foster an inclusive environment for all contributors and users. We recognise that language barrier can limit participation
+MDAnalysis aims to foster an inclusive environment for all contributors and users. We recognize that language barrier can limit participation
 in open-source projects, particularly for non-native English speakers.
 
 Whilst we prefer you communicate with us in your own words (and languages if needed), we acknowledge that AI-based translation tools may sometimes
@@ -89,7 +92,7 @@ be necessary for communicating in issues / discussions. If such tools are used, 
 ### 4. Contributors are responsible authors and must be aware of, and declare, any derivative work
 
 Contributors are responsible for the content and provenance of every aspect of their contribution, including any design decisions.
-Contributors must be aware of whether their work derives from external sources / codebases and must declare any derivative work.
+Contributors must be aware of whether their work derives from external sources / code bases and must declare any derivative work.
 
 Code reviewers may ask you to explicitly confirm that your code does not infringe on any copyright and licenses and in this case the burden is on you to address this question.
 
@@ -99,7 +102,9 @@ Code reviewers may ask you to explicitly confirm that your code does not infring
 All code merged into MDAnalysis repositories must be reviewed by a human reviewer. Instructions / suggestions from human reviewers always take precedence over those of non-human reviewers.
 
 Scientific code has to be correct and if we lack human expertise to to assess or validate the code then we cannot include it.
-For example, contributions that provide speedups at the price of code obfuscation, may fail to attract a reviewer and may then be rejected; additionaly, code has to be maintainable by humans, so it's the contributor's responsibility to produce human-readable code.
+For example, contributions that provide speedups at the price of code obfuscation, may fail to attract a reviewer and may then be rejected.
+
+Not only will humans have to review the code but they are also ultimately responsible for maintaining it, so code must always be readable and reviewable by humans.
 
 
 ### 6. Consequences for failure to comply to this policy
@@ -111,7 +116,7 @@ The Core Developers may enforce this policy through a range of actions, which ma
 There is a zero tolerance policy for intentionally failing to disclose or misrepresent the extent of AI usage.
 
 
-## Acknowledgements
+## Acknowledgments
 
 We acknowledge the [Kornia AI policy](https://github.com/kornia/kornia/blob/main/AI_POLICY.md) and discussions
 within the [Scientific Python Community](https://discuss.scientific-python.org/t/a-policy-on-generative-ai-assisted-contributions/1702/18)
