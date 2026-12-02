@@ -14,7 +14,8 @@ about: Create a report to help us improve
 <!-- What happened instead. Add as much detail as you can. Include (copy and paste) stack traces and any output. -->
 
 
-How does this issue affect you or how did you find it?
+## How does this issue affect you or how did you find it? ##
+
 <!-- Please explain how this issue concretely affects you or others. Especially if it does not impact you, how did you find it? (If an issue has no concrete impact, this is also helpful to know.) -->
 
 
