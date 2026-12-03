@@ -38,7 +38,7 @@ jobs:
           # Only PRs that have already had the 14-day reminder.
           only-pr-labels: inactive
           exempt-pr-labels: keep-open,needs review,historical
-          exempt-draft-pr: false # policy decision: set true to exempt drafts
+          exempt-draft-pr: true
 
           days-before-pr-stale: 14 # counted from the reminder, so day 28 overall
           days-before-pr-close: 7 # day 35 overall
@@ -76,7 +76,7 @@ jobs:
           days-before-issue-close: -1
 
           exempt-pr-labels: stale,keep-open,needs review,historical
-          exempt-draft-pr: false # keep in step with step 1
+          exempt-draft-pr: true
 
           days-before-pr-stale: 14
           days-before-pr-close: -1 # this step never closes
