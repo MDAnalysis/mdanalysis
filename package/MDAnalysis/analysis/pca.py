@@ -124,6 +124,7 @@ from tqdm.auto import tqdm
 from MDAnalysis import Universe
 from MDAnalysis.analysis.align import _fit_to
 from MDAnalysis.lib.log import ProgressBar
+from MDAnalysis.lib.mdamath import evec_sign
 
 from ..lib import util
 from ..due import due, Doi
@@ -239,6 +240,8 @@ class PCA(AnalysisBase):
        manually iterate through ``self._trajectory``, which would
        incorrectly handle cases where the ``frame`` argument
        was passed.
+    .. versionchanged:: 2.12.0
+       signs of :attr:`p_components` now follow a deterministic sign convention
     """
 
     _analysis_algorithm_is_parallelizable = False
@@ -336,6 +339,7 @@ class PCA(AnalysisBase):
         self.cov /= self.n_frames - 1
         e_vals, e_vects = np.linalg.eigh(self.cov)
         self._variance = e_vals[::-1]
+        e_vects = evec_sign(e_vects)
         # f-order helps performance of downstream matmuls
         self._p_components = np.asfortranarray(e_vects[:, ::-1])
         self._calculated = True

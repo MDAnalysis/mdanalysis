@@ -63,6 +63,11 @@ def test_gnm(universe, tmpdir, client_GNMAnalysis):
         atol=1e-3,
         rtol=0,
     )
+    max_comp = np.argmax(
+        np.abs(gnm.results.eigenvectors), axis=1, keepdims=True
+    )
+    max_vals = np.take_along_axis(gnm.results.eigenvectors, max_comp, axis=1)
+    assert np.all(max_vals > 0)
 
 
 def test_gnm_run_step(universe, client_GNMAnalysis):
@@ -79,6 +84,11 @@ def test_gnm_run_step(universe, client_GNMAnalysis):
         atol=1e-3,
         rtol=0,
     )
+    max_comp = np.argmax(
+        np.abs(gnm.results.eigenvectors), axis=1, keepdims=True
+    )
+    max_vals = np.take_along_axis(gnm.results.eigenvectors, max_comp, axis=1)
+    assert np.all(max_vals > 0)
 
 
 def test_generate_kirchoff(universe):
