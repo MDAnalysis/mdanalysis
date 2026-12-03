@@ -1,26 +1,33 @@
-# Labeler triggered by .github/workflows/labels.yml
+# Labeler triggered by .github/labels.yml
 
 Component-Readers:
-- any: ["package/MDAnalysis/coordinates/*"]
+  - changed-files:
+    - any-glob-to-any-file: ["package/MDAnalysis/coordinates/*"]
 
 Component-Topology:
-- any: ["package/MDAnalysis/topology/**/*"]
+  - changed-files:
+    - any-glob-to-any-file: ["package/MDAnalysis/topology/**/*"]
 
 Component-Converters:
-- any: ["package/MDAnalysis/converters/*"]
+  - changed-files:
+    - any-glob-to-any-file: ["package/MDAnalysis/converters/*"]
 
 Component-Analysis:
-- any: ["package/MDAnalysis/analysis/**/*"]
+  - changed-files:
+    - any-glob-to-any-file: ["package/MDAnalysis/analysis/**/*"]
 
 Component-Core:
-- any: ["package/MDAnalysis/core/*"]
+  - changed-files:
+    - any-glob-to-any-file: ["package/MDAnalysis/core/*"]
 
 Component-lib:
-- any: ["package/MDAnalysis/lib/**/*"]
+  - changed-files:
+    - any-glob-to-any-file: ["package/MDAnalysis/lib/**/*"]
 
 performance:
-- any: ["benchmarks/**/*"]
+  - changed-files:
+    - any-glob-to-any-file: ["benchmarks/**/*"]
 
 Continuous Integration:
-- any: ["**/*.yml"]
-- any: ["**/*.yaml"]
+  - changed-files:
+    - any-glob-to-any-file: ["**/*.yml", "**/*.yaml"]
