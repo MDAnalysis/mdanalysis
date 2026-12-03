@@ -37,7 +37,7 @@ jobs:
 
           # Only PRs that have already had the 14-day reminder.
           only-pr-labels: inactive
-          exempt-pr-labels: keep-open,needs review
+          exempt-pr-labels: keep-open,needs review,historical
           exempt-draft-pr: false # policy decision: set true to exempt drafts
 
           days-before-pr-stale: 14 # counted from the reminder, so day 28 overall
@@ -60,9 +60,9 @@ jobs:
             This pull request has been closed after 5 weeks without activity.
 
 
-            If you would like to continue, please **ask a maintainer to reopen it
-            before pushing new commits**. Anyone may also start a new PR that
-            builds on this one, linking it and crediting the original author.
+            If you would like to continue, please reopen it. 
+            Anyone may also start a new PR that builds on this one, 
+            linking it and crediting the original author.
             See the [stale PR policy](LINK-TO-POLICY).
 
       # Step 2: 14-day reminder. Never closes anything.
@@ -75,7 +75,7 @@ jobs:
           days-before-issue-stale: -1
           days-before-issue-close: -1
 
-          exempt-pr-labels: stale,keep-open,needs review
+          exempt-pr-labels: stale,keep-open,needs review,historical
           exempt-draft-pr: false # keep in step with step 1
 
           days-before-pr-stale: 14
