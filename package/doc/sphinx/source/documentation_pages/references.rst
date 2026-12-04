@@ -230,14 +230,13 @@ If you use H5MD files using
    <https://www.doi.org/10.25080/majora-1b6fd038-005>`_
 
 If you use IMD capability with :mod:`MDAnalysis.coordinates.IMD`, please cite
-[Thirumalaiswamy2026]_.
+[ThirumalaiswamyWoods2026]_.
 
-.. [Thirumalaiswamy2026] Amruthesh Thirumalaiswamy, Lawson J. Woods, Heekun Cho,
-   Hugo MacDermott-Opeskin, Jennifer Clark, Irfan Alibay, Yuxuan Zhuang,
-   Oliver Beckstein, and Matthias Heyden. Streaming Molecular Dynamics
-   Simulation Data for On-the-Fly Processing and Analysis.
-   *J. Chem. Theory Comput.* **22** (18), 9260–9273 (2026).
-   doi:`10.1021/acs.jctc.6c01055`_
+.. [ThirumalaiswamyWoods2026] Thirumalaiswamy, A., Woods, L. J., Cho, H.,
+   MacDermott-Opeskin, H., Clark, J., Alibay, I., Zhuang, Y., Beckstein, O.,
+   & Heyden, M. (2026). Streaming molecular dynamics simulation data for
+   on-the-fly processing and analysis. *Journal of Chemical Theory and
+   Computation*, **22**(18), 9260–9273. doi:`10.1021/acs.jctc.6c01055`_
 
 .. _`10.1021/acs.jctc.6c01055`: https://doi.org/10.1021/acs.jctc.6c01055
 
