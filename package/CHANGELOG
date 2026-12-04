@@ -15,7 +15,7 @@ The rules for this file:
 
 -------------------------------------------------------------------------------
 ??/??/?? IAlibay, sumitsaraswat362, BradyAJohnston, carlosvega, erikfransson,
-         orbeckst, jberg5, jpkrowe, javin1106
+         orbeckst, jberg5, jpkrowe, javin1106, amruthesht
 
  * 2.12.0
 
@@ -42,6 +42,7 @@ Enhancements
    (Issue #5362, PR #5482)
 
 Changes
+ * Added IMDv3 publication citation for IMD functionality (Issue #5094, PR #5576)
  * `MDAnalysisTests.datafiles.DSSP` renamed to `DSSP_DIR` to make clear it
    is a directory and not a single file (Issue #5475)
  * Type hints now use PEP 604 syntax (``X | None``, ``A | B``) instead of
