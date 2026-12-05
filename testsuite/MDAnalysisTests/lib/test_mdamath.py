@@ -331,6 +331,31 @@ class TestMatrixOperations(object):
         with pytest.raises(ValueError):
             mdamath.sarrus_det(matrix)
 
+    @pytest.mark.parametrize(
+        "evec, expected",
+        [
+            (
+                np.array([[1.0, 2.0], [3.0, 4.0]]),
+                np.array([[1.0, 2.0], [3.0, 4.0]]),
+            ),
+            (
+                np.array([[1.0, 2.0], [-3.0, -4.0]]),
+                np.array([[-1.0, -2.0], [3.0, 4.0]]),
+            ),
+            (
+                np.array([[1.0, 2.0], [3.0, -4.0], [-5.0, 6.0]]),
+                np.array([[-1.0, 2.0], [-3.0, -4.0], [5.0, 6.0]]),
+            ),
+            (
+                np.array([[-1.0, -2.0], [1.0, 2.0]]),
+                np.array([[1.0, 2.0], [-1.0, -2.0]]),
+            ),
+        ],
+    )
+    def test_evec_sign(self, evec, expected):
+        vec_sign = mdamath.evec_sign(evec)
+        assert_array_equal(vec_sign, expected)
+
 
 class TestMakeWhole(object):
     """Set up a simple system:

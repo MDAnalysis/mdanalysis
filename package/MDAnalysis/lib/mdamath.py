@@ -43,6 +43,7 @@ Linear algebra
 .. autofunction:: triclinic_box
 .. autofunction:: triclinic_vectors
 .. autofunction:: box_volume
+.. autofunction:: evec_sign
 
 
 Connectivity
@@ -455,3 +456,46 @@ def box_volume(dimensions: npt.ArrayLike) -> float:
         tri_vecs = triclinic_vectors(dim, dtype=np.float64)
         volume = tri_vecs[0, 0] * tri_vecs[1, 1] * tri_vecs[2, 2]
     return volume
+
+
+def evec_sign(eigvectors: npt.ArrayLike) -> npt.NDArray:
+    """Enforce sign convention for `eigvectors`.
+
+    Adjusts the signs of the eigenvectors such that the largest magnitude
+    component in each vector is positive. When two components have the same
+    magnitude, the first occurrence is set as positive. Only operates on real
+    eigenvectors.
+
+    Parameters
+    ----------
+    eigvectors : array_like
+        ``(n, k)`` array of ``k`` eigenvectors with dimension ``n``. The
+        eigenvectors must be real, otherwise an error will be raised. Assumes
+        one eigenvector per column.
+
+    Returns
+    -------
+    eigvectors_adjusted : ndarray
+        A numpy array with the same shape as the input and dtype
+        ``numpy.float64`` of sign-corrected eigenvectors.
+
+    Raises
+    ------
+    ValueError
+        If one or more of the eigenvectors are complex.
+
+
+    .. versionadded:: 2.12.0
+    """
+    vec = np.asarray(eigvectors)
+    if np.iscomplexobj(vec):
+        raise ValueError(
+            "Complex eigenvectors received. "
+            "The eigenvector sign convention can only be enforced for real "
+            "eigenvectors."
+        )
+    vec = vec.astype(np.float64)
+    max_comp = np.argmax(np.abs(vec), axis=0, keepdims=True)
+    signs = np.sign(np.take_along_axis(vec, max_comp, axis=0))
+    vec *= signs
+    return vec
