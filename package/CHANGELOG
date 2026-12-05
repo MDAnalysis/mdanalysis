@@ -41,7 +41,7 @@ Enhancements
    results.density_1 and results.density_2 when norm is "rdf" or "density"
    (Issue #5362, PR #5482)
  * Added new helper function `lib.mdamath.evec_sign` to enforce a deterministic
-   convention for eigenvector signs. (Issue #5568, PR #XXXX)
+   convention for eigenvector signs. (Issue #5568, PR #5070)
 
 Changes
  * `MDAnalysisTests.datafiles.DSSP` renamed to `DSSP_DIR` to make clear it
@@ -56,7 +56,7 @@ Changes
    (Issue #5553, PR #5564)
  * PCA and GNM eigenvectors now follow a deterministic convention for their
    signs whereby the largest-magnitude component of each eigenvector is 
-   positive (Issue #5568, PR #XXXX)
+   positive (Issue #5568, PR #5070)
 
 Deprecations
 
