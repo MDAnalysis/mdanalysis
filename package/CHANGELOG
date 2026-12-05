@@ -15,7 +15,7 @@ The rules for this file:
 
 -------------------------------------------------------------------------------
 ??/??/?? IAlibay, sumitsaraswat362, BradyAJohnston, carlosvega, erikfransson,
-         orbeckst, jberg5, jpkrowe, javin1106
+         orbeckst, jberg5, jpkrowe, javin1106, thebhavye
 
  * 2.12.0
 
@@ -28,6 +28,8 @@ Fixes
    towards the size of the whole trajectory file. Not changed on macOS (where
    growth is file cache that is reclaimed under memory pressure) and Windows.
    (issue #5541, Discussion #4792, see PR #5463 for details).
+ * Fixed broken doctest examples in the `DCDFile`, `TRRFile`, and `XTCFile`
+   docstrings (Issue #5575).
 
 Enhancements
  * Added the `compute_pairs_only` keyword to `analysis.contacts.Contacts` to
