@@ -30,6 +30,10 @@ Fixes
    (issue #5541, Discussion #4792, see PR #5463 for details).
 
 Enhancements
+ * DSSP finds the hydrogens of all residues with one selection instead of
+   one per residue, so constructing DSSP is 30-50x faster, and fills in
+   hydrogen positions without a loop over residues for
+   ``guess_hydrogens=False`` (PR #5504)
  * Added the `compute_pairs_only` keyword to `analysis.contacts.Contacts` to
    evaluate only the reference contact pairs instead of the full distance
    matrix, as a performance option; the default is unchanged
