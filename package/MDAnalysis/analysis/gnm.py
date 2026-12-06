@@ -95,6 +95,7 @@ import numpy as np
 
 from .base import AnalysisBase, ResultsGroup
 from ..lib import distances
+from ..lib.util import deprecate
 
 
 from MDAnalysis.analysis.base import Results
@@ -102,11 +103,12 @@ from MDAnalysis.analysis.base import Results
 logger = logging.getLogger("MDAnalysis.analysis.GNM")
 
 
-def _dsq(a, b):
-    diff = a - b
-    return np.dot(diff, diff)
-
-
+@deprecate(
+    release="2.12.0",
+    remove="3.0.0",
+    message="Use ``lib.distances.self_capped_distance`` "
+    "or ``lib.distances.capped_distance`` instead.",
+)
 def generate_grid(positions, cutoff):
     """Simple grid search.
 
@@ -151,6 +153,12 @@ def generate_grid(positions, cutoff):
     return grid
 
 
+@deprecate(
+    release="2.12.0",
+    remove="3.0.0",
+    message="Use ``lib.distances.self_capped_distance`` "
+    "or ``lib.distances.capped_distance`` instead.",
+)
 def neighbour_generator(positions, cutoff):
     """
     return atom pairs that are in neighboring regions of space from a verlet-grid
@@ -190,6 +198,11 @@ def neighbour_generator(positions, cutoff):
                 yield i_atom, j_atom
 
 
+@deprecate(
+    release="2.12.0",
+    remove="3.0.0",
+    message="``np.linalg.eigh`` automatically returns sorted eigenvalues.",
+)
 def order_list(w):
     """Returns a dictionary showing the order of eigenvalues (which are reported scrambled normally)"""
     ordered = list(w)
@@ -263,6 +276,12 @@ class GNMAnalysis(AnalysisBase):
        ``results.eigenvectors`` would silently return an array of the wrong
        shape. It now correctly use ``np.vstack`` for reducing the eigenvectors
        from multiple workers.
+
+    .. versionchanged:: 2.12.0
+       Changed matrix computation to use ``self_capped_distance`` for proper
+       handling of periodic boundary conditions. Changed eigendecomposition to
+       use ``np.linalg.eigh`` rather than ``np.linalg.svd`` which may impact
+       the signs of eigenvectors.
     """
 
     _analysis_algorithm_is_parallelizable = True
@@ -296,7 +315,7 @@ class GNMAnalysis(AnalysisBase):
         self.ca = self.u.select_atoms(self.select)
 
     def _generate_output(
-        self, w, v, outputobject, ReportVector=None, counter=0
+        self, evals, evecs, outputobject, ReportVector=None, counter=0
     ):
         """Appends time, eigenvalues and eigenvectors to results.
 
@@ -306,28 +325,27 @@ class GNMAnalysis(AnalysisBase):
         to replace if you want to generate a more complex set of
         outputs
         """
-        list_map = order_list(w)
         if ReportVector:
             with open(ReportVector, "a") as oup:
-                for item in enumerate(v[list_map[1]]):
+                for item in enumerate(evecs[:, 1]):
                     print(
                         "",
                         counter,
                         item[0] + 1,
-                        w[list_map[1]],
+                        evals[1],
                         item[1],
                         file=oup,
                     )
 
-        outputobject.eigenvalues.append(w[list_map[1]])
-        outputobject.eigenvectors.append(v[list_map[1]])
+        outputobject.eigenvalues.append(evals[1])
+        outputobject.eigenvectors.append(evecs[:, 1])
 
     def generate_kirchoff(self):
         """Generate the Kirchhoff matrix of contacts.
 
-        This generates the neighbour matrix by generating a grid of
-        near-neighbours and then calculating which are are within
-        the cutoff.
+        This generates the neighbour matrix by finding all pairs
+        within a certain cutoff using ``lib.distances.self_capped_distance``
+
 
         Returns
         -------
@@ -362,17 +380,18 @@ class GNMAnalysis(AnalysisBase):
     def _single_frame(self):
         matrix = self.generate_kirchoff()
         try:
-            _, w, v = np.linalg.svd(matrix)
+            evals, evecs = np.linalg.eigh(matrix)
         except np.linalg.LinAlgError:
-            msg = f"SVD with cutoff {self.cutoff} failed to converge. "
+            msg = f"Eigendecomposition with cutoff {self.cutoff} "
+            msg += "failed to converge. "
             msg += f"Skip frame at {self._ts.time}."
             warnings.warn(msg)
             logger.warning(msg)
             return
         # Save the results somewhere useful in some useful format. Usefully.
         self._generate_output(
-            w,
-            v,
+            evals,
+            evecs,
             self.results,
             ReportVector=self.ReportVector,
             counter=self._ts.frame,
@@ -449,6 +468,12 @@ class closeContactGNMAnalysis(GNMAnalysis):
        Use :class:`~MDAnalysis.analysis.AnalysisBase` as parent class and
        store results as attributes ``times``, ``eigenvalues`` and
        ``eigenvectors`` of the `results` attribute.
+
+    .. versionchanged:: 2.12.0
+       Changed matrix computation to use ``self_capped_distance`` for proper
+       handling of periodic boundary conditions. Changed eigendecomposition to
+       use ``np.linalg.eigh`` rather than ``np.linalg.svd`` which may impact
+       the signs of eigenvectors.
     """
 
     def __init__(
