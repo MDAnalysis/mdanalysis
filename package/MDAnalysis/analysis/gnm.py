@@ -344,8 +344,9 @@ class GNMAnalysis(AnalysisBase):
         """Generate the Kirchhoff matrix of contacts.
 
         This generates the neighbour matrix by finding all pairs
-        within a certain cutoff using ``lib.distances.self_capped_distance``
-
+        within a certain cutoff using ``lib.distances.self_capped_distance``.
+        When the universe contains a box, the contact search automatically
+        searches over periodic boundaries to find contacting pairs.
 
         Returns
         -------
