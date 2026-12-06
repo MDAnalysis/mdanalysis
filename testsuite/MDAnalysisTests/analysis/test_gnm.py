@@ -49,16 +49,16 @@ def test_gnm(universe, tmpdir, client_GNMAnalysis):
     assert_allclose(
         gnm.results.eigenvalues,
         [
-            2.0287113e-15,
-            4.1471575e-15,
-            1.8539533e-15,
-            4.3810359e-15,
-            3.9607304e-15,
-            4.1289113e-15,
-            2.5501084e-15,
-            4.0498182e-15,
-            4.2058769e-15,
-            3.9839431e-15,
+            0.05990798,
+            0.05414147,
+            0.05833497,
+            0.0593188,
+            0.05291927,
+            0.05489145,
+            0.05453536,
+            0.05312009,
+            0.0506362,
+            0.05647775,
         ],
         atol=1e-3,
         rtol=0,
@@ -75,7 +75,7 @@ def test_gnm_run_step(universe, client_GNMAnalysis):
     )
     assert_allclose(
         gnm.results.eigenvalues,
-        [2.0287113e-15, 4.3810359e-15, 2.5501084e-15, 3.9839431e-15],
+        [0.05990798, 0.0593188, 0.05453536, 0.05647775],
         atol=1e-3,
         rtol=0,
     )
@@ -121,7 +121,7 @@ def test_closeContactGNMAnalysis(universe, client_GNMAnalysis):
     assert len(result.times) == 2
     assert_allclose(gnm.results.times, (0, 100), atol=1e-3, rtol=0)
     assert_allclose(
-        gnm.results.eigenvalues, [0.1502614, 0.1426407], atol=1e-3, rtol=0
+        gnm.results.eigenvalues, [0.16054622, 0.15340213], atol=1e-3, rtol=0
     )
     gen = gnm.generate_kirchoff()
     # fmt: off
@@ -160,7 +160,7 @@ def test_closeContactGNMAnalysis_weights_None(universe, client_GNMAnalysis):
     assert len(result.times) == 2
     assert_allclose(gnm.results.times, (0, 100), atol=1e-3, rtol=0)
     assert_allclose(
-        gnm.results.eigenvalues, [2.4328739, 2.2967251], atol=1e-3, rtol=0
+        gnm.results.eigenvalues, [2.56953809, 2.45837054], atol=1e-3, rtol=0
     )
     gen = gnm.generate_kirchoff()
     # fmt: off

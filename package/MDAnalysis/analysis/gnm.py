@@ -94,6 +94,7 @@ import warnings
 import numpy as np
 
 from .base import AnalysisBase, ResultsGroup
+from ..lib import distances
 
 
 from MDAnalysis.analysis.base import Results
@@ -343,17 +344,18 @@ class GNMAnalysis(AnalysisBase):
         natoms = len(positions)
         matrix = np.zeros((natoms, natoms), np.float64)
 
-        cutoffsq = self.cutoff**2
-
-        for i_atom, j_atom in neighbour_generator(positions, self.cutoff):
-            if (
-                j_atom > i_atom
-                and _dsq(positions[i_atom], positions[j_atom]) < cutoffsq
-            ):
-                matrix[i_atom][j_atom] = -1.0
-                matrix[j_atom][i_atom] = -1.0
-                matrix[i_atom][i_atom] = matrix[i_atom][i_atom] + 1
-                matrix[j_atom][j_atom] = matrix[j_atom][j_atom] + 1
+        pairs = distances.self_capped_distance(
+            positions,
+            max_cutoff=self.cutoff,
+            return_distances=False,
+            box=self.ca.dimensions,
+        )
+        atom1 = pairs[:, 0]
+        atom2 = pairs[:, 1]
+        matrix[atom1, atom2] = -1
+        matrix[atom2, atom1] = -1
+        np.add.at(matrix, (atom1, atom1), 1)
+        np.add.at(matrix, (atom2, atom2), 1)
 
         return matrix
 
@@ -467,7 +469,6 @@ class closeContactGNMAnalysis(GNMAnalysis):
         positions = self.ca.positions
         residue_index_map = self.ca.resindices.copy()
         matrix = np.zeros((nresidues, nresidues), dtype=np.float64)
-        cutoffsq = self.cutoff**2
 
         # cache sqrt of residue sizes (slow) so that sr[i]*sr[j] == sqrt(r[i]*r[j])
         inv_sqrt_res_sizes = np.ones(len(self.ca.residues))
@@ -476,19 +477,25 @@ class closeContactGNMAnalysis(GNMAnalysis):
                 [r.atoms.n_atoms for r in self.ca.residues]
             )
 
-        for i_atom, j_atom in neighbour_generator(positions, self.cutoff):
-            if (
-                j_atom > i_atom
-                and _dsq(positions[i_atom], positions[j_atom]) < cutoffsq
-            ):
-                iresidue = residue_index_map[i_atom]
-                jresidue = residue_index_map[j_atom]
-                contact = (
-                    inv_sqrt_res_sizes[iresidue] * inv_sqrt_res_sizes[jresidue]
-                )
-                matrix[iresidue][jresidue] -= contact
-                matrix[jresidue][iresidue] -= contact
-                matrix[iresidue][iresidue] += contact
-                matrix[jresidue][jresidue] += contact
+        pairs = distances.self_capped_distance(
+            positions,
+            max_cutoff=self.cutoff,
+            return_distances=False,
+            box=self.ca.dimensions,
+        )
+
+        atom1 = pairs[:, 0]
+        atom2 = pairs[:, 1]
+        res1 = residue_index_map[atom1]
+        res2 = residue_index_map[atom2]
+        # select off-diagonal elements only
+        different_res = res1 != res2
+        res1 = res1[different_res]
+        res2 = res2[different_res]
+        contact = inv_sqrt_res_sizes[res1] * inv_sqrt_res_sizes[res2]
+        np.add.at(matrix, (res1, res2), -contact)
+        np.add.at(matrix, (res2, res1), -contact)
+        np.add.at(matrix, (res1, res1), contact)
+        np.add.at(matrix, (res2, res2), contact)
 
         return matrix
