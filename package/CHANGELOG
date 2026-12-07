@@ -15,11 +15,14 @@ The rules for this file:
 
 -------------------------------------------------------------------------------
 ??/??/?? IAlibay, sumitsaraswat362, BradyAJohnston, carlosvega, erikfransson,
-         orbeckst, jberg5, jpkrowe, javin1106
+         orbeckst, jberg5, jpkrowe, javin1106, tanmaysainighy
 
  * 2.12.0
 
 Fixes
+ * Fixed `DefaultGuesser.guess_atom_element` by adding a GD entry to
+   `TABLE_ATOMELEMENTS` so atom names like `GD` and `GD3` are guessed as
+   gadolinium (`GD`) instead of `G` (Issue #5578)
  * PCA now uses `eigh`, which fixes complex-valued `variance` and `p_components`
    on numpy 2.5 and later (issue #5351). It also lowers memory use and
    speeds up `run()` and `transform()`. Eigenvector signs may differ.
