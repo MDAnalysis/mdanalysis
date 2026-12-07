@@ -55,6 +55,7 @@ SUPPORTED_VERSIONS = (
     134,
     137,
     138,
+    140,
 )
 
 # Some constants
