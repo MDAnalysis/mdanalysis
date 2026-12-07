@@ -32,7 +32,7 @@ Fixes
    instead of analysis-specific functions to perform the contact search. 
    This is faster and means it correctly handles structures broken over 
    periodic boundaries. Eigendecomposition now uses `eigh` instead of
-   `svd` (Issue #5579, PR #XXXX)
+   `svd` (Issue #5579, PR #5580)
 
 Enhancements
  * Added the `compute_pairs_only` keyword to `analysis.contacts.Contacts` to
@@ -61,7 +61,7 @@ Changes
 Deprecations
  * Deprecate `generate_grid`, `neighbour_generator` and `order_list` inside
    `analysis.gnm` which were previously used to construct the contact matrix.
-   (Issue #5579, PR #XXXX)
+   (Issue #5579, PR #5580)
 
 10/21/26 IAlibay, orbeckst, marinegor, tylerjereddy, ljwoods2,
          spyke7, talagayev, tanii1125, BradyAJohnston, hejamu, jeremyleung521,
