@@ -2558,3 +2558,27 @@ def test_minimize_vectors(box, shift, dtype):
 
     assert_allclose(res, vec, atol=0.00001)
     assert res.dtype == dtype
+
+
+# minimize_vectors must accept read-only arrays (e.g. np.memmap)
+@pytest.mark.parametrize(
+    "box", (np.eye(3) * 10, np.array([[10, 0, 0], [2, 10, 0], [2, 2, 10]]))
+)
+@pytest.mark.parametrize("dtype", (np.float32, np.float64))
+def test_minimize_vectors_readonly(box, dtype):
+    vec = np.array(
+        list(itertools.product(range(-1, 2), range(-1, 2), range(-1, 2))),
+        dtype=dtype,
+    )
+    box = box.astype(dtype)
+
+    # shift by whole box vectors so there is something to minimize
+    shifted_vec = (vec + (box.T * (1, -2, 1)).sum(axis=1)).astype(dtype)
+    box2 = mdamath.triclinic_box(*box).astype(dtype)
+
+    shifted_vec.setflags(write=False)
+
+    res = distances.minimize_vectors(shifted_vec, box2)
+
+    assert_allclose(res, vec, atol=0.00001)
+    assert res.dtype == dtype
