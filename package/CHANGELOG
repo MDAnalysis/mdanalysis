@@ -40,6 +40,8 @@ Enhancements
    as results.box_volume, results.normalization_density, and (for InterRDF)
    results.density_1 and results.density_2 when norm is "rdf" or "density"
    (Issue #5362, PR #5482)
+ * Added support for version 140 `.tpr` files produced by GROMACS 2027
+   (Issue #5581)
 
 Changes
  * `MDAnalysisTests.datafiles.DSSP` renamed to `DSSP_DIR` to make clear it
