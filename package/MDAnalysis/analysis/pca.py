@@ -238,10 +238,9 @@ class PCA(AnalysisBase):
        manually iterate through ``self._trajectory``, which would
        incorrectly handle cases where the ``frame`` argument
        was passed.
-    .. versionchanged:: 2.11.0
+    .. versionchanged:: 2.12.0
        Covariance matrix is now computed via batched BLAS matrix multiply instead
-       of per-frame outer product accumulation, and uses symmetric
-       eigendecomposition (``eigh``) instead of general ``eig``, resulting
+       of per-frame outer product accumulation, resulting
        in significant performance improvements for large systems.
     """
 
