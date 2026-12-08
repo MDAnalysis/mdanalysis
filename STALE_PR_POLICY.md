@@ -21,7 +21,7 @@ With this, we're planning to achieve the following:
 
 # Implementation
 
-The policy is operated by a \[github action\](https\://github.com/actions/stale) and, when necessary, core developers intervention.
+The policy is operated by two [GitHub stale actions](https\://github.com/actions/stale) and, when necessary, core developers intervention.
 
 ## Pull Request Lifecycle:
 
