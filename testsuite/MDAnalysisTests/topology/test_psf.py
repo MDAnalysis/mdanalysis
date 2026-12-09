@@ -197,5 +197,7 @@ def test_psf_missing_ntitle(tmp_path):
 def test_psf_unexpected_section(tmp_path):
     psf = tmp_path / "bad_section.psf"
     psf.write_text("PSF\n\n0 !NTITLE\n\n1 !NBOND\n")
-    with pytest.raises(ValueError, match="Expected section NATOM but found NBOND"):
+    with pytest.raises(
+        ValueError, match="Expected section NATOM but found NBOND"
+    ):
         mda.Universe(str(psf))
