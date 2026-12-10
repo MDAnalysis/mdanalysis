@@ -23,6 +23,7 @@
 import MDAnalysis as mda
 import numpy as np
 import pytest
+import warnings
 
 from MDAnalysisTests.datafiles import waterPSF, waterDCD
 from MDAnalysis.analysis.lineardensity import LinearDensity
@@ -44,7 +45,7 @@ def test_invalid_grouping(client_LinearDensity):
         ld.run(**client_LinearDensity)
 
 
-# test data for grouping='atoms' on waterPSF/waterDCD
+# test data for grouping='atoms'
 expected_masses_atoms = np.array(
     [
         15.9994,
@@ -86,21 +87,97 @@ expected_charges_atoms = np.array(
 expected_xmass_atoms = np.array(
     [0.0, 0.0, 0.0, 0.00723323, 0.00473288, 0.0, 0.0, 0.0, 0.0, 0.0]
 )
+expected_xcharge_atoms = np.array(
+    [0.0, 0.0, 0.0, 2.21582311e-05, -2.21582311e-05, 0.0, 0.0, 0.0, 0.0, 0.0]
+)
+
+# test data for grouping='residues'
+expected_masses_residues = np.array(
+    [18.0154, 18.0154, 18.0154, 18.0154, 18.0154]
+)
+expected_charges_residues = np.array([0, 0, 0, 0, 0])
+expected_xmass_residues = np.array(
+    [0.0, 0.0, 0.0, 0.00717967, 0.00478644, 0.0, 0.0, 0.0, 0.0, 0.0]
+)
+expected_xcharge_residues = np.array(
+    [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+)
+
+# test data for grouping='segments'
+expected_masses_segments = np.array([90.0770])
+expected_charges_segments = np.array([0])
+expected_xmass_segments = np.array(
+    [0.0, 0.0, 0.0, 0.01196611, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+)
+expected_xcharge_segments = np.array(
+    [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+)
+
+# test data for grouping='fragments'
+expected_masses_fragments = np.array(
+    [18.0154, 18.0154, 18.0154, 18.0154, 18.0154]
+)
+expected_charges_fragments = np.array([0, 0, 0, 0, 0])
+expected_xmass_fragments = np.array(
+    [0.0, 0.0, 0.0, 0.00717967, 0.00478644, 0.0, 0.0, 0.0, 0.0, 0.0]
+)
+expected_xcharge_fragments = np.array(
+    [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+)
 
 
-def test_lineardensity_water_atoms(client_LinearDensity):
-    """Regression test against independent reference mass density for atoms."""
+@pytest.mark.parametrize(
+    "grouping, expected_masses, expected_charges, expected_xmass, expected_xcharge",
+    [
+        (
+            "atoms",
+            expected_masses_atoms,
+            expected_charges_atoms,
+            expected_xmass_atoms,
+            expected_xcharge_atoms,
+        ),
+        (
+            "residues",
+            expected_masses_residues,
+            expected_charges_residues,
+            expected_xmass_residues,
+            expected_xcharge_residues,
+        ),
+        (
+            "segments",
+            expected_masses_segments,
+            expected_charges_segments,
+            expected_xmass_segments,
+            expected_xcharge_segments,
+        ),
+        (
+            "fragments",
+            expected_masses_fragments,
+            expected_charges_fragments,
+            expected_xmass_fragments,
+            expected_xcharge_fragments,
+        ),
+    ],
+)
+def test_lineardensity(
+    grouping,
+    expected_masses,
+    expected_charges,
+    expected_xmass,
+    expected_xcharge,
+    client_LinearDensity,
+):
     universe = mda.Universe(waterPSF, waterDCD)
-    selection = universe.select_atoms("all")
-    ld = LinearDensity(selection, "atoms", binsize=5).run(
+    sel_string = "all"
+    selection = universe.select_atoms(sel_string)
+    ld = LinearDensity(selection, grouping, binsize=5).run(
         **client_LinearDensity
     )
-    assert_allclose(ld.masses, expected_masses_atoms)
-    assert_allclose(ld.charges, expected_charges_atoms)
+    assert_allclose(ld.masses, expected_masses)
+    assert_allclose(ld.charges, expected_charges)
     # rtol changed here due to floating point imprecision
-    assert_allclose(
-        ld.results.x.mass_density, expected_xmass_atoms, rtol=1e-06
-    )
+    assert_allclose(ld.results.x.mass_density, expected_xmass, rtol=1e-06)
+    assert_allclose(ld.results.x.charge_density, expected_xcharge)
 
 
 def _density_norm(slice_volume):
