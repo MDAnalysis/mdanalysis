@@ -178,3 +178,26 @@ def test_psf_inscode():
     """Issue #2053 and #4189"""
     u = mda.Universe(PSF_inscode)
     assert_equal(u.residues.resids[:3], [1, 1, 1])
+
+
+def test_psf_invalid_header(tmp_path):
+    psf = tmp_path / "bad_header.psf"
+    psf.write_text("NOTAPSF\n")
+    with pytest.raises(ValueError, match="not valid PSF file"):
+        mda.Universe(str(psf))
+
+
+def test_psf_missing_ntitle(tmp_path):
+    psf = tmp_path / "bad_title.psf"
+    psf.write_text("PSF\n\n1 !FOO\n")
+    with pytest.raises(ValueError, match="not a valid PSF file"):
+        mda.Universe(str(psf))
+
+
+def test_psf_unexpected_section(tmp_path):
+    psf = tmp_path / "bad_section.psf"
+    psf.write_text("PSF\n\n0 !NTITLE\n\n1 !NBOND\n")
+    with pytest.raises(
+        ValueError, match="Expected section NATOM but found NBOND"
+    ):
+        mda.Universe(str(psf))
