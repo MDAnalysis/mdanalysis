@@ -20,6 +20,10 @@ The rules for this file:
  * 2.12.0
 
 Fixes
+ * `analysis.rms.rmsd` with `superposition=True` no longer returns `nan` for
+   degenerate structures (a single atom, all atoms at the same position, or
+   two symmetric atoms). The QCP algorithm does not converge for these inputs,
+   so the RMSD is now calculated with an SVD fallback (issue #945).
  * PCA now uses `eigh`, which fixes complex-valued `variance` and `p_components`
    on numpy 2.5 and later (issue #5351). It also lowers memory use and
    speeds up `run()` and `transform()`. Eigenvector signs may differ.
