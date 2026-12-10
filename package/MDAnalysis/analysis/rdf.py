@@ -432,6 +432,12 @@ class InterRDF(AnalysisBase):
 
             if self.norm == "rdf":
                 norm *= self.results.normalization_density
+            elif nB > 0:
+                # norm="density" returns the single particle density
+                # n_ab(r) = rho_b g_ab(r), i.e. the RDF per atom of `g1`,
+                # so the pair count normalization N/V is replaced by N/nB.
+                # Without exclusions this is just the number of atoms in g1.
+                norm *= N / nB
 
         self.results.rdf = self.results.count / norm
 
