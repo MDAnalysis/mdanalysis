@@ -178,3 +178,30 @@ def test_psf_inscode():
     """Issue #2053 and #4189"""
     u = mda.Universe(PSF_inscode)
     assert_equal(u.residues.resids[:3], [1, 1, 1])
+
+
+def test_psf_bad_header(tmp_path):
+    """Issue #5585"""
+    filename = tmp_path / "bad_header.psf"
+    filename.write_text("NOT A PSF FILE\n")
+    with pytest.raises(ValueError, match="is not valid PSF file"):
+        with mda.topology.PSFParser.PSFParser(str(filename)) as parser:
+            parser.parse()
+
+
+def test_psf_bad_title(tmp_path):
+    """Issue #5585"""
+    filename = tmp_path / "bad_title.psf"
+    filename.write_text("PSF\n\n0 !TITLE\n")
+    with pytest.raises(ValueError, match="is not a valid PSF file"):
+        with mda.topology.PSFParser.PSFParser(str(filename)) as parser:
+            parser.parse()
+
+
+def test_psf_wrong_section(tmp_path):
+    """Issue #5585"""
+    filename = tmp_path / "wrong_section.psf"
+    filename.write_text("PSF\n\n0 !NTITLE\n\n1 WRONGSECTION\n")
+    with pytest.raises(ValueError, match="Expected section"):
+        with mda.topology.PSFParser.PSFParser(str(filename)) as parser:
+            parser.parse()
