@@ -474,7 +474,7 @@
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">ag</span><span class="o">.</span><span class="n">universe</span><span class="o">.</span><span class="n">trajectory</span><span class="p">)</span>
 
         <span class="c1"># define necessary selections</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_heavy_atoms</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="s2">"AtomGroup"</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_heavy_atoms</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">AtomGroup</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
             <span class="n">t</span><span class="p">:</span> <span class="n">ag</span><span class="o">.</span><span class="n">atoms</span><span class="p">[</span>
                 <span class="n">np</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span>
                     <span class="n">ag</span><span class="o">.</span><span class="n">names</span><span class="p">,</span> <span class="n">t</span><span class="o">.</span><span class="n">split</span><span class="p">()</span>
@@ -493,38 +493,40 @@
                 <span class="s2">"Box dimensions are (1, 1, 1, 90, 90, 90), not using "</span>
                 <span class="s2">"periodic boundary conditions in DSSP calculations"</span>
             <span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_hydrogens</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="s2">"AtomGroup"</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span>
-            <span class="n">res</span><span class="o">.</span><span class="n">atoms</span><span class="o">.</span><span class="n">select_atoms</span><span class="p">(</span><span class="sa">f</span><span class="s2">"name </span><span class="si">{</span><span class="n">hydrogen_name</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-            <span class="k">for</span> <span class="n">res</span> <span class="ow">in</span> <span class="n">ag</span><span class="o">.</span><span class="n">residues</span>
+        <span class="c1"># hydrogens of each residue (among all of its atoms, not only those in</span>
+        <span class="c1"># ag), found with one selection: residue positions in ag.residues</span>
+        <span class="c1"># (sorted by resindex), then the number per residue and the first one</span>
+        <span class="c1"># of each residue that has any, in atom order</span>
+        <span class="n">residues</span> <span class="o">=</span> <span class="n">ag</span><span class="o">.</span><span class="n">residues</span>
+        <span class="n">hydrogens</span> <span class="o">=</span> <span class="n">residues</span><span class="o">.</span><span class="n">atoms</span><span class="o">.</span><span class="n">select_atoms</span><span class="p">(</span><span class="sa">f</span><span class="s2">"name </span><span class="si">{</span><span class="n">hydrogen_name</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="n">h_residue</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">searchsorted</span><span class="p">(</span><span class="n">residues</span><span class="o">.</span><span class="n">resindices</span><span class="p">,</span> <span class="n">hydrogens</span><span class="o">.</span><span class="n">resindices</span><span class="p">)</span>
+        <span class="n">n_hydrogens</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">bincount</span><span class="p">(</span><span class="n">h_residue</span><span class="p">,</span> <span class="n">minlength</span><span class="o">=</span><span class="nb">len</span><span class="p">(</span><span class="n">residues</span><span class="p">))</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_has_hydrogen</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">=</span> <span class="n">n_hydrogens</span> <span class="o">&gt;</span> <span class="mi">0</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_first_hydrogens</span><span class="p">:</span> <span class="n">AtomGroup</span> <span class="o">=</span> <span class="n">hydrogens</span><span class="p">[</span>
+            <span class="n">np</span><span class="o">.</span><span class="n">unique</span><span class="p">(</span><span class="n">h_residue</span><span class="p">,</span> <span class="n">return_index</span><span class="o">=</span><span class="kc">True</span><span class="p">)[</span><span class="mi">1</span><span class="p">]</span>
         <span class="p">]</span>
-        <span class="c1"># can't do it the other way because I need missing values to exist</span>
-        <span class="c1"># so that I could fill them in later</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_guess_hydrogens</span><span class="p">:</span>
-            <span class="c1"># zip() assumes that _heavy_atoms and _hydrogens is ordered in the</span>
-            <span class="c1"># same way. This is true as long as the original AtomGroup ag is</span>
-            <span class="c1"># sorted. With the hard-coded protein selection for ag this is always</span>
-            <span class="c1"># true but if the code on L277 ever changes, make sure to sort first!</span>
-            <span class="k">for</span> <span class="n">calpha</span><span class="p">,</span> <span class="n">hydrogen</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">_heavy_atoms</span><span class="p">[</span><span class="s2">"CA"</span><span class="p">][</span><span class="mi">1</span><span class="p">:],</span> <span class="bp">self</span><span class="o">.</span><span class="n">_hydrogens</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span>
-            <span class="p">):</span>
-                <span class="k">if</span> <span class="p">(</span><span class="n">calpha</span><span class="o">.</span><span class="n">resname</span> <span class="o">!=</span> <span class="s2">"PRO"</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">hydrogen</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">1</span><span class="p">)</span> <span class="ow">or</span> <span class="p">(</span>
-                    <span class="n">calpha</span><span class="o">.</span><span class="n">resname</span> <span class="o">==</span> <span class="s2">"PRO"</span> <span class="ow">and</span> <span class="n">hydrogen</span>
-                <span class="p">):</span>
-                    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-                        <span class="p">(</span>
-                            <span class="sa">f</span><span class="s2">"Residue </span><span class="si">{</span><span class="n">calpha</span><span class="o">.</span><span class="n">residue</span><span class="si">}</span><span class="s2"> contains wrong number of hydrogens: "</span>
-                            <span class="s2">"exactly 1 hydrogen is expected for non-PRO residues, and "</span>
-                            <span class="s2">"zero hydrogens for PRO residues."</span>
-                        <span class="p">)</span>
-                    <span class="p">)</span>
+            <span class="c1"># pairs the k-th CA atom with the k-th residue. This assumes that</span>
+            <span class="c1"># both are ordered in the same way, which holds as long as ag is</span>
+            <span class="c1"># sorted (it is, from the hard-coded protein selection above)</span>
+            <span class="n">calphas</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_heavy_atoms</span><span class="p">[</span><span class="s2">"CA"</span><span class="p">]</span>
+            <span class="n">n</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">calphas</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">residues</span><span class="p">))</span>
+            <span class="n">is_pro</span> <span class="o">=</span> <span class="n">calphas</span><span class="o">.</span><span class="n">resnames</span><span class="p">[</span><span class="mi">1</span><span class="p">:</span><span class="n">n</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"PRO"</span>
+            <span class="n">counts</span> <span class="o">=</span> <span class="n">n_hydrogens</span><span class="p">[</span><span class="mi">1</span><span class="p">:</span><span class="n">n</span><span class="p">]</span>
+            <span class="n">wrong</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">flatnonzero</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">is_pro</span><span class="p">,</span> <span class="n">counts</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">,</span> <span class="n">counts</span> <span class="o">!=</span> <span class="mi">1</span><span class="p">))</span>
+            <span class="k">if</span> <span class="n">wrong</span><span class="o">.</span><span class="n">size</span><span class="p">:</span>
+                <span class="n">residue</span> <span class="o">=</span> <span class="n">calphas</span><span class="p">[</span><span class="n">wrong</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">residue</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"Residue </span><span class="si">{</span><span class="n">residue</span><span class="si">}</span><span class="s2"> contains wrong number of hydrogens: "</span>
+                    <span class="s2">"exactly 1 hydrogen is expected for non-PRO residues, and "</span>
+                    <span class="s2">"zero hydrogens for PRO residues."</span>
+                <span class="p">)</span>
 
         <span class="n">positions</span> <span class="o">=</span> <span class="p">[</span><span class="n">group</span><span class="o">.</span><span class="n">positions</span> <span class="k">for</span> <span class="n">group</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_heavy_atoms</span><span class="o">.</span><span class="n">values</span><span class="p">()]</span>
-        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="k">lambda</span> <span class="n">arr</span><span class="p">:</span> <span class="n">arr</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">positions</span><span class="p">)))</span> <span class="o">!=</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">({</span><span class="n">arr</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">arr</span> <span class="ow">in</span> <span class="n">positions</span><span class="p">})</span> <span class="o">!=</span> <span class="mi">1</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-                <span class="p">(</span>
-                    <span class="s2">"Universe contains unequal numbers of (N,CA,C,O) atoms ('name' field)."</span>
-                    <span class="s2">" Please select appropriate AtomGroup manually."</span>
-                <span class="p">)</span>
+                <span class="s2">"Universe contains unequal numbers of (N,CA,C,O) atoms ('name' field)."</span>
+                <span class="s2">" Please select appropriate AtomGroup manually."</span>
             <span class="p">)</span>
 
         <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">ag</span><span class="o">.</span><span class="n">residues</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">6</span><span class="p">:</span>
@@ -561,14 +563,14 @@
                 <span class="n">coords</span><span class="o">.</span><span class="n">swapaxes</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
             <span class="p">)</span>
 
-            <span class="n">h_coords</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span>
-                <span class="p">[</span>
-                    <span class="n">group</span><span class="o">.</span><span class="n">positions</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">if</span> <span class="n">group</span> <span class="k">else</span> <span class="n">guessed_h_coords</span><span class="p">[</span><span class="n">idx</span><span class="p">]</span>
-                    <span class="k">for</span> <span class="n">idx</span><span class="p">,</span> <span class="n">group</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_hydrogens</span><span class="p">)</span>
-                <span class="p">]</span>
-            <span class="p">)</span>
-            <span class="n">h_coords</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">expand_dims</span><span class="p">(</span><span class="n">h_coords</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
-            <span class="n">coords</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">vstack</span><span class="p">([</span><span class="n">coords</span><span class="p">,</span> <span class="n">h_coords</span><span class="p">])</span>
+            <span class="c1"># the first hydrogen of each residue that has one; a residue</span>
+            <span class="c1"># without one takes the guessed hydrogen of the same index</span>
+            <span class="n">has</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_has_hydrogen</span>
+            <span class="n">h_coords</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">((</span><span class="nb">len</span><span class="p">(</span><span class="n">has</span><span class="p">),</span> <span class="mi">3</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="n">coords</span><span class="o">.</span><span class="n">dtype</span><span class="p">)</span>
+            <span class="n">h_coords</span><span class="p">[</span><span class="n">has</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_first_hydrogens</span><span class="o">.</span><span class="n">positions</span>
+            <span class="n">missing</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">flatnonzero</span><span class="p">(</span><span class="o">~</span><span class="n">has</span><span class="p">)</span>
+            <span class="n">h_coords</span><span class="p">[</span><span class="n">missing</span><span class="p">]</span> <span class="o">=</span> <span class="n">guessed_h_coords</span><span class="p">[</span><span class="n">missing</span><span class="p">]</span>
+            <span class="n">coords</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">vstack</span><span class="p">([</span><span class="n">coords</span><span class="p">,</span> <span class="n">h_coords</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">newaxis</span><span class="p">]])</span>
 
         <span class="n">coords</span> <span class="o">=</span> <span class="n">coords</span><span class="o">.</span><span class="n">swapaxes</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">coords</span>
