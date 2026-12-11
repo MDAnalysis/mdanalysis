@@ -15,11 +15,16 @@ The rules for this file:
 
 -------------------------------------------------------------------------------
 ??/??/?? IAlibay, sumitsaraswat362, BradyAJohnston, carlosvega, erikfransson,
-         orbeckst, jberg5, jpkrowe, javin1106
+         orbeckst, jberg5, jpkrowe, javin1106, thebhavye
 
  * 2.12.0
 
 Fixes
+ * `GNMAnalysis` and `closeContactGNMAnalysis` now use `self_capped_distance`
+   instead of analysis-specific functions to perform the contact search. 
+   This is faster and means it correctly handles structures broken over 
+   periodic boundaries. Eigendecomposition now uses `eigh` instead of
+   `svd` (Issue #5579, PR #5580)
  * PCA now uses `eigh`, which fixes complex-valued `variance` and `p_components`
    on numpy 2.5 and later (issue #5351). It also lowers memory use and
    speeds up `run()` and `transform()`. Eigenvector signs may differ.
@@ -28,11 +33,8 @@ Fixes
    towards the size of the whole trajectory file. Not changed on macOS (where
    growth is file cache that is reclaimed under memory pressure) and Windows.
    (issue #5541, Discussion #4792, see PR #5463 for details).
- * `GNMAnalysis` and `closeContactGNMAnalysis` now use `self_capped_distance`
-   instead of analysis-specific functions to perform the contact search. 
-   This is faster and means it correctly handles structures broken over 
-   periodic boundaries. Eigendecomposition now uses `eigh` instead of
-   `svd` (Issue #5579, PR #5580)
+ * Fixed broken doctest examples in the `DCDFile`, `TRRFile`, and `XTCFile`
+   docstrings (Issue #5575).
 
 Enhancements
  * Added the `compute_pairs_only` keyword to `analysis.contacts.Contacts` to
@@ -45,6 +47,8 @@ Enhancements
    as results.box_volume, results.normalization_density, and (for InterRDF)
    results.density_1 and results.density_2 when norm is "rdf" or "density"
    (Issue #5362, PR #5482)
+ * Added support for version 140 `.tpr` files produced by GROMACS 2027
+   (Issue #5581)
 
 Changes
  * `MDAnalysisTests.datafiles.DSSP` renamed to `DSSP_DIR` to make clear it

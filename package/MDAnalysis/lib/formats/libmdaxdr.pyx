@@ -402,9 +402,10 @@ cdef class TRRFile(_XDRFile):
     Examples
     --------
     >>> from MDAnalysis.lib.formats.libmdaxdr import TRRFile
-    >>> with TRRFile('foo.trr') as f:
-    >>>     for frame in f:
-    >>>         print(frame.x)
+    >>> from MDAnalysis.tests.datafiles import TRR
+    >>> with TRRFile(TRR) as f:
+    ...     print(f.n_atoms)
+    47681
 
     Notes
     -----
@@ -706,9 +707,10 @@ cdef class XTCFile(_XDRFile):
     Examples
     --------
     >>> from MDAnalysis.lib.formats.libmdaxdr import XTCFile
-    >>> with XTCFile('foo.trr') as f:
-    >>>     for frame in f:
-    >>>         print(frame.x)
+    >>> from MDAnalysis.tests.datafiles import XTC
+    >>> with XTCFile(XTC) as f:
+    ...     print(f.n_atoms)
+    47681
 
     Notes
     -----
