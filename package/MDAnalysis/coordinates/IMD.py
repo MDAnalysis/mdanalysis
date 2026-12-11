@@ -216,9 +216,24 @@ class IMDReader(StreamReaderBase):
         Time step size in picoseconds (from the `IMD_TIME`_ packet of the IMDv3 protocol)
     * `step` : int
         Current simulation step number (from the `IMD_TIME`_ packet of the IMDv3 protocol)
-    * Energy terms : float
-        Various energy components (e.g., 'potential', 'kinetic', 'total', etc.)
-        from the `IMD_ENERGIES`_ packet of the IMDv3 protocol.
+    * `temperature` : float
+        Absolute temperature in Kelvin (from the `IMD_ENERGIES`_ packet of the IMDv3 protocol)
+    * `total_energy` : float
+        Total energy in kJ/mol (from the `IMD_ENERGIES`_ packet of the IMDv3 protocol)
+    * `potential_energy` : float
+        Potential energy in kJ/mol (from the `IMD_ENERGIES`_ packet of the IMDv3 protocol)
+    * `van_der_waals_energy` : float
+        Van der Waals energy in kJ/mol (from the `IMD_ENERGIES`_ packet of the IMDv3 protocol)
+    * `coulomb_energy` : float
+        Coulomb / electrostatic energy in kJ/mol (from the `IMD_ENERGIES`_ packet of the IMDv3 protocol)
+    * `bonds_energy` : float
+        Bond energy in kJ/mol (from the `IMD_ENERGIES`_ packet of the IMDv3 protocol)
+    * `angles_energy` : float
+        Angle energy in kJ/mol (from the `IMD_ENERGIES`_ packet of the IMDv3 protocol)
+    * `dihedrals_energy` : float
+        Dihedral energy in kJ/mol (from the `IMD_ENERGIES`_ packet of the IMDv3 protocol)
+    * `improper_dihedrals_energy` : float
+        Improper dihedral energy in kJ/mol (from the `IMD_ENERGIES`_ packet of the IMDv3 protocol)
 
     .. _IMD_TIME: https://imdclient.readthedocs.io/en/latest/protocol_v3.html#time
     .. _IMD_ENERGIES: https://imdclient.readthedocs.io/en/latest/protocol_v3.html#energies
