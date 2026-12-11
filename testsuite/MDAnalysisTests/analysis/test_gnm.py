@@ -49,16 +49,33 @@ def test_gnm(universe, tmpdir, client_GNMAnalysis):
     assert_allclose(
         gnm.results.eigenvalues,
         [
-            2.0287113e-15,
-            4.1471575e-15,
-            1.8539533e-15,
-            4.3810359e-15,
-            3.9607304e-15,
-            4.1289113e-15,
-            2.5501084e-15,
-            4.0498182e-15,
-            4.2058769e-15,
-            3.9839431e-15,
+            0.05990798,
+            0.05414147,
+            0.05833497,
+            0.0593188,
+            0.05291927,
+            0.05489145,
+            0.05453536,
+            0.05312009,
+            0.0506362,
+            0.05647775,
+        ],
+        atol=1e-3,
+        rtol=0,
+    )
+    assert_allclose(
+        gnm.results.eigenvectors[:, :5],
+        [
+            [-0.03891741, -0.03628236, -0.03224004, -0.03116338, -0.0286566],
+            [0.03281883, 0.03203428, 0.02746766, 0.02709282, 0.02529213],
+            [-0.04149324, -0.03887259, -0.03617827, -0.03190528, -0.03023665],
+            [-0.03805065, -0.03513713, -0.03137809, -0.0259244, -0.0202274],
+            [-0.03968369, -0.03724548, -0.03478187, -0.03107415, -0.02979708],
+            [0.04111643, 0.03924538, 0.03652138, 0.03288783, 0.03109485],
+            [-0.04236263, -0.04042452, -0.03709348, -0.03511865, -0.03332113],
+            [-0.04211436, -0.03826949, -0.03478912, -0.03274986, -0.02837158],
+            [0.04173322, 0.03848165, 0.03588678, 0.03430769, 0.03291463],
+            [0.03880502, 0.03623758, 0.03387838, 0.0321424, 0.02882157],
         ],
         atol=1e-3,
         rtol=0,
@@ -75,7 +92,7 @@ def test_gnm_run_step(universe, client_GNMAnalysis):
     )
     assert_allclose(
         gnm.results.eigenvalues,
-        [2.0287113e-15, 4.3810359e-15, 2.5501084e-15, 3.9839431e-15],
+        [0.05990798, 0.0593188, 0.05453536, 0.05647775],
         atol=1e-3,
         rtol=0,
     )
@@ -105,11 +122,13 @@ def test_generate_kirchoff(universe):
     # fmt: on
 
 
-def test_gnm_SVD_fail(universe):
-    with patch.object(np.linalg, "svd") as np_load_mock:
+def test_gnm_eigh_fail(universe):
+    with patch.object(np.linalg, "eigh") as np_load_mock:
         np_load_mock.side_effect = np.linalg.LinAlgError
-        msg = "SVD with cutoff 7.0 failed to converge. "
+        msg = "Eigendecomposition with cutoff 7.0 "
+        msg += "failed to converge. "
         msg += "Skip frame at 0.0."
+
         with pytest.warns(UserWarning, match=msg):
             mda.analysis.gnm.GNMAnalysis(universe).run(stop=1)
 
@@ -121,7 +140,16 @@ def test_closeContactGNMAnalysis(universe, client_GNMAnalysis):
     assert len(result.times) == 2
     assert_allclose(gnm.results.times, (0, 100), atol=1e-3, rtol=0)
     assert_allclose(
-        gnm.results.eigenvalues, [0.1502614, 0.1426407], atol=1e-3, rtol=0
+        gnm.results.eigenvalues, [0.16054622, 0.15340213], atol=1e-3, rtol=0
+    )
+    assert_allclose(
+        gnm.results.eigenvectors[:, :5],
+        [
+            [0.03826714, 0.0406237, 0.03477769, 0.03409314, 0.02944902],
+            [0.03688956, 0.03968828, 0.03232678, 0.03236431, 0.02636136],
+        ],
+        atol=1e-3,
+        rtol=0,
     )
     gen = gnm.generate_kirchoff()
     # fmt: off
@@ -160,7 +188,16 @@ def test_closeContactGNMAnalysis_weights_None(universe, client_GNMAnalysis):
     assert len(result.times) == 2
     assert_allclose(gnm.results.times, (0, 100), atol=1e-3, rtol=0)
     assert_allclose(
-        gnm.results.eigenvalues, [2.4328739, 2.2967251], atol=1e-3, rtol=0
+        gnm.results.eigenvalues, [2.56953809, 2.45837054], atol=1e-3, rtol=0
+    )
+    assert_allclose(
+        gnm.results.eigenvectors[:, :5],
+        [
+            [0.0384929, 0.04068576, 0.03538056, 0.03442648, 0.02996266],
+            [-0.03677321, -0.03959211, -0.03293378, -0.03251484, -0.02704015],
+        ],
+        atol=1e-3,
+        rtol=0,
     )
     gen = gnm.generate_kirchoff()
     # fmt: off
@@ -202,8 +239,8 @@ def test_closeContactGNMAnalysis_select_CA(universe, client_GNMAnalysis):
     # but use big totolerance to make sure PASS in each platform
     assert_allclose(
         gnm.results.eigenvalues,
-        [3.57984776e-16, 3.53892581e-16],
-        atol=1e-3,
+        [3.792125e-04, 4.027472e-04],
+        atol=1e-5,
         rtol=0,
     )
     gen = gnm.generate_kirchoff()
