@@ -15,11 +15,14 @@ The rules for this file:
 
 -------------------------------------------------------------------------------
 ??/??/?? IAlibay, sumitsaraswat362, BradyAJohnston, carlosvega, erikfransson,
-         orbeckst, jberg5, jpkrowe, javin1106, thebhavye
+         orbeckst, jberg5, jpkrowe, javin1106, thebhavye, tanmaysainighy
 
  * 2.12.0
 
 Fixes
+ * Fixed `DefaultGuesser.guess_atom_element` by adding a GD entry to
+   `TABLE_ATOMELEMENTS` so atom names like `GD` and `GD3` are guessed as
+   gadolinium (`GD`) instead of `G` (Issue #5578)
  * `GNMAnalysis` and `closeContactGNMAnalysis` now use `self_capped_distance`
    instead of analysis-specific functions to perform the contact search. 
    This is faster and means it correctly handles structures broken over 

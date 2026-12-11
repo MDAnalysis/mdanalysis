@@ -144,6 +144,9 @@ QN           NA
 # Zink
 ZN           ZN
 
+# Gadolinium
+GD           GD
+
 # Copper
 CU           CU
 
