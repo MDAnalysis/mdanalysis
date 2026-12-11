@@ -27,6 +27,8 @@ import warnings
 
 from MDAnalysisTests.datafiles import waterPSF, waterDCD
 from MDAnalysis.analysis.lineardensity import LinearDensity
+from MDAnalysis.coordinates.memory import MemoryReader
+from MDAnalysis.units import constants
 from numpy.testing import assert_allclose
 from MDAnalysis.core._get_readers import get_reader_for
 from MDAnalysisTests.util import no_deprecated_call
@@ -176,6 +178,333 @@ def test_lineardensity(
     # rtol changed here due to floating point imprecision
     assert_allclose(ld.results.x.mass_density, expected_xmass, rtol=1e-06)
     assert_allclose(ld.results.x.charge_density, expected_xcharge)
+
+
+def _density_norm(slice_volume):
+    """Return LinearDensity unit conversion factor in mol^-1 cm^3."""
+    return constants["N_Avogadro"] * 1e-24 * slice_volume
+
+
+def _make_uncharged_universe():
+    """Build a 2-frame uncharged system in a 4x4x4 A^3 cubic box.
+
+    Two bonded dimers (residues/fragments) move between known bins:
+      - Dimer 0 (atoms 0, 1; m = 2 + 2 = 4 u):
+        frame 0 at (0.5, 0.5, 0.5) [bin 0],
+        frame 1 at (2.5, 2.5, 2.5) [bin 2].
+      - Dimer 1 (atoms 2, 3; m = 4 + 4 = 8 u):
+        both frames at (1.5, 1.5, 1.5) [bin 1].
+      - Single segment COM (total m = 12 u):
+        frame 0 at 14/12 [bin 1], frame 1 at 22/12 [bin 1].
+    """
+    u = mda.Universe.empty(
+        n_atoms=4,
+        n_residues=2,
+        n_segments=1,
+        atom_resindex=np.array([0, 0, 1, 1]),
+        residue_segindex=np.array([0, 0]),
+    )
+    u.add_TopologyAttr("masses", np.array([2.0, 2.0, 4.0, 4.0]))
+    u.add_TopologyAttr("charges", np.zeros(4))
+    u.add_TopologyAttr("bonds", [(0, 1), (2, 3)])
+
+    coords = np.array(
+        [
+            [
+                [0.5, 0.5, 0.5],
+                [0.5, 0.5, 0.5],
+                [1.5, 1.5, 1.5],
+                [1.5, 1.5, 1.5],
+            ],
+            [
+                [2.5, 2.5, 2.5],
+                [2.5, 2.5, 2.5],
+                [1.5, 1.5, 1.5],
+                [1.5, 1.5, 1.5],
+            ],
+        ]
+    )
+    u.trajectory = MemoryReader(
+        coords, order="fac", dimensions=np.array([4.0, 4.0, 4.0, 90, 90, 90])
+    )
+    return u
+
+
+@pytest.mark.parametrize(
+    "grouping, expected_masses, bin_mass_mean, bin_mass_std",
+    [
+        (
+            "atoms",
+            np.array([2.0, 2.0, 4.0, 4.0]),
+            np.array([2.0, 8.0, 2.0, 0.0]),
+            np.array([2.0, 0.0, 2.0, 0.0]),
+        ),
+        (
+            "residues",
+            np.array([4.0, 8.0]),
+            np.array([2.0, 8.0, 2.0, 0.0]),
+            np.array([2.0, 0.0, 2.0, 0.0]),
+        ),
+        (
+            "fragments",
+            np.array([4.0, 8.0]),
+            np.array([2.0, 8.0, 2.0, 0.0]),
+            np.array([2.0, 0.0, 2.0, 0.0]),
+        ),
+        (
+            "segments",
+            np.array([12.0]),
+            np.array([0.0, 12.0, 0.0, 0.0]),
+            np.array([0.0, 0.0, 0.0, 0.0]),
+        ),
+    ],
+)
+def test_uncharged_particles(
+    grouping,
+    expected_masses,
+    bin_mass_mean,
+    bin_mass_std,
+    client_LinearDensity,
+):
+    """Test LinearDensity on an uncharged system against exact expectations."""
+    u = _make_uncharged_universe()
+    ld = LinearDensity(u.select_atoms("all"), grouping, binsize=1.0).run(
+        **client_LinearDensity
+    )
+
+    slice_volume = 16.0
+    norm = _density_norm(slice_volume)
+    assert_allclose(ld.masses, expected_masses)
+    assert_allclose(ld.charges, np.zeros_like(expected_masses))
+
+    for axis in ("x", "y", "z"):
+        res = ld.results[axis]
+        assert_allclose(res.slice_volume, slice_volume)
+        assert_allclose(res.hist_bin_edges, np.arange(0, 5))
+        assert_allclose(res.mass_density, bin_mass_mean / norm)
+        assert_allclose(res.mass_density_stddev, bin_mass_std / norm)
+        assert_allclose(res.charge_density, np.zeros(4))
+        assert_allclose(res.charge_density_stddev, np.zeros(4))
+
+
+def _make_charged_dimer_universe():
+    """Build a 2-frame charged dimer system in a 6x6x6 A^3 cubic box.
+
+    Topology (8 atoms, 4 residues, 3 fragments, 2 segments):
+      - Residue 0 / Fragment 0 (atoms 0, 1): m = [1, 3], q = [+2.0, -0.5]
+        Total m = 4.0, q = +1.5. Asymmetric masses ensure COM != COG.
+        Frame 0: (0.5, 0.25, 0.25) and (4.5, 0.25, 0.25) -> COM x = 3.5.
+        Frame 1: (7.5, 1.5, 1.5) and (11.5, 1.5, 1.5) -> tests PBC wrapping.
+      - Residue 1 / Fragment 1 (atoms 2, 3): m = [2, 2], q = [-1.0, +3.0]
+        Total m = 4.0, q = +2.0.
+        Both frames: (1.25, 1.5, 1.5) and (3.25, 1.5, 1.5) -> COM x = 2.25.
+      - Residue 2 (atoms 4, 5): m = [1, 1], q = [-2.0, -1.0], total m=2, q=-3.
+        Both frames at (2.5, 2.5, 2.5).
+      - Residue 3 (atoms 6, 7): m = [1, 1], q = [+0.5, +0.5], total m=2, q=+1.
+        Frame 0 at (4.5, 4.5, 4.5); Frame 1 at (5.75, 5.75, 5.75).
+      - Bonds (0,1), (2,3), (4,5), (5,6), (6,7) join residues 2 & 3 into
+        Fragment 2 (m = 4.0, q = -2.0).
+      - Segment 0 = residues 0, 1 (m = 8.0, q = +3.5).
+      - Segment 1 = residues 2, 3 (m = 4.0, q = -2.0).
+    """
+    u = mda.Universe.empty(
+        n_atoms=8,
+        n_residues=4,
+        n_segments=2,
+        atom_resindex=np.array([0, 0, 1, 1, 2, 2, 3, 3]),
+        residue_segindex=np.array([0, 0, 1, 1]),
+    )
+    u.add_TopologyAttr(
+        "masses", np.array([1.0, 3.0, 2.0, 2.0, 1.0, 1.0, 1.0, 1.0])
+    )
+    u.add_TopologyAttr(
+        "charges", np.array([2.0, -0.5, -1.0, 3.0, -2.0, -1.0, 0.5, 0.5])
+    )
+    u.add_TopologyAttr("bonds", [(0, 1), (2, 3), (4, 5), (5, 6), (6, 7)])
+
+    coords = np.array(
+        [
+            [
+                [0.5, 0.25, 0.25],
+                [4.5, 0.25, 0.25],
+                [1.25, 1.5, 1.5],
+                [3.25, 1.5, 1.5],
+                [2.5, 2.5, 2.5],
+                [2.5, 2.5, 2.5],
+                [4.5, 4.5, 4.5],
+                [4.5, 4.5, 4.5],
+            ],
+            [
+                [7.5, 1.5, 1.5],
+                [11.5, 1.5, 1.5],
+                [1.25, 1.5, 1.5],
+                [3.25, 1.5, 1.5],
+                [2.5, 2.5, 2.5],
+                [2.5, 2.5, 2.5],
+                [5.75, 5.75, 5.75],
+                [5.75, 5.75, 5.75],
+            ],
+        ]
+    )
+    u.trajectory = MemoryReader(
+        coords, order="fac", dimensions=np.array([6.0, 6.0, 6.0, 90, 90, 90])
+    )
+    return u
+
+
+@pytest.mark.parametrize(
+    "grouping, exp_masses, exp_charges, "
+    "xm_mean, xm_std, xq_mean, xq_std, "
+    "ym_mean, ym_std, yq_mean, yq_std",
+    [
+        (
+            "atoms",
+            np.array([1.0, 3.0, 2.0, 2.0, 1.0, 1.0, 1.0, 1.0]),
+            np.array([2.0, -0.5, -1.0, 3.0, -2.0, -1.0, 0.5, 0.5]),
+            np.array([0.5, 2.5, 2.0, 2.0, 2.5, 2.5]),
+            np.array([0.5, 0.5, 0.0, 0.0, 2.5, 2.5]),
+            np.array([1.0, 0.0, -3.0, 3.0, 0.25, 0.25]),
+            np.array([1.0, 1.0, 0.0, 0.0, 0.25, 0.25]),
+            np.array([2.0, 6.0, 2.0, 0.0, 1.0, 1.0]),
+            np.array([2.0, 2.0, 0.0, 0.0, 1.0, 1.0]),
+            np.array([0.75, 2.75, -3.0, 0.0, 0.5, 0.5]),
+            np.array([0.75, 0.75, 0.0, 0.0, 0.5, 0.5]),
+        ),
+        (
+            "residues",
+            np.array([4.0, 4.0, 2.0, 2.0]),
+            np.array([1.5, 2.0, -3.0, 1.0]),
+            np.array([0.0, 0.0, 6.0, 2.0, 3.0, 1.0]),
+            np.array([0.0, 0.0, 0.0, 2.0, 1.0, 1.0]),
+            np.array([0.0, 0.0, -1.0, 0.75, 1.25, 0.5]),
+            np.array([0.0, 0.0, 0.0, 0.75, 0.25, 0.5]),
+            np.array([2.0, 6.0, 2.0, 0.0, 1.0, 1.0]),
+            np.array([2.0, 2.0, 0.0, 0.0, 1.0, 1.0]),
+            np.array([0.75, 2.75, -3.0, 0.0, 0.5, 0.5]),
+            np.array([0.75, 0.75, 0.0, 0.0, 0.5, 0.5]),
+        ),
+        (
+            "fragments",
+            np.array([4.0, 4.0, 4.0]),
+            np.array([1.5, 2.0, -2.0]),
+            np.array([0.0, 0.0, 4.0, 4.0, 4.0, 0.0]),
+            np.array([0.0, 0.0, 0.0, 4.0, 4.0, 0.0]),
+            np.array([0.0, 0.0, 2.0, -0.25, -0.25, 0.0]),
+            np.array([0.0, 0.0, 0.0, 0.25, 0.25, 0.0]),
+            np.array([2.0, 6.0, 0.0, 2.0, 2.0, 0.0]),
+            np.array([2.0, 2.0, 0.0, 2.0, 2.0, 0.0]),
+            np.array([0.75, 2.75, 0.0, -1.0, -1.0, 0.0]),
+            np.array([0.75, 0.75, 0.0, 1.0, 1.0, 0.0]),
+        ),
+        (
+            "segments",
+            np.array([8.0, 4.0]),
+            np.array([3.5, -2.0]),
+            np.array([4.0, 0.0, 4.0, 2.0, 2.0, 0.0]),
+            np.array([4.0, 0.0, 4.0, 2.0, 2.0, 0.0]),
+            np.array([1.75, 0.0, 1.75, -1.0, -1.0, 0.0]),
+            np.array([1.75, 0.0, 1.75, 1.0, 1.0, 0.0]),
+            np.array([4.0, 4.0, 0.0, 2.0, 2.0, 0.0]),
+            np.array([4.0, 4.0, 0.0, 2.0, 2.0, 0.0]),
+            np.array([1.75, 1.75, 0.0, -1.0, -1.0, 0.0]),
+            np.array([1.75, 1.75, 0.0, 1.0, 1.0, 0.0]),
+        ),
+    ],
+)
+def test_charged_dimers(
+    grouping,
+    exp_masses,
+    exp_charges,
+    xm_mean,
+    xm_std,
+    xq_mean,
+    xq_std,
+    ym_mean,
+    ym_std,
+    yq_mean,
+    yq_std,
+    client_LinearDensity,
+):
+    """Test all groupings on charged dimers with asymmetric masses and PBC."""
+    u = _make_charged_dimer_universe()
+    ld = LinearDensity(u.select_atoms("all"), grouping, binsize=1.0).run(
+        **client_LinearDensity
+    )
+
+    slice_volume = 36.0
+    norm = _density_norm(slice_volume)
+    assert_allclose(ld.masses, exp_masses)
+    assert_allclose(ld.charges, exp_charges)
+
+    assert_allclose(ld.results.x.slice_volume, slice_volume)
+    assert_allclose(ld.results.x.hist_bin_edges, np.arange(0, 7))
+    assert_allclose(ld.results.x.mass_density, xm_mean / norm)
+    assert_allclose(ld.results.x.mass_density_stddev, xm_std / norm)
+    assert_allclose(ld.results.x.charge_density, xq_mean / norm)
+    assert_allclose(ld.results.x.charge_density_stddev, xq_std / norm)
+
+    # y and z coordinates are identical in _make_charged_dimer_universe
+    for axis in ("y", "z"):
+        res = ld.results[axis]
+        assert_allclose(res.mass_density, ym_mean / norm)
+        assert_allclose(res.mass_density_stddev, ym_std / norm)
+        assert_allclose(res.charge_density, yq_mean / norm)
+        assert_allclose(res.charge_density_stddev, yq_std / norm)
+
+
+@pytest.mark.parametrize("particle_charge", [0.0, 2.0])
+def test_uniform_random_particles(particle_charge, client_LinearDensity):
+    """Compare uniform random particles in a cubic box to analytical theory."""
+    rng = np.random.default_rng(42)
+    n_atoms = 100
+    n_frames = 500
+    box_len = 1.0
+    binsize = 0.25
+    nbins = int(box_len // binsize)
+    slice_volume = (box_len**3) / nbins
+
+    u = mda.Universe.empty(
+        n_atoms=n_atoms,
+        n_residues=n_atoms,
+        n_segments=n_atoms,
+        atom_resindex=np.arange(n_atoms),
+        residue_segindex=np.arange(n_atoms),
+    )
+    u.add_TopologyAttr("masses", np.ones(n_atoms))
+    u.add_TopologyAttr("charges", np.full(n_atoms, particle_charge))
+
+    coords = rng.uniform(0.0, box_len, size=(n_frames, n_atoms, 3))
+    u.trajectory = MemoryReader(
+        coords,
+        order="fac",
+        dimensions=np.array([box_len, box_len, box_len, 90, 90, 90]),
+    )
+
+    ld = LinearDensity(
+        u.select_atoms("all"), grouping="atoms", binsize=binsize
+    ).run(**client_LinearDensity)
+
+    box_norm = _density_norm(box_len**3)
+    slice_norm = _density_norm(slice_volume)
+    expected_mass = np.full(nbins, n_atoms / box_norm)
+    expected_charge = np.full(nbins, (n_atoms * particle_charge) / box_norm)
+
+    # Per-frame counts in each bin follow Binomial(n_atoms, 1 / nbins)
+    p = 1.0 / nbins
+    bin_count_std = np.sqrt(n_atoms * p * (1.0 - p))
+    expected_mass_std = np.full(nbins, bin_count_std / slice_norm)
+    expected_charge_std = np.full(
+        nbins, abs(particle_charge) * bin_count_std / slice_norm
+    )
+
+    for axis in ("x", "y", "z"):
+        res = ld.results[axis]
+        assert_allclose(res.mass_density, expected_mass, rtol=0.02)
+        assert_allclose(res.mass_density_stddev, expected_mass_std, rtol=0.08)
+        assert_allclose(res.charge_density, expected_charge, rtol=0.02)
+        assert_allclose(
+            res.charge_density_stddev, expected_charge_std, rtol=0.08
+        )
 
 
 @pytest.fixture(scope="module")
