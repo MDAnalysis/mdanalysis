@@ -296,13 +296,20 @@ supported backends.</p>
 shape. It now correctly use <code class="docutils literal notranslate"><span class="pre">np.vstack</span></code> for reducing the eigenvectors
 from multiple workers.</p>
 </div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Changed in version 2.12.0: </span>Changed matrix computation to use <code class="docutils literal notranslate"><span class="pre">self_capped_distance</span></code> for proper
+handling of periodic boundary conditions. Changed eigendecomposition to
+use <code class="docutils literal notranslate"><span class="pre">np.linalg.eigh</span></code> rather than <code class="docutils literal notranslate"><span class="pre">np.linalg.svd</span></code> which may impact
+the signs of eigenvectors.</p>
+</div>
 <dl class="py method">
 <dt class="sig sig-object py" id="MDAnalysis.analysis.gnm.GNMAnalysis.generate_kirchoff">
 <span class="sig-name descname"><span class="pre">generate_kirchoff</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/MDAnalysis/analysis/gnm.html#GNMAnalysis.generate_kirchoff"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#MDAnalysis.analysis.gnm.GNMAnalysis.generate_kirchoff" title="Link to this definition"></a></dt>
 <dd><p>Generate the Kirchhoff matrix of contacts.</p>
-<p>This generates the neighbour matrix by generating a grid of
-near-neighbours and then calculating which are are within
-the cutoff.</p>
+<p>This generates the neighbour matrix by finding all pairs
+within a certain cutoff using <code class="docutils literal notranslate"><span class="pre">lib.distances.self_capped_distance</span></code>.
+When the universe contains a box, the contact search automatically
+searches over periodic boundaries to find contacting pairs.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
 <dd class="field-odd"><p>the resulting Kirchhoff matrix</p>
@@ -422,13 +429,20 @@ Changed <cite>selection</cite> keyword to <cite>select</cite></p>
 store results as attributes <code class="docutils literal notranslate"><span class="pre">times</span></code>, <code class="docutils literal notranslate"><span class="pre">eigenvalues</span></code> and
 <code class="docutils literal notranslate"><span class="pre">eigenvectors</span></code> of the <cite>results</cite> attribute.</p>
 </div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Changed in version 2.12.0: </span>Changed matrix computation to use <code class="docutils literal notranslate"><span class="pre">self_capped_distance</span></code> for proper
+handling of periodic boundary conditions. Changed eigendecomposition to
+use <code class="docutils literal notranslate"><span class="pre">np.linalg.eigh</span></code> rather than <code class="docutils literal notranslate"><span class="pre">np.linalg.svd</span></code> which may impact
+the signs of eigenvectors.</p>
+</div>
 <dl class="py method">
 <dt class="sig sig-object py" id="MDAnalysis.analysis.gnm.closeContactGNMAnalysis.generate_kirchoff">
 <span class="sig-name descname"><span class="pre">generate_kirchoff</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/MDAnalysis/analysis/gnm.html#closeContactGNMAnalysis.generate_kirchoff"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#MDAnalysis.analysis.gnm.closeContactGNMAnalysis.generate_kirchoff" title="Link to this definition"></a></dt>
 <dd><p>Generate the Kirchhoff matrix of contacts.</p>
-<p>This generates the neighbour matrix by generating a grid of
-near-neighbours and then calculating which are are within
-the cutoff.</p>
+<p>This generates the neighbour matrix by finding all pairs
+within a certain cutoff using <code class="docutils literal notranslate"><span class="pre">lib.distances.self_capped_distance</span></code>.
+When the universe contains a box, the contact search automatically
+searches over periodic boundaries to find contacting pairs.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
 <dd class="field-odd"><p>the resulting Kirchhoff matrix</p>
@@ -448,8 +462,9 @@ the cutoff.</p>
 directly needed to perform the analysis.</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="MDAnalysis.analysis.gnm.generate_grid">
-<span class="sig-prename descclassname"><span class="pre">MDAnalysis.analysis.gnm.</span></span><span class="sig-name descname"><span class="pre">generate_grid</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">positions</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cutoff</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/MDAnalysis/analysis/gnm.html#generate_grid"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#MDAnalysis.analysis.gnm.generate_grid" title="Link to this definition"></a></dt>
-<dd><p>Simple grid search.</p>
+<span class="sig-prename descclassname"><span class="pre">MDAnalysis.analysis.gnm.</span></span><span class="sig-name descname"><span class="pre">generate_grid</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwds</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#MDAnalysis.analysis.gnm.generate_grid" title="Link to this definition"></a></dt>
+<dd><p><cite>generate_grid</cite> is deprecated!</p>
+<p>Simple grid search.</p>
 <p>An alternative to searching the entire list of each atom; divide the
 structure into <cite>cutoff</cite> sized boxes This way, for each particle you only need
 to search the neighbouring boxes to find the particles within the <cite>cutoff</cite>.</p>
@@ -464,12 +479,21 @@ grid will consist of boxes with sides of at least length <cite>cutoff</cite></p>
 </ul>
 </dd>
 </dl>
+<div class="deprecated">
+<p><span class="versionmodified deprecated">Deprecated since version 2.12.0: </span>Use <code class="docutils literal notranslate"><span class="pre">lib.distances.self_capped_distance</span></code> or <code class="docutils literal notranslate"><span class="pre">lib.distances.capped_distance</span></code> instead.
+<cite>generate_grid</cite> will be removed in release 3.0.0.</p>
+</div>
 </dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="MDAnalysis.analysis.gnm.order_list">
-<span class="sig-prename descclassname"><span class="pre">MDAnalysis.analysis.gnm.</span></span><span class="sig-name descname"><span class="pre">order_list</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">w</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/MDAnalysis/analysis/gnm.html#order_list"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#MDAnalysis.analysis.gnm.order_list" title="Link to this definition"></a></dt>
-<dd><p>Returns a dictionary showing the order of eigenvalues (which are reported scrambled normally)</p>
+<span class="sig-prename descclassname"><span class="pre">MDAnalysis.analysis.gnm.</span></span><span class="sig-name descname"><span class="pre">order_list</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwds</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#MDAnalysis.analysis.gnm.order_list" title="Link to this definition"></a></dt>
+<dd><p><cite>order_list</cite> is deprecated!</p>
+<p>Returns a dictionary showing the order of eigenvalues (which are reported scrambled normally)</p>
+<div class="deprecated">
+<p><span class="versionmodified deprecated">Deprecated since version 2.12.0: </span><code class="docutils literal notranslate"><span class="pre">np.linalg.eigh</span></code> automatically returns sorted eigenvalues.
+<cite>order_list</cite> will be removed in release 3.0.0.</p>
+</div>
 </dd></dl>
 
 <div class="versionchanged">

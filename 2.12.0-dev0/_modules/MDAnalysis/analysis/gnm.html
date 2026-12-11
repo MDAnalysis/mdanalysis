@@ -237,6 +237,8 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">.base</span><span class="w"> </span><span class="kn">import</span> <span class="n">AnalysisBase</span><span class="p">,</span> <span class="n">ResultsGroup</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">..lib</span><span class="w"> </span><span class="kn">import</span> <span class="n">distances</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">..lib.util</span><span class="w"> </span><span class="kn">import</span> <span class="n">deprecate</span>
 
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">MDAnalysis.analysis.base</span><span class="w"> </span><span class="kn">import</span> <span class="n">Results</span>
@@ -244,13 +246,12 @@
 <span class="n">logger</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="s2">"MDAnalysis.analysis.GNM"</span><span class="p">)</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_dsq</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">):</span>
-    <span class="n">diff</span> <span class="o">=</span> <span class="n">a</span> <span class="o">-</span> <span class="n">b</span>
-    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">dot</span><span class="p">(</span><span class="n">diff</span><span class="p">,</span> <span class="n">diff</span><span class="p">)</span>
-
-
-<div class="viewcode-block" id="generate_grid">
-<a class="viewcode-back" href="../../../documentation_pages/analysis/gnm.html#MDAnalysis.analysis.gnm.generate_grid">[docs]</a>
+<span class="nd">@deprecate</span><span class="p">(</span>
+    <span class="n">release</span><span class="o">=</span><span class="s2">"2.12.0"</span><span class="p">,</span>
+    <span class="n">remove</span><span class="o">=</span><span class="s2">"3.0.0"</span><span class="p">,</span>
+    <span class="n">message</span><span class="o">=</span><span class="s2">"Use ``lib.distances.self_capped_distance`` "</span>
+    <span class="s2">"or ``lib.distances.capped_distance`` instead."</span><span class="p">,</span>
+<span class="p">)</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">generate_grid</span><span class="p">(</span><span class="n">positions</span><span class="p">,</span> <span class="n">cutoff</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Simple grid search.</span>
 
@@ -292,10 +293,15 @@
         <span class="n">y_pos</span> <span class="o">=</span> <span class="nb">int</span><span class="p">((</span><span class="n">pos</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">low_y</span><span class="p">)</span> <span class="o">/</span> <span class="n">cutoff</span><span class="p">)</span>
         <span class="n">z_pos</span> <span class="o">=</span> <span class="nb">int</span><span class="p">((</span><span class="n">pos</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">-</span> <span class="n">low_z</span><span class="p">)</span> <span class="o">/</span> <span class="n">cutoff</span><span class="p">)</span>
         <span class="n">grid</span><span class="p">[</span><span class="n">x_pos</span><span class="p">][</span><span class="n">y_pos</span><span class="p">][</span><span class="n">z_pos</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">i</span><span class="p">)</span>
-    <span class="k">return</span> <span class="n">grid</span></div>
+    <span class="k">return</span> <span class="n">grid</span>
 
 
-
+<span class="nd">@deprecate</span><span class="p">(</span>
+    <span class="n">release</span><span class="o">=</span><span class="s2">"2.12.0"</span><span class="p">,</span>
+    <span class="n">remove</span><span class="o">=</span><span class="s2">"3.0.0"</span><span class="p">,</span>
+    <span class="n">message</span><span class="o">=</span><span class="s2">"Use ``lib.distances.self_capped_distance`` "</span>
+    <span class="s2">"or ``lib.distances.capped_distance`` instead."</span><span class="p">,</span>
+<span class="p">)</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">neighbour_generator</span><span class="p">(</span><span class="n">positions</span><span class="p">,</span> <span class="n">cutoff</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    return atom pairs that are in neighboring regions of space from a verlet-grid</span>
@@ -335,8 +341,11 @@
                 <span class="k">yield</span> <span class="n">i_atom</span><span class="p">,</span> <span class="n">j_atom</span>
 
 
-<div class="viewcode-block" id="order_list">
-<a class="viewcode-back" href="../../../documentation_pages/analysis/gnm.html#MDAnalysis.analysis.gnm.order_list">[docs]</a>
+<span class="nd">@deprecate</span><span class="p">(</span>
+    <span class="n">release</span><span class="o">=</span><span class="s2">"2.12.0"</span><span class="p">,</span>
+    <span class="n">remove</span><span class="o">=</span><span class="s2">"3.0.0"</span><span class="p">,</span>
+    <span class="n">message</span><span class="o">=</span><span class="s2">"``np.linalg.eigh`` automatically returns sorted eigenvalues."</span><span class="p">,</span>
+<span class="p">)</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">order_list</span><span class="p">(</span><span class="n">w</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Returns a dictionary showing the order of eigenvalues (which are reported scrambled normally)"""</span>
     <span class="n">ordered</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">w</span><span class="p">)</span>
@@ -345,8 +354,7 @@
     <span class="n">list_map</span> <span class="o">=</span> <span class="p">{}</span>
     <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">w</span><span class="p">)):</span>
         <span class="n">list_map</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">unordered</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="n">ordered</span><span class="p">[</span><span class="n">i</span><span class="p">])</span>
-    <span class="k">return</span> <span class="n">list_map</span></div>
-
+    <span class="k">return</span> <span class="n">list_map</span>
 
 
 <div class="viewcode-block" id="GNMAnalysis">
@@ -413,6 +421,12 @@
 <span class="sd">       ``results.eigenvectors`` would silently return an array of the wrong</span>
 <span class="sd">       shape. It now correctly use ``np.vstack`` for reducing the eigenvectors</span>
 <span class="sd">       from multiple workers.</span>
+
+<span class="sd">    .. versionchanged:: 2.12.0</span>
+<span class="sd">       Changed matrix computation to use ``self_capped_distance`` for proper</span>
+<span class="sd">       handling of periodic boundary conditions. Changed eigendecomposition to</span>
+<span class="sd">       use ``np.linalg.eigh`` rather than ``np.linalg.svd`` which may impact</span>
+<span class="sd">       the signs of eigenvectors.</span>
 <span class="sd">    """</span>
 
     <span class="n">_analysis_algorithm_is_parallelizable</span> <span class="o">=</span> <span class="kc">True</span>
@@ -449,7 +463,7 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">ca</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">u</span><span class="o">.</span><span class="n">select_atoms</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">select</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_generate_output</span><span class="p">(</span>
-        <span class="bp">self</span><span class="p">,</span> <span class="n">w</span><span class="p">,</span> <span class="n">v</span><span class="p">,</span> <span class="n">outputobject</span><span class="p">,</span> <span class="n">ReportVector</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">counter</span><span class="o">=</span><span class="mi">0</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="n">evals</span><span class="p">,</span> <span class="n">evecs</span><span class="p">,</span> <span class="n">outputobject</span><span class="p">,</span> <span class="n">ReportVector</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">counter</span><span class="o">=</span><span class="mi">0</span>
     <span class="p">):</span>
 <span class="w">        </span><span class="sd">"""Appends time, eigenvalues and eigenvectors to results.</span>
 
@@ -459,30 +473,30 @@
 <span class="sd">        to replace if you want to generate a more complex set of</span>
 <span class="sd">        outputs</span>
 <span class="sd">        """</span>
-        <span class="n">list_map</span> <span class="o">=</span> <span class="n">order_list</span><span class="p">(</span><span class="n">w</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">ReportVector</span><span class="p">:</span>
             <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">ReportVector</span><span class="p">,</span> <span class="s2">"a"</span><span class="p">)</span> <span class="k">as</span> <span class="n">oup</span><span class="p">:</span>
-                <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">v</span><span class="p">[</span><span class="n">list_map</span><span class="p">[</span><span class="mi">1</span><span class="p">]]):</span>
+                <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">evecs</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">]):</span>
                     <span class="nb">print</span><span class="p">(</span>
                         <span class="s2">""</span><span class="p">,</span>
                         <span class="n">counter</span><span class="p">,</span>
                         <span class="n">item</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span>
-                        <span class="n">w</span><span class="p">[</span><span class="n">list_map</span><span class="p">[</span><span class="mi">1</span><span class="p">]],</span>
+                        <span class="n">evals</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span>
                         <span class="n">item</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span>
                         <span class="n">file</span><span class="o">=</span><span class="n">oup</span><span class="p">,</span>
                     <span class="p">)</span>
 
-        <span class="n">outputobject</span><span class="o">.</span><span class="n">eigenvalues</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">w</span><span class="p">[</span><span class="n">list_map</span><span class="p">[</span><span class="mi">1</span><span class="p">]])</span>
-        <span class="n">outputobject</span><span class="o">.</span><span class="n">eigenvectors</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">v</span><span class="p">[</span><span class="n">list_map</span><span class="p">[</span><span class="mi">1</span><span class="p">]])</span>
+        <span class="n">outputobject</span><span class="o">.</span><span class="n">eigenvalues</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">evals</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+        <span class="n">outputobject</span><span class="o">.</span><span class="n">eigenvectors</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">evecs</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">])</span>
 
 <div class="viewcode-block" id="GNMAnalysis.generate_kirchoff">
 <a class="viewcode-back" href="../../../documentation_pages/analysis/gnm.html#MDAnalysis.analysis.gnm.GNMAnalysis.generate_kirchoff">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">generate_kirchoff</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
 <span class="w">        </span><span class="sd">"""Generate the Kirchhoff matrix of contacts.</span>
 
-<span class="sd">        This generates the neighbour matrix by generating a grid of</span>
-<span class="sd">        near-neighbours and then calculating which are are within</span>
-<span class="sd">        the cutoff.</span>
+<span class="sd">        This generates the neighbour matrix by finding all pairs</span>
+<span class="sd">        within a certain cutoff using ``lib.distances.self_capped_distance``.</span>
+<span class="sd">        When the universe contains a box, the contact search automatically</span>
+<span class="sd">        searches over periodic boundaries to find contacting pairs.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -499,17 +513,18 @@
         <span class="n">natoms</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">positions</span><span class="p">)</span>
         <span class="n">matrix</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="n">natoms</span><span class="p">,</span> <span class="n">natoms</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
 
-        <span class="n">cutoffsq</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">cutoff</span><span class="o">**</span><span class="mi">2</span>
-
-        <span class="k">for</span> <span class="n">i_atom</span><span class="p">,</span> <span class="n">j_atom</span> <span class="ow">in</span> <span class="n">neighbour_generator</span><span class="p">(</span><span class="n">positions</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">cutoff</span><span class="p">):</span>
-            <span class="k">if</span> <span class="p">(</span>
-                <span class="n">j_atom</span> <span class="o">&gt;</span> <span class="n">i_atom</span>
-                <span class="ow">and</span> <span class="n">_dsq</span><span class="p">(</span><span class="n">positions</span><span class="p">[</span><span class="n">i_atom</span><span class="p">],</span> <span class="n">positions</span><span class="p">[</span><span class="n">j_atom</span><span class="p">])</span> <span class="o">&lt;</span> <span class="n">cutoffsq</span>
-            <span class="p">):</span>
-                <span class="n">matrix</span><span class="p">[</span><span class="n">i_atom</span><span class="p">][</span><span class="n">j_atom</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="mf">1.0</span>
-                <span class="n">matrix</span><span class="p">[</span><span class="n">j_atom</span><span class="p">][</span><span class="n">i_atom</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="mf">1.0</span>
-                <span class="n">matrix</span><span class="p">[</span><span class="n">i_atom</span><span class="p">][</span><span class="n">i_atom</span><span class="p">]</span> <span class="o">=</span> <span class="n">matrix</span><span class="p">[</span><span class="n">i_atom</span><span class="p">][</span><span class="n">i_atom</span><span class="p">]</span> <span class="o">+</span> <span class="mi">1</span>
-                <span class="n">matrix</span><span class="p">[</span><span class="n">j_atom</span><span class="p">][</span><span class="n">j_atom</span><span class="p">]</span> <span class="o">=</span> <span class="n">matrix</span><span class="p">[</span><span class="n">j_atom</span><span class="p">][</span><span class="n">j_atom</span><span class="p">]</span> <span class="o">+</span> <span class="mi">1</span>
+        <span class="n">pairs</span> <span class="o">=</span> <span class="n">distances</span><span class="o">.</span><span class="n">self_capped_distance</span><span class="p">(</span>
+            <span class="n">positions</span><span class="p">,</span>
+            <span class="n">max_cutoff</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">cutoff</span><span class="p">,</span>
+            <span class="n">return_distances</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+            <span class="n">box</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">ca</span><span class="o">.</span><span class="n">dimensions</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="n">atom1</span> <span class="o">=</span> <span class="n">pairs</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]</span>
+        <span class="n">atom2</span> <span class="o">=</span> <span class="n">pairs</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">]</span>
+        <span class="n">matrix</span><span class="p">[</span><span class="n">atom1</span><span class="p">,</span> <span class="n">atom2</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="mi">1</span>
+        <span class="n">matrix</span><span class="p">[</span><span class="n">atom2</span><span class="p">,</span> <span class="n">atom1</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="mi">1</span>
+        <span class="n">np</span><span class="o">.</span><span class="n">add</span><span class="o">.</span><span class="n">at</span><span class="p">(</span><span class="n">matrix</span><span class="p">,</span> <span class="p">(</span><span class="n">atom1</span><span class="p">,</span> <span class="n">atom1</span><span class="p">),</span> <span class="mi">1</span><span class="p">)</span>
+        <span class="n">np</span><span class="o">.</span><span class="n">add</span><span class="o">.</span><span class="n">at</span><span class="p">(</span><span class="n">matrix</span><span class="p">,</span> <span class="p">(</span><span class="n">atom2</span><span class="p">,</span> <span class="n">atom2</span><span class="p">),</span> <span class="mi">1</span><span class="p">)</span>
 
         <span class="k">return</span> <span class="n">matrix</span></div>
 
@@ -517,17 +532,18 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">_single_frame</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
         <span class="n">matrix</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">generate_kirchoff</span><span class="p">()</span>
         <span class="k">try</span><span class="p">:</span>
-            <span class="n">_</span><span class="p">,</span> <span class="n">w</span><span class="p">,</span> <span class="n">v</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">svd</span><span class="p">(</span><span class="n">matrix</span><span class="p">)</span>
+            <span class="n">evals</span><span class="p">,</span> <span class="n">evecs</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">eigh</span><span class="p">(</span><span class="n">matrix</span><span class="p">)</span>
         <span class="k">except</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">LinAlgError</span><span class="p">:</span>
-            <span class="n">msg</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"SVD with cutoff </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">cutoff</span><span class="si">}</span><span class="s2"> failed to converge. "</span>
+            <span class="n">msg</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"Eigendecomposition with cutoff </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">cutoff</span><span class="si">}</span><span class="s2"> "</span>
+            <span class="n">msg</span> <span class="o">+=</span> <span class="s2">"failed to converge. "</span>
             <span class="n">msg</span> <span class="o">+=</span> <span class="sa">f</span><span class="s2">"Skip frame at </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_ts</span><span class="o">.</span><span class="n">time</span><span class="si">}</span><span class="s2">."</span>
             <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
             <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
             <span class="k">return</span>
         <span class="c1"># Save the results somewhere useful in some useful format. Usefully.</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_generate_output</span><span class="p">(</span>
-            <span class="n">w</span><span class="p">,</span>
-            <span class="n">v</span><span class="p">,</span>
+            <span class="n">evals</span><span class="p">,</span>
+            <span class="n">evecs</span><span class="p">,</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">results</span><span class="p">,</span>
             <span class="n">ReportVector</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">ReportVector</span><span class="p">,</span>
             <span class="n">counter</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_ts</span><span class="o">.</span><span class="n">frame</span><span class="p">,</span>
@@ -607,6 +623,12 @@
 <span class="sd">       Use :class:`~MDAnalysis.analysis.AnalysisBase` as parent class and</span>
 <span class="sd">       store results as attributes ``times``, ``eigenvalues`` and</span>
 <span class="sd">       ``eigenvectors`` of the `results` attribute.</span>
+
+<span class="sd">    .. versionchanged:: 2.12.0</span>
+<span class="sd">       Changed matrix computation to use ``self_capped_distance`` for proper</span>
+<span class="sd">       handling of periodic boundary conditions. Changed eigendecomposition to</span>
+<span class="sd">       use ``np.linalg.eigh`` rather than ``np.linalg.svd`` which may impact</span>
+<span class="sd">       the signs of eigenvectors.</span>
 <span class="sd">    """</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
@@ -629,7 +651,6 @@
         <span class="n">positions</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">ca</span><span class="o">.</span><span class="n">positions</span>
         <span class="n">residue_index_map</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">ca</span><span class="o">.</span><span class="n">resindices</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
         <span class="n">matrix</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="n">nresidues</span><span class="p">,</span> <span class="n">nresidues</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
-        <span class="n">cutoffsq</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">cutoff</span><span class="o">**</span><span class="mi">2</span>
 
         <span class="c1"># cache sqrt of residue sizes (slow) so that sr[i]*sr[j] == sqrt(r[i]*r[j])</span>
         <span class="n">inv_sqrt_res_sizes</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">ca</span><span class="o">.</span><span class="n">residues</span><span class="p">))</span>
@@ -638,20 +659,26 @@
                 <span class="p">[</span><span class="n">r</span><span class="o">.</span><span class="n">atoms</span><span class="o">.</span><span class="n">n_atoms</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">ca</span><span class="o">.</span><span class="n">residues</span><span class="p">]</span>
             <span class="p">)</span>
 
-        <span class="k">for</span> <span class="n">i_atom</span><span class="p">,</span> <span class="n">j_atom</span> <span class="ow">in</span> <span class="n">neighbour_generator</span><span class="p">(</span><span class="n">positions</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">cutoff</span><span class="p">):</span>
-            <span class="k">if</span> <span class="p">(</span>
-                <span class="n">j_atom</span> <span class="o">&gt;</span> <span class="n">i_atom</span>
-                <span class="ow">and</span> <span class="n">_dsq</span><span class="p">(</span><span class="n">positions</span><span class="p">[</span><span class="n">i_atom</span><span class="p">],</span> <span class="n">positions</span><span class="p">[</span><span class="n">j_atom</span><span class="p">])</span> <span class="o">&lt;</span> <span class="n">cutoffsq</span>
-            <span class="p">):</span>
-                <span class="n">iresidue</span> <span class="o">=</span> <span class="n">residue_index_map</span><span class="p">[</span><span class="n">i_atom</span><span class="p">]</span>
-                <span class="n">jresidue</span> <span class="o">=</span> <span class="n">residue_index_map</span><span class="p">[</span><span class="n">j_atom</span><span class="p">]</span>
-                <span class="n">contact</span> <span class="o">=</span> <span class="p">(</span>
-                    <span class="n">inv_sqrt_res_sizes</span><span class="p">[</span><span class="n">iresidue</span><span class="p">]</span> <span class="o">*</span> <span class="n">inv_sqrt_res_sizes</span><span class="p">[</span><span class="n">jresidue</span><span class="p">]</span>
-                <span class="p">)</span>
-                <span class="n">matrix</span><span class="p">[</span><span class="n">iresidue</span><span class="p">][</span><span class="n">jresidue</span><span class="p">]</span> <span class="o">-=</span> <span class="n">contact</span>
-                <span class="n">matrix</span><span class="p">[</span><span class="n">jresidue</span><span class="p">][</span><span class="n">iresidue</span><span class="p">]</span> <span class="o">-=</span> <span class="n">contact</span>
-                <span class="n">matrix</span><span class="p">[</span><span class="n">iresidue</span><span class="p">][</span><span class="n">iresidue</span><span class="p">]</span> <span class="o">+=</span> <span class="n">contact</span>
-                <span class="n">matrix</span><span class="p">[</span><span class="n">jresidue</span><span class="p">][</span><span class="n">jresidue</span><span class="p">]</span> <span class="o">+=</span> <span class="n">contact</span>
+        <span class="n">pairs</span> <span class="o">=</span> <span class="n">distances</span><span class="o">.</span><span class="n">self_capped_distance</span><span class="p">(</span>
+            <span class="n">positions</span><span class="p">,</span>
+            <span class="n">max_cutoff</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">cutoff</span><span class="p">,</span>
+            <span class="n">return_distances</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+            <span class="n">box</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">ca</span><span class="o">.</span><span class="n">dimensions</span><span class="p">,</span>
+        <span class="p">)</span>
+
+        <span class="n">atom1</span> <span class="o">=</span> <span class="n">pairs</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]</span>
+        <span class="n">atom2</span> <span class="o">=</span> <span class="n">pairs</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">]</span>
+        <span class="n">res1</span> <span class="o">=</span> <span class="n">residue_index_map</span><span class="p">[</span><span class="n">atom1</span><span class="p">]</span>
+        <span class="n">res2</span> <span class="o">=</span> <span class="n">residue_index_map</span><span class="p">[</span><span class="n">atom2</span><span class="p">]</span>
+        <span class="c1"># select off-diagonal elements only</span>
+        <span class="n">different_res</span> <span class="o">=</span> <span class="n">res1</span> <span class="o">!=</span> <span class="n">res2</span>
+        <span class="n">res1</span> <span class="o">=</span> <span class="n">res1</span><span class="p">[</span><span class="n">different_res</span><span class="p">]</span>
+        <span class="n">res2</span> <span class="o">=</span> <span class="n">res2</span><span class="p">[</span><span class="n">different_res</span><span class="p">]</span>
+        <span class="n">contact</span> <span class="o">=</span> <span class="n">inv_sqrt_res_sizes</span><span class="p">[</span><span class="n">res1</span><span class="p">]</span> <span class="o">*</span> <span class="n">inv_sqrt_res_sizes</span><span class="p">[</span><span class="n">res2</span><span class="p">]</span>
+        <span class="n">np</span><span class="o">.</span><span class="n">add</span><span class="o">.</span><span class="n">at</span><span class="p">(</span><span class="n">matrix</span><span class="p">,</span> <span class="p">(</span><span class="n">res1</span><span class="p">,</span> <span class="n">res2</span><span class="p">),</span> <span class="o">-</span><span class="n">contact</span><span class="p">)</span>
+        <span class="n">np</span><span class="o">.</span><span class="n">add</span><span class="o">.</span><span class="n">at</span><span class="p">(</span><span class="n">matrix</span><span class="p">,</span> <span class="p">(</span><span class="n">res2</span><span class="p">,</span> <span class="n">res1</span><span class="p">),</span> <span class="o">-</span><span class="n">contact</span><span class="p">)</span>
+        <span class="n">np</span><span class="o">.</span><span class="n">add</span><span class="o">.</span><span class="n">at</span><span class="p">(</span><span class="n">matrix</span><span class="p">,</span> <span class="p">(</span><span class="n">res1</span><span class="p">,</span> <span class="n">res1</span><span class="p">),</span> <span class="n">contact</span><span class="p">)</span>
+        <span class="n">np</span><span class="o">.</span><span class="n">add</span><span class="o">.</span><span class="n">at</span><span class="p">(</span><span class="n">matrix</span><span class="p">,</span> <span class="p">(</span><span class="n">res2</span><span class="p">,</span> <span class="n">res2</span><span class="p">),</span> <span class="n">contact</span><span class="p">)</span>
 
         <span class="k">return</span> <span class="n">matrix</span></div>
 </div>
