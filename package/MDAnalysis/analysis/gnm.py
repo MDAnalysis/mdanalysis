@@ -93,6 +93,8 @@ import warnings
 import numpy as np
 
 from .base import AnalysisBase, ResultsGroup
+from ..lib import distances
+from ..lib.util import deprecate
 
 from MDAnalysis.lib.mdamath import evec_sign
 from MDAnalysis.analysis.base import Results
@@ -100,11 +102,12 @@ from MDAnalysis.analysis.base import Results
 logger = logging.getLogger("MDAnalysis.analysis.GNM")
 
 
-def _dsq(a, b):
-    diff = a - b
-    return np.dot(diff, diff)
-
-
+@deprecate(
+    release="2.12.0",
+    remove="3.0.0",
+    message="Use ``lib.distances.self_capped_distance`` "
+    "or ``lib.distances.capped_distance`` instead.",
+)
 def generate_grid(positions, cutoff):
     """Simple grid search.
 
@@ -149,6 +152,12 @@ def generate_grid(positions, cutoff):
     return grid
 
 
+@deprecate(
+    release="2.12.0",
+    remove="3.0.0",
+    message="Use ``lib.distances.self_capped_distance`` "
+    "or ``lib.distances.capped_distance`` instead.",
+)
 def neighbour_generator(positions, cutoff):
     """
     return atom pairs that are in neighboring regions of space from a verlet-grid
@@ -188,6 +197,11 @@ def neighbour_generator(positions, cutoff):
                 yield i_atom, j_atom
 
 
+@deprecate(
+    release="2.12.0",
+    remove="3.0.0",
+    message="``np.linalg.eigh`` automatically returns sorted eigenvalues.",
+)
 def order_list(w):
     """Returns a dictionary showing the order of eigenvalues (which are reported scrambled normally)"""
     ordered = list(w)
@@ -263,7 +277,10 @@ class GNMAnalysis(AnalysisBase):
        from multiple workers.
 
     .. versionchanged:: 2.12.0
-       Signs of ``results.eigenvectors`` now follow a deterministic convention
+       Changed matrix computation to use ``self_capped_distance`` for proper
+       handling of periodic boundary conditions. Changed eigendecomposition to
+       use ``np.linalg.eigh`` rather than ``np.linalg.svd``. The signs of
+       ``results.eigenvectors`` now follow a deterministic convention
     """
 
     _analysis_algorithm_is_parallelizable = True
@@ -297,7 +314,7 @@ class GNMAnalysis(AnalysisBase):
         self.ca = self.u.select_atoms(self.select)
 
     def _generate_output(
-        self, w, v, outputobject, ReportVector=None, counter=0
+        self, evals, evecs, outputobject, ReportVector=None, counter=0
     ):
         """Appends time, eigenvalues and eigenvectors to results.
 
@@ -307,28 +324,28 @@ class GNMAnalysis(AnalysisBase):
         to replace if you want to generate a more complex set of
         outputs
         """
-        list_map = order_list(w)
         if ReportVector:
             with open(ReportVector, "a") as oup:
-                for item in enumerate(v[list_map[1]]):
+                for item in enumerate(evecs[:, 1]):
                     print(
                         "",
                         counter,
                         item[0] + 1,
-                        w[list_map[1]],
+                        evals[1],
                         item[1],
                         file=oup,
                     )
 
-        outputobject.eigenvalues.append(w[list_map[1]])
-        outputobject.eigenvectors.append(v[list_map[1]])
+        outputobject.eigenvalues.append(evals[1])
+        outputobject.eigenvectors.append(evecs[:, 1])
 
     def generate_kirchoff(self):
         """Generate the Kirchhoff matrix of contacts.
 
-        This generates the neighbour matrix by generating a grid of
-        near-neighbours and then calculating which are are within
-        the cutoff.
+        This generates the neighbour matrix by finding all pairs
+        within a certain cutoff using ``lib.distances.self_capped_distance``.
+        When the universe contains a box, the contact search automatically
+        searches over periodic boundaries to find contacting pairs.
 
         Returns
         -------
@@ -345,34 +362,36 @@ class GNMAnalysis(AnalysisBase):
         natoms = len(positions)
         matrix = np.zeros((natoms, natoms), np.float64)
 
-        cutoffsq = self.cutoff**2
-
-        for i_atom, j_atom in neighbour_generator(positions, self.cutoff):
-            if (
-                j_atom > i_atom
-                and _dsq(positions[i_atom], positions[j_atom]) < cutoffsq
-            ):
-                matrix[i_atom][j_atom] = -1.0
-                matrix[j_atom][i_atom] = -1.0
-                matrix[i_atom][i_atom] = matrix[i_atom][i_atom] + 1
-                matrix[j_atom][j_atom] = matrix[j_atom][j_atom] + 1
+        pairs = distances.self_capped_distance(
+            positions,
+            max_cutoff=self.cutoff,
+            return_distances=False,
+            box=self.ca.dimensions,
+        )
+        atom1 = pairs[:, 0]
+        atom2 = pairs[:, 1]
+        matrix[atom1, atom2] = -1
+        matrix[atom2, atom1] = -1
+        np.add.at(matrix, (atom1, atom1), 1)
+        np.add.at(matrix, (atom2, atom2), 1)
 
         return matrix
 
     def _single_frame(self):
         matrix = self.generate_kirchoff()
         try:
-            _, w, v = np.linalg.svd(matrix)
+            evals, evecs = np.linalg.eigh(matrix)
         except np.linalg.LinAlgError:
-            msg = f"SVD with cutoff {self.cutoff} failed to converge. "
+            msg = f"Eigendecomposition with cutoff {self.cutoff} "
+            msg += "failed to converge. "
             msg += f"Skip frame at {self._ts.time}."
             warnings.warn(msg)
             logger.warning(msg)
             return
         # Save the results somewhere useful in some useful format. Usefully.
         self._generate_output(
-            w,
-            evec_sign(v.T).T,
+            evals,
+            evec_sign(evecs),
             self.results,
             ReportVector=self.ReportVector,
             counter=self._ts.frame,
@@ -449,6 +468,12 @@ class closeContactGNMAnalysis(GNMAnalysis):
        Use :class:`~MDAnalysis.analysis.AnalysisBase` as parent class and
        store results as attributes ``times``, ``eigenvalues`` and
        ``eigenvectors`` of the `results` attribute.
+
+    .. versionchanged:: 2.12.0
+       Changed matrix computation to use ``self_capped_distance`` for proper
+       handling of periodic boundary conditions. Changed eigendecomposition to
+       use ``np.linalg.eigh`` rather than ``np.linalg.svd`` which may impact
+       the signs of eigenvectors.
     """
 
     def __init__(
@@ -469,7 +494,6 @@ class closeContactGNMAnalysis(GNMAnalysis):
         positions = self.ca.positions
         residue_index_map = self.ca.resindices.copy()
         matrix = np.zeros((nresidues, nresidues), dtype=np.float64)
-        cutoffsq = self.cutoff**2
 
         # cache sqrt of residue sizes (slow) so that sr[i]*sr[j] == sqrt(r[i]*r[j])
         inv_sqrt_res_sizes = np.ones(len(self.ca.residues))
@@ -478,19 +502,25 @@ class closeContactGNMAnalysis(GNMAnalysis):
                 [r.atoms.n_atoms for r in self.ca.residues]
             )
 
-        for i_atom, j_atom in neighbour_generator(positions, self.cutoff):
-            if (
-                j_atom > i_atom
-                and _dsq(positions[i_atom], positions[j_atom]) < cutoffsq
-            ):
-                iresidue = residue_index_map[i_atom]
-                jresidue = residue_index_map[j_atom]
-                contact = (
-                    inv_sqrt_res_sizes[iresidue] * inv_sqrt_res_sizes[jresidue]
-                )
-                matrix[iresidue][jresidue] -= contact
-                matrix[jresidue][iresidue] -= contact
-                matrix[iresidue][iresidue] += contact
-                matrix[jresidue][jresidue] += contact
+        pairs = distances.self_capped_distance(
+            positions,
+            max_cutoff=self.cutoff,
+            return_distances=False,
+            box=self.ca.dimensions,
+        )
+
+        atom1 = pairs[:, 0]
+        atom2 = pairs[:, 1]
+        res1 = residue_index_map[atom1]
+        res2 = residue_index_map[atom2]
+        # select off-diagonal elements only
+        different_res = res1 != res2
+        res1 = res1[different_res]
+        res2 = res2[different_res]
+        contact = inv_sqrt_res_sizes[res1] * inv_sqrt_res_sizes[res2]
+        np.add.at(matrix, (res1, res2), -contact)
+        np.add.at(matrix, (res2, res1), -contact)
+        np.add.at(matrix, (res1, res1), contact)
+        np.add.at(matrix, (res2, res2), contact)
 
         return matrix
