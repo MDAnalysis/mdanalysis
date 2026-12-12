@@ -143,7 +143,7 @@ def test_rdf_attr_warning(sels, attr, client_InterRDF):
 
 
 @pytest.mark.parametrize(
-    "norm, value", [("density", 1.956823), ("rdf", 244602.88385), ("none", 4)]
+    "norm, value", [("density", 0.9784115), ("rdf", 244602.88385), ("none", 4)]
 )
 def test_norm(sels, norm, value, client_InterRDF):
     s1, s2 = sels
@@ -217,3 +217,54 @@ def test_density_zero_box(u, client_InterRDF):
     assert rdf.results.normalization_density is None
     assert rdf.results.density_1 is None
     assert rdf.results.density_2 is None
+
+
+def test_density_empty_g2(u, client_InterRDF):
+    # With no atoms in g2 there are no pairs at all and nB is zero, so the
+    # density normalization N / nB would divide by zero. An empty selection
+    # has to come back as zeros instead of raising (issue #5588)
+    trajectory_data = np.tile(u.atoms.positions, (NFRAMES, 1, 1))
+    dimensions_data = np.tile(u.dimensions, (NFRAMES, 1))
+    u.load_new(trajectory_data, format="MEMORY", dimensions=dimensions_data)
+    s1 = u.select_atoms("name OW")
+    empty = u.select_atoms("resid 99")
+    assert len(empty) == 0
+
+    rdf = InterRDF(s1, empty, norm="density").run(**client_InterRDF)
+
+    assert rdf.results.density_2 == 0
+    assert np.all(rdf.results.rdf == 0)
+
+
+def test_density_is_bulk_density_times_rdf(sels, client_InterRDF):
+    # the single particle density is n_ab(r) = rho_b g_ab(r) (see the module
+    # documentation), so the density output must be the bulk density of g2
+    # times the rdf output for the same selections
+    s1, s2 = sels
+    rdf = InterRDF(s1, s2, norm="rdf").run(**client_InterRDF)
+    density = InterRDF(s1, s2, norm="density").run(**client_InterRDF)
+    assert_allclose(
+        density.results.rdf, density.results.density_2 * rdf.results.rdf
+    )
+
+
+def test_density_independent_of_g1_size(client_InterRDF):
+    # n_ab(r) is the density of b around a single a atom, so it must not
+    # depend on how many atoms are in g1; for an ideal gas it equals the bulk
+    # density of g2 (issue #5588)
+    rng = np.random.default_rng(0)
+    n_atoms, L, n_frames = 2000, 30.0, 20
+    u = mda.Universe.empty(n_atoms, trajectory=True)
+    u.load_new(
+        rng.uniform(0, L, size=(n_frames, n_atoms, 3)).astype(np.float32),
+        format="MEMORY",
+        dimensions=[L, L, L, 90, 90, 90],
+    )
+    g2 = u.atoms[1000:]
+    rho_b = len(g2) / L**3
+    for n_a in (1, 10, 1000):
+        rdf = InterRDF(
+            u.atoms[:n_a], g2, nbins=20, range=(3, 12), norm="density"
+        )
+        rdf.run(**client_InterRDF)
+        assert_allclose(rdf.results.rdf.mean(), rho_b, rtol=0.05)

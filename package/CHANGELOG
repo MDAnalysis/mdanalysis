@@ -20,6 +20,9 @@ The rules for this file:
  * 2.12.0
 
 Fixes
+ * `InterRDF` with `norm="density"` now returns the single particle density
+   n_ab(r) = rho_b g_ab(r): the result no longer scales with the number of
+   atoms in `g1` (Issue #5588)
  * `GNMAnalysis` and `closeContactGNMAnalysis` now use `self_capped_distance`
    instead of analysis-specific functions to perform the contact search. 
    This is faster and means it correctly handles structures broken over 
