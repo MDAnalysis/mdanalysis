@@ -53,6 +53,8 @@ Enhancements
    (Issue #5362, PR #5482)
  * Added support for version 140 `.tpr` files produced by GROMACS 2027
    (Issue #5581)
+ * Added new helper function `lib.mdamath.evec_sign` to enforce a deterministic
+   convention for eigenvector signs. (Issue #5568, PR #5070)
 
 Changes
  * `MDAnalysisTests.datafiles.DSSP` renamed to `DSSP_DIR` to make clear it
@@ -65,6 +67,9 @@ Changes
    is annotated as ``bool`` (PR #5531)
  * Codebase is now formatted with black version `26` (previously `24`)
    (Issue #5553, PR #5564)
+ * PCA and GNM eigenvectors now follow a deterministic convention for their
+   signs whereby the largest-magnitude component of each eigenvector is 
+   positive (Issue #5568, PR #5070)
 
 Deprecations
  * Deprecate `generate_grid`, `neighbour_generator` and `order_list` inside
