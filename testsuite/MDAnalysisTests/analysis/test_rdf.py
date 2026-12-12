@@ -219,6 +219,23 @@ def test_density_zero_box(u, client_InterRDF):
     assert rdf.results.density_2 is None
 
 
+def test_density_empty_g2(u, client_InterRDF):
+    # With no atoms in g2 there are no pairs at all and nB is zero, so the
+    # density normalization N / nB would divide by zero. An empty selection
+    # has to come back as zeros instead of raising (issue #5588)
+    trajectory_data = np.tile(u.atoms.positions, (NFRAMES, 1, 1))
+    dimensions_data = np.tile(u.dimensions, (NFRAMES, 1))
+    u.load_new(trajectory_data, format="MEMORY", dimensions=dimensions_data)
+    s1 = u.select_atoms("name OW")
+    empty = u.select_atoms("resid 99")
+    assert len(empty) == 0
+
+    rdf = InterRDF(s1, empty, norm="density").run(**client_InterRDF)
+
+    assert rdf.results.density_2 == 0
+    assert np.all(rdf.results.rdf == 0)
+
+
 def test_density_is_bulk_density_times_rdf(sels, client_InterRDF):
     # the single particle density is n_ab(r) = rho_b g_ab(r) (see the module
     # documentation), so the density output must be the bulk density of g2
