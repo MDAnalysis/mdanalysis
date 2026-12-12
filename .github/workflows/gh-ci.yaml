@@ -270,6 +270,16 @@ jobs:
         python -m pip install -U pip pipx wheel build
         python -m pip install twine "readme-renderer>=34.0" pytest-xdist pytest-timeout
 
+    - name: set_pipx_paths
+      run: |
+        pipx_dir=$(mktemp -d "$RUNNER_TEMP/pipx.XXXXXX")
+        {
+          printf 'PIPX_HOME=%s/home\n' "$pipx_dir"
+          printf 'PIPX_BIN_DIR=%s/bin\n' "$pipx_dir"
+          printf 'PIPX_MAN_DIR=%s/man\n' "$pipx_dir"
+        } >> "$GITHUB_ENV"
+        printf '%s/bin\n' "$pipx_dir" >> "$GITHUB_PATH"
+
     - name: build_package_sdist
       run: |
         pipx run build --sdist --outdir dist package
