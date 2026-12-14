@@ -2092,7 +2092,10 @@ class Masses(AtomAttr):
         -------
         axis_vectors : array
             3 x 3 array with ``v[0]`` as first, ``v[1]`` as second, and
-            ``v[2]`` as third eigenvector.
+            ``v[2]`` as third eigenvector. The first and second eigenvectors
+            follow the convention given by
+            :func:`~MDAnalysis.lib.mdamath.evec_sign` with the sign of the
+            third chosen to form a right-handed coordinate system.
 
 
         .. versionchanged:: 0.8

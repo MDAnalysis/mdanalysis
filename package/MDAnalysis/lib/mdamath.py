@@ -458,7 +458,7 @@ def box_volume(dimensions: npt.ArrayLike) -> float:
     return volume
 
 
-def evec_sign(eigvectors: npt.ArrayLike) -> npt.NDArray:
+def evec_sign(eigvectors: npt.NDArray) -> npt.NDArray:
     """Enforce sign convention for `eigvectors`.
 
     Adjusts the signs of the eigenvectors such that the largest magnitude
@@ -468,7 +468,7 @@ def evec_sign(eigvectors: npt.ArrayLike) -> npt.NDArray:
 
     Parameters
     ----------
-    eigvectors : array_like
+    eigvectors : ndarray
         ``(n, k)`` array of ``k`` eigenvectors with dimension ``n``. The
         eigenvectors must be real, otherwise an error will be raised. Assumes
         one eigenvector per column.
@@ -476,12 +476,12 @@ def evec_sign(eigvectors: npt.ArrayLike) -> npt.NDArray:
     Returns
     -------
     eigvectors_adjusted : ndarray
-        A numpy array with the same shape as the input and dtype
-        ``numpy.float64`` of sign-corrected eigenvectors.
+        A numpy array with the same shape and dtype as the input of
+        sign-corrected eigenvectors.
 
     Raises
     ------
-    ValueError
+    TypeError
         If one or more of the eigenvectors are complex.
 
     Examples
@@ -510,14 +510,12 @@ def evec_sign(eigvectors: npt.ArrayLike) -> npt.NDArray:
 
     .. versionadded:: 2.12.0
     """
-    vec = np.asarray(eigvectors)
-    if np.iscomplexobj(vec):
-        raise ValueError(
-            "Complex eigenvectors received. "
-            "The eigenvector sign convention can only be enforced for real "
-            "eigenvectors."
+    if np.iscomplexobj(eigvectors):
+        raise TypeError(
+            "The eigenvector sign convention is not supported for "
+            "complex vectors."
         )
-    vec = vec.astype(np.float64)
+    vec = np.copy(eigvectors)
     max_comp = np.argmax(np.abs(vec), axis=0, keepdims=True)
     signs = np.sign(np.take_along_axis(vec, max_comp, axis=0))
     vec *= signs

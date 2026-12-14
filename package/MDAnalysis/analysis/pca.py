@@ -173,7 +173,8 @@ class PCA(AnalysisBase):
         Principal components of the feature space,
         representing the directions of maximum variance in the data.
         The column vector p_components[:, i] is the eigenvector
-        corresponding to the variance[i].
+        corresponding to the variance[i]. The eigenvectors follow
+        the convention given by :func:`~MDAnalysis.lib.mdamath.evec_sign`.
 
         .. versionadded:: 2.0.0
 

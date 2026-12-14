@@ -247,7 +247,8 @@ class GNMAnalysis(AnalysisBase):
     results.eigenvalues : numpy.ndarray
             calculated eigenvalues
     results.eigenvectors : numpy.ndarray
-            calculated eigenvectors
+            calculated eigenvectors. The eigenvectors follow the convention
+            given by :func:`~MDAnalysis.lib.mdamath.evec_sign`.
 
     See Also
     --------
