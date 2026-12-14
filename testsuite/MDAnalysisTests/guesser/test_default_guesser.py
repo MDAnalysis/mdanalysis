@@ -149,6 +149,9 @@ class TestGuessTypes(object):
             ("zn", "ZN"),
             ("Ca2+", "CA"),
             ("CA", "C"),
+            ("GD", "GD"),
+            ("GD3", "GD"),
+            ("CGD", "C"),
         ),
     )
     def test_guess_element_from_name(self, name, element, default_guesser):
