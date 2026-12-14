@@ -268,3 +268,24 @@ def test_density_independent_of_g1_size(client_InterRDF):
         )
         rdf.run(**client_InterRDF)
         assert_allclose(rdf.results.rdf.mean(), rho_b, rtol=0.05)
+
+
+def test_density_with_exclusion_block(client_InterRDF):
+    # excluded pairs are removed from the counts, so the number of valid
+    # partners per g1 atom is nB - xB, not nB. For an ideal gas the density
+    # output must still equal the bulk density of g2 (issue #5588)
+    rng = np.random.default_rng(1)
+    n_atoms, L, n_frames = 1200, 30.0, 15
+    u = mda.Universe.empty(n_atoms, trajectory=True)
+    u.load_new(
+        rng.uniform(0, L, size=(n_frames, n_atoms, 3)).astype(np.float32),
+        format="MEMORY",
+        dimensions=[L, L, L, 90, 90, 90],
+    )
+    g = u.atoms[:600]
+    rdf = InterRDF(
+        g, g, nbins=20, range=(3, 12), norm="density",
+        exclusion_block=(150, 150),
+    )
+    rdf.run(**client_InterRDF)
+    assert_allclose(rdf.results.rdf.mean(), 600 / L**3, rtol=0.05)
