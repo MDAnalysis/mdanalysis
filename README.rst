@@ -54,6 +54,10 @@ Example analysis script
        print(ag.center_of_mass())
 
 
+# This script demonstrates how to load and analyze a molecular dynamics simulation using MDAnalysis.
+
+
+
 Documentation
 =============
 
