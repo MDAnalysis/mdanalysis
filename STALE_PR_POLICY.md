@@ -14,10 +14,10 @@ This document attempts to formalize the distinction between active and stale PRs
 
 With this, we're planning to achieve the following:
 
-* clearly separate pull requests that are likely to be merged soon, from those that were attempted some time ago  
-* empower new contributors to open new PRs regarding issues that were attempted previously  
-* keep the attempted but abandoned PRs easily findable  
-* give us a mechanism to communicate with original PR authors, that the issues they attempted can now be solved by someone else
+* clearly separate pull requests that are likely to be merged soon, from those that were attempted some time ago;  
+* empower new contributors to open new PRs regarding issues that were attempted previously;  
+* keep the attempted but abandoned PRs easily findable;  
+* give us a mechanism to communicate with original PR authors, that the issues they attempted can now be solved by someone else.
 
 # Implementation
 
@@ -28,11 +28,11 @@ The policy is operated by two [GitHub stale actions](https\://github.com/actions
 * After 14 days without activity (commits, labels, comments), a reminder will be posted and the PR will be marked as *inactive.*   
 * 14 days after the first warning, another warning message will be posted and the PR will be marked *stale*.  
 * 7 days after a PR is marked as stale, it will be automatically closed if there is no additional activity.  
-* Draft PRs and PRs marked by maintainers as “needs review” are exempt from the policy
+* Draft PRs and PRs marked by maintainers as “needs review” are exempt from the policy.
 
 ## Re-opening:
 
-* PRs closed by the stale policy can be reopened if they are still relevant  
+* PRs closed by the stale policy can be reopened if they are still relevant.  
 * The *stale* label can be a new comment and a *closed* PR can be opened by commenting /reopen.
 
 ## Best Practices:
