@@ -270,6 +270,8 @@ jobs:
         python -m pip install -U pip pipx wheel build
         python -m pip install twine "readme-renderer>=34.0" pytest-xdist pytest-timeout
 
+    # create directory for pipx environment as pipx cannot create an env in a 
+    # in a directory which another account can modify (Issue 5598). 
     - name: set_pipx_paths
       run: |
         pipx_dir=$(mktemp -d "$RUNNER_TEMP/pipx.XXXXXX")
