@@ -10,7 +10,7 @@ This complicates library development and maintenance, when we have to distinguis
 
 For example, when applying the \`black\` formatter, we had to distinguish between active PRs and stale ones so that the formatter could be safely run on files touched by the stale PRs.
 
-This document attempts to formalize the distinction between active and stale PRs, and describes a policy regarding stale PRs (and perhaps in the future, stale issues).
+This document attempts to formalize the distinction between active and stale PRs, and describes a policy regarding stale PRs.
 
 With this, we're planning to achieve the following:
 
