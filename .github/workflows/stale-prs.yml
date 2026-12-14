@@ -54,8 +54,10 @@ jobs:
             If you are still working on it, please **leave a comment** to remove
             the stale label. Pushing commits alone keeps the PR open for another 7
             days but doesn't remove the label. If you are waiting for a review,
-            say so and a maintainer will follow up.
-            See the [stale PR policy](LINK-TO-POLICY).
+            say so and a maintainer may follow up. Note that maintainers may still
+            decide to close the PR if they feel it does not justify the review
+            effort.
+            See the [stale PR policy](https://github.com/MDAnalysis/mdanalysis/blob/develop/STALE_PR_POLICY.md).
           close-pr-message: >
             This pull request has been closed after 5 weeks without activity.
 
@@ -63,7 +65,7 @@ jobs:
             If you would like to continue, please reopen it. 
             Anyone may also start a new PR that builds on this one, 
             linking it and crediting the original author.
-            See the [stale PR policy](LINK-TO-POLICY).
+            See the [stale PR policy](https://github.com/MDAnalysis/mdanalysis/blob/develop/STALE_PR_POLICY.md).
 
       # Step 2: 14-day reminder. Never closes anything.
       - name: Remind after 14 days without activity
@@ -90,4 +92,4 @@ jobs:
             is enough to keep it open. If you can't continue, please say so, so
             someone else can pick it up. Without activity it will be marked stale
             in 2 weeks and closed a week after that.
-            See the [stale PR policy](LINK-TO-POLICY).
+            See the [stale PR policy](https://github.com/MDAnalysis/mdanalysis/blob/develop/STALE_PR_POLICY.md).

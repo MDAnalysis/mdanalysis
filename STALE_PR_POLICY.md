@@ -33,7 +33,7 @@ The policy is operated by two [GitHub stale actions](https\://github.com/actions
 ## Re-opening:
 
 * PRs closed by the stale policy can be reopened if they are still relevant  
-* A *stale* PR can be opened by new code contributions or a new comment and a *closed* PR can be opened by commenting /reopen.
+* The *stale* label can be a new comment and a *closed* PR can be opened by commenting /reopen.
 
 ## Best Practices:
 
