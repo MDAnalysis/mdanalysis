@@ -350,11 +350,13 @@ class TestMatrixOperations(object):
                 np.array([[-1.0, -2.0], [1.0, 2.0]]),
                 np.array([[1.0, 2.0], [-1.0, -2.0]]),
             ),
+            (np.array([[1, 2], [-3, -4]]), np.array([[-1, -2], [3, 4]])),
         ],
     )
     def test_evec_sign(self, evec, expected):
         vec_sign = mdamath.evec_sign(evec)
         assert_array_equal(vec_sign, expected)
+        assert vec_sign.dtype == evec.dtype
 
 
 class TestMakeWhole(object):

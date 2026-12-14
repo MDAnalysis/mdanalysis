@@ -1375,11 +1375,8 @@ class TestPBCFlag(object):
         if method_name == "bsphere":
             assert_almost_equal(result[0], ref[method_name][0], self.prec)
             assert_almost_equal(result[1], ref[method_name][1], self.prec)
-        elif method_name == "principal_axes":
-            # PR 5570 enforces a sign convention for the axes
-            # such that the sign of the output is deterministic
-            assert_almost_equal(result, ref[method_name], self.prec)
         else:
+            # PR 5570 this now convers method_name == "principal_axes"
             assert_almost_equal(result, ref[method_name], self.prec)
 
 
