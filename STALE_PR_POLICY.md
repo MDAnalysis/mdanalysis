@@ -1,6 +1,6 @@
 # Stale PR policy
 
-## DRAFT (2026-11-30)
+## Version 1.0 (2026-11-30)
 
 # Introduction
 
