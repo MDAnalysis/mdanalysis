@@ -216,12 +216,13 @@ import bz2
 import functools
 
 import numpy as np
+from array_api_compat import array_namespace
 
 import logging
 
 import MDAnalysis
 import MDAnalysis.lib.distances
-from MDAnalysis.lib.util import openany
+from MDAnalysis.lib.util import openany, xp_capabilities
 from MDAnalysis.analysis.distances import distance_array
 from MDAnalysis.lib.distances import calc_bonds
 from MDAnalysis.core.groups import AtomGroup, UpdatingAtomGroup
@@ -230,6 +231,7 @@ from .base import AnalysisBase, ResultsGroup
 logger = logging.getLogger("MDAnalysis.analysis.contacts")
 
 
+@xp_capabilities()
 def soft_cut_q(r, r0, beta=5.0, lambda_constant=1.8):
     r"""Calculate fraction of native contacts *Q* for a soft cut off
 
@@ -260,11 +262,12 @@ def soft_cut_q(r, r0, beta=5.0, lambda_constant=1.8):
     Q : float
       fraction of native contacts
     """
-    r = np.asarray(r)
-    r0 = np.asarray(r0)
-    result = 1 / (1 + np.exp(beta * (r - lambda_constant * r0)))
+    xp = array_namespace(r, r0)
+    r = xp.asarray(r)
+    r0 = xp.asarray(r0)
+    result = 1 / (1 + xp.exp(beta * (r - lambda_constant * r0)))
 
-    return result.sum() / len(r0)
+    return xp.sum(result) / r0.size
 
 
 def hard_cut_q(r, cutoff):
