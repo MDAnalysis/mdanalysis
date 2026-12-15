@@ -363,7 +363,9 @@ class EinsteinMSD(AnalysisBase):
         **kwargs,
     ):
         if isinstance(u, groups.UpdatingAtomGroup):
-            raise TypeError("UpdatingAtomGroups are not valid for MSD computation")
+            raise TypeError(
+                "UpdatingAtomGroups are not valid for MSD computation"
+            )
 
         super(EinsteinMSD, self).__init__(u.universe.trajectory, **kwargs)
 
@@ -387,8 +389,12 @@ class EinsteinMSD(AnalysisBase):
     def _prepare(self):
         # self.n_frames only available here
         # these need to be zeroed prior to each run() call
-        self.results.msds_by_particle = np.zeros((self.n_frames, self.n_particles))
-        self._position_array = np.zeros((self.n_frames, self.n_particles, self.dim_fac))
+        self.results.msds_by_particle = np.zeros(
+            (self.n_frames, self.n_particles)
+        )
+        self._position_array = np.zeros(
+            (self.n_frames, self.n_particles, self.dim_fac)
+        )
         # self.results.timeseries not set here
 
     def _parse_msd_type(self):
@@ -416,13 +422,16 @@ class EinsteinMSD(AnalysisBase):
         r"""Constructs array of positions for MSD calculation."""
         # shape of position array set here, use span in last dimension
         # from this point on
-        self._position_array[self._frame_index] = self.ag.positions[:, self._dim]
+        self._position_array[self._frame_index] = self.ag.positions[
+            :, self._dim
+        ]
 
     def _conclude(self):
         delta_time = np.diff(self.times)
 
         if self.non_linear or (
-            len(delta_time) > 1 and not (np.allclose(delta_time, delta_time[0]))
+            len(delta_time) > 1
+            and not (np.allclose(delta_time, delta_time[0]))
         ):
             self._conclude_non_linear()
         else:
@@ -469,7 +478,9 @@ class EinsteinMSD(AnalysisBase):
             verbose=self._verbose,
             desc="Calculating MSD with FFT per particle",
         ):
-            self.results.msds_by_particle[:, n] = tidynamics.msd(positions[:, n, :])
+            self.results.msds_by_particle[:, n] = tidynamics.msd(
+                positions[:, n, :]
+            )
         self.results.timeseries = self.results.msds_by_particle.mean(axis=1)
         self.results.delta_t_values = np.arange(self.n_frames) * (
             self.times[1] - self.times[0]
@@ -480,55 +491,54 @@ class EinsteinMSD(AnalysisBase):
         n_frames = self.n_frames
         n_atoms = self.n_particles
         positions = self._position_array.astype(np.float64)
-        # Timestep.time is a float32, so the difference of two timestamps
-        # carries rounding error that grows with their magnitude: 0.3 - 0.1 is
-        # not 0.2 - 0.0 even though both lags are the same physical time.  A
-        # float32 timestamp near ``span`` moves in steps of ``spacing``, so
-        # lags that differ by at most two of those steps are the same lag; the
-        # dictionary is keyed on that grouping instead of on the raw float.
-        times = np.asarray(self.times, dtype=np.float32).astype(np.float64)
-        span = max(float(np.max(np.abs(times))), 1.0)
-        tol = 2.0 * float(np.spacing(np.float32(span)))
 
-        # Group every frame pair's lag into a cluster, so that equal physical
-        # lags share one key wherever they occur in the trajectory.
-        pairs = [(i, j) for i in range(n_frames) for j in range(i + 1, n_frames)]
+        # ``Timestep.time`` is single precision, so the difference of two
+        # timestamps carries a rounding error that grows with their magnitude:
+        # 0.3 - 0.1 is not 0.2 - 0.0 even though both are the same lag.  Two
+        # lags that agree to within two single-precision steps at the largest
+        # timestamp -- the finest lag the trajectory can resolve -- are the
+        # same lag, and the first lag of such a group is used as its key.
+        times = np.asarray(self.times)
+        span = float(np.abs(times).max()) if times.size else 0.0
+        tolerance = 2.0 * float(np.spacing(np.float32(span)))
+
+        pairs = [
+            (i, j) for i in range(n_frames) for j in range(i + 1, n_frames)
+        ]
         lags = np.array([times[j] - times[i] for i, j in pairs])
-        order = np.argsort(lags, kind="stable")
-        cluster = np.empty(len(lags), dtype=np.int64)
-        cluster_lags = []
-        for pos, idx in enumerate(order):
-            lag = lags[idx]
-            if pos == 0 or lag - cluster_lags[-1] > tol:
-                cluster_lags.append(lag)
-            cluster[idx] = len(cluster_lags) - 1
+        keys = np.empty(len(pairs), dtype=np.float64)
+        group_lag = -np.inf
+        for position, index in enumerate(np.argsort(lags, kind="stable")):
+            lag = lags[index]
+            if lag - group_lag > tolerance:
+                group_lag = lag
+            keys[index] = group_lag
 
         # Dictionary to collect MSDs: {Δt: [msd1, msd2, ...]}
         msd_dict = collections.defaultdict(list)
         msds_by_particle_dict = collections.defaultdict(list)
-        for idx, (i, j) in enumerate(pairs):
+
+        for index, (i, j) in enumerate(pairs):
             # Compute displacement and squared displacement
             disp = positions[j] - positions[i]
             squared_disp = np.sum(disp**2, axis=1)
-            delta_t = int(cluster[idx])
-            msd_dict[delta_t].append(np.mean(squared_disp))
-            msds_by_particle_dict[delta_t].append(squared_disp)
+            msd = np.mean(squared_disp)
+            # Store MSD under the lag shared by its group
+            msd_dict[keys[index]].append(msd)
+            msds_by_particle_dict[keys[index]].append(squared_disp)
 
-        msd_dict[-1] = [0]
-        msds_by_particle_dict[-1] = [np.zeros(n_atoms)]
+        msd_dict[0] = [0]
+        msds_by_particle_dict[0.0] = [np.zeros(n_atoms)]
 
         # For each delta_t, stacked all squared_disp arrays and averaging over axis=0 (time origins)
-        keys = sorted(msd_dict.keys())
-        avg_msds = [np.mean(msd_dict[key]) for key in keys]
-        msds_by_particle_array = np.zeros((len(keys), n_atoms))
-        for idx, key in enumerate(keys):
+        delta_t_values = sorted(msd_dict.keys())
+        avg_msds = [np.mean(msd_dict[dt]) for dt in delta_t_values]
+        msds_by_particle_array = np.zeros((len(delta_t_values), n_atoms))
+        for idx, dt in enumerate(delta_t_values):
             # Stack list of arrays like -- (n_time_origins, n_atoms)
-            arr = np.vstack(msds_by_particle_dict[key])
+            arr = np.vstack(msds_by_particle_dict[dt])
             msds_by_particle_array[idx, :] = np.mean(arr, axis=0)
 
-        delta_t_values = [
-            0.0 if key == -1 else float(cluster_lags[key]) for key in keys
-        ]
         self.results.timeseries = np.array(avg_msds)
         self.results.delta_t_values = np.array(delta_t_values)
         self.results.msds_by_particle = msds_by_particle_array

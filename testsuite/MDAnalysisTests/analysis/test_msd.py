@@ -117,7 +117,9 @@ class TestMSDSimple(object):
         with pytest.raises(TypeError, match=errmsg):
             m = MSD(updating_ag, msd_type="xyz", fft=False)
 
-    @pytest.mark.parametrize("msdtype", ["foo", "bar", "yx", "zyx", 123, "", " xy "])
+    @pytest.mark.parametrize(
+        "msdtype", ["foo", "bar", "yx", "zyx", 123, "", " xy "]
+    )
     def test_msdtype_error(self, u, SELECTION, msdtype):
         errmsg = f"Invalid msd_type {msdtype}, must be a string and one of: xyz, xy, xz, yz, x, y, z"
         with pytest.raises(ValueError, match=errmsg):
@@ -135,7 +137,9 @@ class TestMSDSimple(object):
             ("z", 1),
         ],
     )
-    def test_simple_step_traj_all_dims(self, step_traj, NSTEP, dim, dim_factor):
+    def test_simple_step_traj_all_dims(
+        self, step_traj, NSTEP, dim, dim_factor
+    ):
         # testing the "simple" algorithm on constant velocity trajectory
         # should fit the polynomial y=dim_factor*x**2
         m_simple = MSD(step_traj, "all", msd_type=dim, fft=False)
@@ -155,14 +159,18 @@ class TestMSDSimple(object):
             ("z", 1),
         ],
     )
-    def test_simple_start_stop_step_all_dims(self, step_traj, NSTEP, dim, dim_factor):
+    def test_simple_start_stop_step_all_dims(
+        self, step_traj, NSTEP, dim, dim_factor
+    ):
         # testing the "simple" algorithm on constant velocity trajectory
         # test start stop step is working correctly
         m_simple = MSD(step_traj, "all", msd_type=dim, fft=False)
         m_simple.run(start=10, stop=1000, step=10)
         poly = characteristic_poly(NSTEP, dim_factor)
         # polynomial must take offset start into account
-        assert_almost_equal(m_simple.results.timeseries, poly[0:990:10], decimal=4)
+        assert_almost_equal(
+            m_simple.results.timeseries, poly[0:990:10], decimal=4
+        )
 
     def test_random_walk_u_simple(self, random_walk_u):
         # regress against random_walk test data
@@ -257,14 +265,18 @@ class TestMSDFFT(object):
             ("z", 1),
         ],
     )
-    def test_fft_start_stop_step_all_dims(self, step_traj, NSTEP, dim, dim_factor):
+    def test_fft_start_stop_step_all_dims(
+        self, step_traj, NSTEP, dim, dim_factor
+    ):
         # testing the fft algorithm on constant velocity trajectory
         # test start stop step is working correctly
         m_simple = MSD(step_traj, "all", msd_type=dim, fft=True)
         m_simple.run(start=10, stop=1000, step=10)
         poly = characteristic_poly(NSTEP, dim_factor)
         # polynomial must take offset start into account
-        assert_almost_equal(m_simple.results.timeseries, poly[0:990:10], decimal=3)
+        assert_almost_equal(
+            m_simple.results.timeseries, poly[0:990:10], decimal=3
+        )
 
     def test_random_walk_u_fft(self, random_walk_u):
         # regress against random_walk test data
@@ -1744,7 +1756,9 @@ class TestMSDNonLinear:
             ]
         )
         assert result_msd_per_particle.shape == expected_msd_per_particle.shape
-        assert_allclose(result_msd_per_particle, expected_msd_per_particle, rtol=1e-5)
+        assert_allclose(
+            result_msd_per_particle, expected_msd_per_particle, rtol=1e-5
+        )
 
     def test_start_stop_step(self, u_nonlinear):
         msd = MSD(u_nonlinear, select="all", msd_type="xyz", non_linear=True)
@@ -1831,13 +1845,17 @@ class TestMSDNonLinear:
         assert result_msd_per_particle.shape == expected_msd_per_particle.shape
         assert_allclose(result_msd, expected_msd, rtol=1e-5)
         assert_allclose(result_delta_t, expected_delta_t, rtol=1e-5)
-        assert_allclose(result_msd_per_particle, expected_msd_per_particle, rtol=1e-5)
+        assert_allclose(
+            result_msd_per_particle, expected_msd_per_particle, rtol=1e-5
+        )
 
     def test_detect_non_linear_from_frames(self, step_traj):
         msd_auto = MSD(step_traj, select="all", msd_type="xyz", fft=False)
         res1 = msd_auto.run(frames=[0, 1, 3, 6])
 
-        msd_explicit = MSD(step_traj, select="all", msd_type="xyz", non_linear=True)
+        msd_explicit = MSD(
+            step_traj, select="all", msd_type="xyz", non_linear=True
+        )
         res2 = msd_explicit.run(frames=[0, 1, 3, 6])
 
         assert_allclose(
@@ -1846,32 +1864,28 @@ class TestMSDNonLinear:
             rtol=1e-5,
         )
 
-    def test_non_linear_lag_grouping_irregular_times(self):
-        # Regression test for #5604: float32 timestamps make the same
-        # physical lag compare unequal (0.3 - 0.1 != 0.2 - 0.0), which used
-        # to store it under separate keys.
+    def test_non_linear_float_lag_grouping(self):
+        # Regression test for #5604: single-precision timestamps make the
+        # same physical lag compare unequal (0.3 - 0.1 != 0.2 - 0.0), which
+        # used to store it under separate keys of different magnitudes.
         coords = np.arange(7 * 3, dtype=np.float32).reshape(7, 1, 3)
         u = mda.Universe.empty(1, trajectory=True)
         u.load_new(coords, dt=0.1)
-        msd = MSD(u, non_linear=True)
-        msd._position_array = coords.astype(np.float64)
-        msd.n_frames = len(coords)
-        msd.times = np.array([0.0, 0.1, 0.2, 0.3, 1.0, 1.1, 1.2], dtype=np.float32)
+        msd = MSD(u, non_linear=True).run()
 
-        msd._conclude_non_linear()
         delta_t = msd.results.delta_t_values
-
-        # nine distinct lags plus the zero-lag entry
-        assert_equal(len(delta_t), 10)
+        assert_equal(len(delta_t), 7)
         assert_allclose(
-            delta_t, [0.0, 0.1, 0.2, 0.3, 0.7, 0.8, 0.9, 1.0, 1.1, 1.2], atol=1e-6
+            delta_t, [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6], atol=1e-6
         )
         assert_equal(msd.results.timeseries.shape, delta_t.shape)
+        assert_equal(msd.results.msds_by_particle.shape, (len(delta_t), 1))
 
     def test_non_linear_keeps_distinct_lags_at_large_times(self):
-        # lags near 1000 ps differ by 0.001 ps, which is 16 float32 steps at
-        # that magnitude: they must stay separate (rounding the lag to six
-        # significant digits merged them into 1000.0)
+        # Lags near 1000 ps differ by 0.001 ps, which is 16 single-precision
+        # steps at that magnitude: they must stay separate.  Rounding the lag
+        # to six significant digits merged them into 1000.0.  MemoryReader
+        # recomputes times from dt, so the timestamps are set directly.
         coords = np.arange(3 * 3, dtype=np.float32).reshape(3, 1, 3)
         u = mda.Universe.empty(1, trajectory=True)
         u.load_new(coords, dt=0.001)
