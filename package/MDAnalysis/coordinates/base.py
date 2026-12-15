@@ -2133,10 +2133,12 @@ class StreamReaderBase(ReaderBase):
 
         Examples
         --------
-        >>> for ts in traj[:]:          # All frames sequentially
-        ...     process(ts)
-        >>> for ts in traj[::5]:        # Every 5th frame
-        ...     process(ts)
+        .. code-block:: python
+
+            for ts in traj[:]:          # All frames sequentially
+                process(ts)
+            for ts in traj[::5]:        # Every 5th frame
+                process(ts)
 
         See Also
         --------
