@@ -8,16 +8,12 @@ Currently (2026-11-30) the state of the [pull request tracker](https\://github.c
 
 This complicates library development and maintenance, when we have to distinguish between PRs that are likely to be merged soon, from those that are unlikely to ever be merged (and that could be picked up by someone else). 
 
-For example, when applying the \`black\` formatter, we had to distinguish between active PRs and stale ones so that the formatter could be safely run on files touched by the stale PRs.
+This policy helps us focus attention on active pull requests and maintain a clean project workspace, by:
 
-This document attempts to formalize the distinction between active and stale PRs, and describes a policy regarding stale PRs.
-
-With this, we're planning to achieve the following:
-
-* clearly separate pull requests that are likely to be merged soon, from those that were attempted some time ago;  
-* empower new contributors to open new PRs regarding issues that were attempted previously;  
-* keep the attempted but abandoned PRs easily findable;  
-* give us a mechanism to communicate with original PR authors, that the issues they attempted can now be solved by someone else.
+* clearly separating pull requests that are likely to be merged soon, from those that were attempted some time ago;  
+* empowering  new contributors to open new PRs regarding issues that were attempted previously;  
+* keeping the attempted but abandoned PRs easily findable;  
+* giving us a mechanism to communicate with original PR authors, that the issues they attempted can now be solved by someone else.
 
 # Implementation
 
@@ -41,6 +37,5 @@ The policy is operated by two [GitHub stale actions](https\://github.com/actions
 * Follow up promptly on stale warnings if the PR is still relevant  
 * Maintainers and coredevs should mark PRs needing review as “needs review”
 
-This policy helps us focus attention on active pull requests and maintain a clean project workspace.  
 We expect to periodically review this policy. Welcome discussions and input from all contributors via our [community channels](https://www.mdanalysis.org/community/).
 
