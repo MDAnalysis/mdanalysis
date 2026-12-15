@@ -499,7 +499,12 @@ class EinsteinMSD(AnalysisBase):
         # Looping over all the frames as if the referenced gets shifted frame to frame
         for i in range(n_frames):
             for j in range(i + 1, n_frames):
-                delta_t = self.times[j] - self.times[i]
+                # Timestamps are stored with limited precision (float32 in the
+                # Timestep), so equal physical lags can differ in the last
+                # digits, e.g. 0.2 - 0.0 != 0.3 - 0.1. Round the lag to six
+                # significant digits, the precision a float32 timestamp can
+                # actually carry, so that such pairs share one dictionary key.
+                delta_t = float(f"{self.times[j] - self.times[i]:.6g}")
                 # Compute displacement and squared displacement
                 disp = positions[j] - positions[i]
                 squared_disp = np.sum(disp**2, axis=1)

@@ -1863,3 +1863,21 @@ class TestMSDNonLinear:
             res2.results.msds_by_particle,
             rtol=1e-5,
         )
+
+    def test_non_linear_float_timestamps_group_equal_lags(self):
+        # Regression test for #5604: with float timestamps the same physical
+        # lag (0.2 - 0.0 and 0.3 - 0.1) was stored under two different
+        # dictionary keys, duplicating entries in delta_t_values.
+        coords = np.arange(7 * 3, dtype=np.float32).reshape(7, 1, 3)
+        u = mda.Universe.empty(1, trajectory=True)
+        u.load_new(coords, dt=0.1)
+        times = [0.0, 0.1, 0.2, 0.3, 1.0, 1.1, 1.2]
+        for ts, time in zip(u.trajectory, times):
+            ts.time = time
+
+        msd = MSD(u, non_linear=True).run()
+        delta_t = msd.results.delta_t_values
+
+        assert_equal(len(delta_t), len(np.unique(np.round(delta_t, 6))))
+        assert_allclose(np.round(delta_t, 6), [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6])
+        assert_equal(msd.results.timeseries.shape, delta_t.shape)
