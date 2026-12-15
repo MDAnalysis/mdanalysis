@@ -42,5 +42,5 @@ The policy is operated by two [GitHub stale actions](https\://github.com/actions
 * Maintainers and coredevs should mark PRs needing review as “needs review”
 
 This policy helps us focus attention on active pull requests and maintain a clean project workspace.  
-Feel free to contact maintainers with questions.
+We expect to periodically review this policy. Welcome discussions and input from all contributors via our [community channels](https://www.mdanalysis.org/community/).
 
