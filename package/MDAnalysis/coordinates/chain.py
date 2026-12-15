@@ -93,14 +93,14 @@ def filter_times(times, dt):
 
     Example
     -------
-    >>> filter_times(((0, 3), (0, 3)))
-    [1, ]
-    >>> filter_times(((0, 3), (0, 4)))
-    [1, ]
-    >>> filter_times(((0, 3), (3, 4)))
+    >>> filter_times(((0, 3), (0, 3)), 1)
+    [1]
+    >>> filter_times(((0, 3), (0, 4)), 1)
+    [1]
+    >>> filter_times(((0, 3), (3, 4)), 1)
     [0, 1]
-    >>> filter_times(((0, 3), (2, 5), (4, 9)))
-    [1, 2, 3]
+    >>> filter_times(((0, 3), (2, 5), (4, 9)), 1)
+    [0, 1, 2]
 
     """
     # Special cases
