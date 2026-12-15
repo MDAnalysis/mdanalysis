@@ -33,7 +33,7 @@ This policy helps us focus attention on active pull requests and maintain a clea
 The policy is operated by two [GitHub stale actions](https\://github.com/actions/stale) and, when necessary, core developers intervention.
 
 
-## Best Practices:
+# Best Practices:
 
 * Within reason, comment on and update your PRs regularly to prevent them from becoming stale. Note that, as per our [AI Policy](https://github.com/MDAnalysis/mdanalysis/blob/develop/AI_POLICY.md), comments are only permitted from humans.  
 * Follow up promptly on stale warnings if the PR is still relevant  
