@@ -34,6 +34,7 @@ Example
 
 .. code-block:: python
 
+    >>> from MDAnalysis.core.accessors import Accessor
     >>> class SpeechWrapper:
     ...     def __init__(self, person):
     ...         self.person = person
@@ -86,9 +87,10 @@ class Accessor:
 
     .. code-block:: python
 
+        >>> from MDAnalysis.core.accessors import Accessor, ConverterWrapper
         >>> class AtomGroup:
-        >>>     # ...
-        >>>     convert_to = Accessor("convert_to", ConverterWrapper)
+        ...     # ...
+        ...     convert_to = Accessor("convert_to", ConverterWrapper)
 
     And when calling ``ag.convert_to.rdkit()``, the "rdkit" method of the
     ConverterWrapper will be able to have access to "ag"
