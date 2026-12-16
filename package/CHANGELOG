@@ -15,11 +15,15 @@ The rules for this file:
 
 -------------------------------------------------------------------------------
 ??/??/?? IAlibay, sumitsaraswat362, BradyAJohnston, carlosvega, erikfransson,
-         orbeckst, jberg5, jpkrowe, javin1106, thebhavye, tanmaysainighy
+         orbeckst, jberg5, jpkrowe, javin1106, thebhavye, tanmaysainighy,
+         kushagra0526
 
  * 2.12.0
 
 Fixes
+ * Documented that `MDAnalysis.fetch` is not imported by `import MDAnalysis`
+   and must be imported explicitly; the `from_PDB` examples now do so
+   (Issue #5611)
  * Fixed `DefaultGuesser.guess_atom_element` by adding a GD entry to
    `TABLE_ATOMELEMENTS` so atom names like `GD` and `GD3` are guessed as
    gadolinium (`GD`) instead of `G` (Issue #5578)
