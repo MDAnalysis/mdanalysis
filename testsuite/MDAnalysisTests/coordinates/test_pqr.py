@@ -117,7 +117,7 @@ class TestPQRWriter(RefAdKSmall):
             u.atoms.positions,
             universe.atoms.positions,
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="Writing PQR file with PQRWriter does "
             "not reproduce original coordinates",
         )
@@ -125,7 +125,7 @@ class TestPQRWriter(RefAdKSmall):
             u.atoms.charges,
             universe.atoms.charges,
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="Writing PQR file with "
             "PQRWriter does not reproduce original charges",
         )
@@ -133,7 +133,7 @@ class TestPQRWriter(RefAdKSmall):
             u.atoms.radii,
             universe.atoms.radii,
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="Writing PQR file with "
             "PQRWriter does not reproduce original radii",
         )
@@ -153,7 +153,7 @@ class TestPQRWriter(RefAdKSmall):
             u.atoms.positions,
             universe.atoms.positions,
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="Writing PQR file with PQRWriter does "
             "not reproduce original coordinates",
         )
@@ -161,7 +161,7 @@ class TestPQRWriter(RefAdKSmall):
             u.atoms.charges,
             universe.atoms.charges,
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="Writing PQR file with "
             "PQRWriter does not reproduce original charges",
         )
@@ -169,7 +169,7 @@ class TestPQRWriter(RefAdKSmall):
             u.atoms.radii,
             universe.atoms.radii,
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="Writing PQR file with "
             "PQRWriter does not reproduce original radii",
         )

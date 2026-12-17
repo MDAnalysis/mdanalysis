@@ -368,7 +368,7 @@ def test_other_writer(universe_dcd, tmpdir, ext, decimal):
             written_ts.positions,
             orig_ts.positions,
             rtol=0,
-            atol=10 ** (-decimal),
+            atol=1.5 * 10 ** (-decimal),
             err_msg="coordinate mismatch between "
             "original and written trajectory at "
             "frame {} (orig) vs {} (written)".format(

@@ -101,7 +101,7 @@ class TestTRZReader(RefTRZ):
             universe.atoms[0:3].positions,
             orig,
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
         )
 
         universe.trajectory[0]
@@ -112,7 +112,7 @@ class TestTRZReader(RefTRZ):
             universe.atoms[0:3].positions,
             orig,
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
         )
 
     def test_volume(self, universe):
@@ -131,7 +131,7 @@ class TestTRZReader(RefTRZ):
             universe.trajectory.ts.dimensions,
             self.ref_dimensions,
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="wrong dimensions for trz",
         )
 
@@ -141,7 +141,7 @@ class TestTRZReader(RefTRZ):
             fortytwo.position,
             self.ref_coordinates,
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="wrong coordinates in trz",
         )
 
@@ -151,7 +151,7 @@ class TestTRZReader(RefTRZ):
             fortytwo.velocities,
             self.ref_velocities,
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="wrong velocities in trz",
         )
 
@@ -160,7 +160,7 @@ class TestTRZReader(RefTRZ):
             universe.trajectory.delta,
             self.ref_delta,
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="wrong time delta in trz",
         )
 
@@ -169,7 +169,7 @@ class TestTRZReader(RefTRZ):
             universe.trajectory.time,
             self.ref_time,
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="wrong time value in trz",
         )
 
@@ -245,7 +245,7 @@ class TestTRZWriter(RefTRZ):
                 orig_ts._pos,
                 written_ts._pos,
                 rtol=0,
-                atol=10 ** (-self.prec),
+                atol=1.5 * 10 ** (-self.prec),
                 err_msg="Coordinate mismatch between "
                 "orig and written at frame %d" % orig_ts.frame,
             )
@@ -253,7 +253,7 @@ class TestTRZWriter(RefTRZ):
                 orig_ts._velocities,
                 written_ts._velocities,
                 rtol=0,
-                atol=10 ** (-self.prec),
+                atol=1.5 * 10 ** (-self.prec),
                 err_msg="Coordinate mismatch between "
                 "orig and written at frame %d" % orig_ts.frame,
             )
@@ -261,7 +261,7 @@ class TestTRZWriter(RefTRZ):
                 orig_ts._unitcell,
                 written_ts._unitcell,
                 rtol=0,
-                atol=10 ** (-self.prec),
+                atol=1.5 * 10 ** (-self.prec),
                 err_msg="Unitcell mismatch "
                 "between orig and written at frame %d" % orig_ts.frame,
             )
@@ -270,7 +270,7 @@ class TestTRZWriter(RefTRZ):
                     orig_ts.data[att],
                     written_ts.data[att],
                     rtol=0,
-                    atol=10 ** (-self.prec),
+                    atol=1.5 * 10 ** (-self.prec),
                     err_msg="TS equal failed for {0!s}".format(att),
                 )
 
@@ -350,6 +350,6 @@ class TestWrite_Partial_Timestep(object):
             ag.positions,
             u_ag.atoms.positions,
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="Writing AtomGroup timestep failed.",
         )

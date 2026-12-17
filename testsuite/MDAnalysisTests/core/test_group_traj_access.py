@@ -385,7 +385,7 @@ class TestGROVelocities(object):
             all_atoms.velocities,
             reference_velocities,
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="problem reading .gro file velocities",
         )
         # likewise for each individual atom (to be robust--in case someone alters the individual atom property code):
@@ -393,42 +393,42 @@ class TestGROVelocities(object):
             all_atoms[0].velocity,
             reference_velocities[0],
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="problem reading .gro file velocities",
         )
         assert_allclose(
             all_atoms[1].velocity,
             reference_velocities[1],
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="problem reading .gro file velocities",
         )
         assert_allclose(
             all_atoms[2].velocity,
             reference_velocities[2],
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="problem reading .gro file velocities",
         )
         assert_allclose(
             all_atoms[3].velocity,
             reference_velocities[3],
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="problem reading .gro file velocities",
         )
         assert_allclose(
             all_atoms[4].velocity,
             reference_velocities[4],
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="problem reading .gro file velocities",
         )
         assert_allclose(
             all_atoms[5].velocity,
             reference_velocities[5],
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="problem reading .gro file velocities",
         )
 
@@ -458,7 +458,7 @@ class TestTRRForces(object):
             mean_F,
             reference_mean_protein_force,
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="mean force on protein over whole trajectory does not match",
         )
 

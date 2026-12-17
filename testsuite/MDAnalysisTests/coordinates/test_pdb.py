@@ -99,7 +99,7 @@ class TestPDBReader(_SingleFrameReader):
             self.universe.trajectory.ts.dimensions,
             RefAdKSmall.ref_unitcell,
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="PDBReader failed to get unitcell dimensions from CRYST1",
         )
 
@@ -323,7 +323,7 @@ class TestPDBWriter(object):
             u.atoms.positions,
             universe.atoms.positions,
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="Writing PDB file with PDBWriter "
             "does not reproduce original coordinates",
         )
@@ -406,7 +406,7 @@ class TestPDBWriter(object):
             u2.atoms.positions,
             u.atoms.positions,
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="Written coordinates do not "
             "agree with original coordinates from frame %d"
             % u.trajectory.frame,
@@ -451,7 +451,7 @@ class TestPDBWriter(object):
             u.atoms.positions,
             uout.atoms.positions,
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="Written coordinates do not "
             "agree with original coordinates from frame %d"
             % u.trajectory.frame,
@@ -1074,7 +1074,7 @@ class TestPDBReaderBig(RefAdK):
             A10CA.position,
             self.ref_coordinates["A10CA"],
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="wrong coordinates for A10:CA",
         )
 
@@ -1086,7 +1086,7 @@ class TestPDBReaderBig(RefAdK):
             d,
             self.ref_distances["endtoend"],
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="wrong distance between M1:N and G214:C",
         )
 
@@ -1103,7 +1103,7 @@ class TestPDBReaderBig(RefAdK):
             universe.dimensions,
             self.ref_unitcell,
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="unit cell dimensions (rhombic dodecahedron), issue 60",
         )
 

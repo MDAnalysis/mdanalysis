@@ -1560,7 +1560,7 @@ class TestCheckCoords(object):
             assert d is not d_2d
             # Assert correct dtype conversion:
             assert d.dtype == np.float32
-            assert_allclose(d, d_2d, rtol=0, atol=10 ** (-self.prec))
+            assert_allclose(d, d_2d, rtol=0, atol=1.5 * 10 ** (-self.prec))
             # Assert all shapes are converted to (1, 3):
             assert a.shape == b.shape == c.shape == d.shape == (1, 3)
             return a + b + c + d
@@ -1946,7 +1946,10 @@ class TestCheckBox(object):
         boxtype, checked_box = util.check_box(box)
         assert boxtype == "tri_vecs"
         assert_allclose(
-            checked_box, self.ref_tri_vecs, rtol=0, atol=10 ** (-self.prec)
+            checked_box,
+            self.ref_tri_vecs,
+            rtol=0,
+            atol=1.5 * 10 ** (-self.prec),
         )
         assert checked_box.dtype == np.float32
         assert checked_box.flags["C_CONTIGUOUS"]

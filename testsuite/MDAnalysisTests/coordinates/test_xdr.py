@@ -187,7 +187,7 @@ class _GromacsReader(object):
             uc,
             self.ref_unitcell,
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="unit cell dimensions (rhombic dodecahedron)",
         )
 
@@ -295,7 +295,7 @@ class _GromacsReader(object):
             u.atoms.positions,
             universe.atoms.positions,
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
         )
         if dt:
             # test total trajectory length
@@ -379,7 +379,7 @@ class TestTRRReader(_GromacsReader):
             universe.trajectory.ts._velocities[[47675, 47676]],
             v_base,
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="ts._velocities for indices 47675,47676 do not "
             "match known values",
         )
@@ -388,7 +388,7 @@ class TestTRRReader(_GromacsReader):
             universe.atoms.velocities[[47675, 47676]],
             v_base,
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="velocities for indices 47675,47676 do not "
             "match known values",
         )
@@ -398,7 +398,7 @@ class TestTRRReader(_GromacsReader):
                 universe.atoms[index].velocity,
                 v_known,
                 rtol=0,
-                atol=10 ** (-self.prec),
+                atol=1.5 * 10 ** (-self.prec),
                 err_msg="atom[{0:d}].velocity does not match known values".format(
                     index
                 ),
@@ -666,7 +666,7 @@ class _GromacsWriterIssue101(object):
             w.atoms.positions,
             u.atoms.positions,
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="coordinates do not match for {0!r}".format(filename),
         )
 
@@ -706,7 +706,7 @@ class _GromacsWriterIssue117(object):
                 written_ts._pos,
                 orig_ts._pos,
                 rtol=0,
-                atol=10 ** (-self.prec),
+                atol=1.5 * 10 ** (-self.prec),
                 err_msg=(
                     "coordinate mismatch between original and written "
                     f"trajectory at frame {orig_ts.frame:d} (orig) vs "

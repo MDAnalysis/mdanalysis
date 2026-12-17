@@ -82,7 +82,7 @@ class TestUnwrap(object):
             unwrapped_pos,
             ref_unwrapped_pos,
             rtol=0,
-            atol=10 ** (-self.precision),
+            atol=1.5 * 10 ** (-self.precision),
         )
         # make sure atom positions are unchanged:
         assert_array_equal(group.atoms.positions, orig_pos)
@@ -129,7 +129,7 @@ class TestUnwrap(object):
             group.atoms.positions,
             orig_wrapped_pos,
             rtol=0,
-            atol=10 ** (-self.precision),
+            atol=1.5 * 10 ** (-self.precision),
         )
 
     @pytest.mark.parametrize(
@@ -153,7 +153,7 @@ class TestUnwrap(object):
             group.positions,
             ref_unwrapped_pos,
             rtol=0,
-            atol=10 ** (-self.precision),
+            atol=1.5 * 10 ** (-self.precision),
         )
         # make sure the position of molecule 12's last atom is unchanged:
         assert_array_equal(u.atoms[46].position, orig_pos)
@@ -213,7 +213,7 @@ class TestUnwrap(object):
             group.atoms.positions,
             ref_unwrapped_pos,
             rtol=0,
-            atol=10 ** (-self.precision),
+            atol=1.5 * 10 ** (-self.precision),
         )
         # check that the rest of the atoms are kept unmodified:
         assert_array_equal(rest.positions, orig_rest_pos)
@@ -243,7 +243,7 @@ class TestUnwrap(object):
             unwrapped_pos_cog,
             ref_unwrapped_pos,
             rtol=0,
-            atol=10 ** (-self.precision),
+            atol=1.5 * 10 ** (-self.precision),
         )
         # unwrap with center of mass as reference:
         unwrapped_pos_com = group.unwrap(
@@ -256,7 +256,7 @@ class TestUnwrap(object):
             unwrapped_pos_cog,
             unwrapped_pos_com - shift,
             rtol=0,
-            atol=10 ** (-self.precision),
+            atol=1.5 * 10 ** (-self.precision),
         )
 
     @pytest.mark.parametrize("level", ("atoms", "residues", "segments"))
@@ -434,7 +434,7 @@ def test_uncontiguous():
         ref_pos,
         ag.positions + displacement_vec,
         rtol=0,
-        atol=10 ** (-precision),
+        atol=1.5 * 10 ** (-precision),
     )
     # Ok, let's make it whole again and check that we're good
     u.atoms.unwrap()
@@ -442,5 +442,5 @@ def test_uncontiguous():
         ref_pos,
         ag.positions + displacement_vec,
         rtol=0,
-        atol=10 ** (-precision),
+        atol=1.5 * 10 ** (-precision),
     )

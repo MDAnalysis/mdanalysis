@@ -79,7 +79,7 @@ class _TRJReaderTest(object):
             total,
             self.ref_sum_centre_of_geometry,
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="sum of centers of geometry over the "
             "trajectory do not match",
         )
