@@ -23,7 +23,10 @@
 import numpy as np
 import pytest
 
-from numpy.testing import assert_equal, assert_almost_equal
+from numpy.testing import (
+    assert_equal,
+    assert_allclose,
+)
 
 import MDAnalysis as mda
 from MDAnalysisTests.coordinates.reference import RefACHE, RefCappedAla
@@ -72,10 +75,11 @@ class _TRJReaderTest(object):
         total = np.sum(
             [protein.center_of_geometry() for ts in universe.trajectory]
         )
-        assert_almost_equal(
+        assert_allclose(
             total,
             self.ref_sum_centre_of_geometry,
-            self.prec,
+            rtol=0,
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="sum of centers of geometry over the "
             "trajectory do not match",
         )

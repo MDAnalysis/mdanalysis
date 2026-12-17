@@ -32,7 +32,10 @@ line ending files.
 
 import numpy as np
 import pytest
-from numpy.testing import assert_almost_equal, assert_equal
+from numpy.testing import (
+    assert_equal,
+    assert_allclose,
+)
 from MDAnalysisTests.datafiles import (
     WIN_PDB_multiframe,
     WIN_ARC,
@@ -127,13 +130,19 @@ class TestWinARC(object):
         assert len(WIN_ARC_U.trajectory) == 2
 
     def test_positions(self, WIN_ARC_U):
-        assert_almost_equal(
-            WIN_ARC_U.atoms.positions[0], [-6.553398, -1.854369, 0.000000]
+        assert_allclose(
+            WIN_ARC_U.atoms.positions[0],
+            [-6.553398, -1.854369, 0.000000],
+            rtol=0,
+            atol=1.5e-7,
         )
 
     def test_positions_2(self, WIN_ARC_U):
         WIN_ARC_U.trajectory[1]
 
-        assert_almost_equal(
-            WIN_ARC_U.atoms.positions[0], [-0.231579, -0.350841, -0.037475]
+        assert_allclose(
+            WIN_ARC_U.atoms.positions[0],
+            [-0.231579, -0.350841, -0.037475],
+            rtol=0,
+            atol=1.5e-7,
         )

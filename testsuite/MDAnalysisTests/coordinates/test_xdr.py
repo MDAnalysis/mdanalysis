@@ -32,7 +32,10 @@ import filelock
 from pathlib import Path
 
 import numpy as np
-from numpy.testing import assert_equal, assert_almost_equal, assert_allclose
+from numpy.testing import (
+    assert_equal,
+    assert_allclose,
+)
 
 from MDAnalysisTests import make_Universe
 from MDAnalysisTests.datafiles import (
@@ -168,10 +171,11 @@ class _GromacsReader(object):
         ca = universe.select_atoms("name CA and resid 122")
         # low precision match (2 decimals in A, 3 in nm) because the above are
         # the trr coords
-        assert_almost_equal(
+        assert_allclose(
             ca.positions,
             ca_Angstrom,
-            2,
+            rtol=0,
+            atol=1.5e-2,
             err_msg="coords of Ca of resid 122 do not " "match for frame 3",
         )
 
@@ -179,10 +183,11 @@ class _GromacsReader(object):
         """Test that xtc/trr unitcell is read correctly (Issue 34)"""
         universe.trajectory.rewind()
         uc = universe.coord.dimensions
-        assert_almost_equal(
+        assert_allclose(
             uc,
             self.ref_unitcell,
-            self.prec,
+            rtol=0,
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="unit cell dimensions (rhombic dodecahedron)",
         )
 
@@ -190,23 +195,29 @@ class _GromacsReader(object):
         # need to reduce precision for test (nm**3 <--> A**3)
         universe.trajectory.rewind()
         vol = universe.coord.volume
-        assert_almost_equal(
+        assert_allclose(
             vol,
             self.ref_volume,
-            0,
+            rtol=0,
+            atol=1.5,
             err_msg="unit cell volume (rhombic dodecahedron)",
         )
 
     def test_dt(self, universe):
-        assert_almost_equal(
-            universe.trajectory.dt, 100.0, 4, err_msg="wrong timestep dt"
+        assert_allclose(
+            universe.trajectory.dt,
+            100.0,
+            rtol=0,
+            atol=1.5e-4,
+            err_msg="wrong timestep dt",
         )
 
     def test_dt_when_dt_set(self, universe_with_dt_set):
-        assert_almost_equal(
+        assert_allclose(
             universe_with_dt_set.trajectory.dt,
             2500.0,
-            4,
+            rtol=0,
+            atol=1.5e-4,
             err_msg="wrong timestep dt when dt set",
         )
 
@@ -214,10 +225,11 @@ class _GromacsReader(object):
         # test_totaltime(): need to reduce precision because dt is only precise
         # to ~4 decimals and accumulating the inaccuracy leads to even lower
         # precision in the totaltime (consequence of fixing Issue 64)
-        assert_almost_equal(
+        assert_allclose(
             universe.trajectory.totaltime,
             900.0,
-            3,
+            rtol=0,
+            atol=1.5e-3,
             err_msg="wrong total length of trajectory",
         )
 
@@ -225,10 +237,11 @@ class _GromacsReader(object):
         # test_totaltime(): need to reduce precision because dt is only precise
         # to ~4 decimals and accumulating the inaccuracy leads to even lower
         # precision in the totaltime (consequence of fixing Issue 64)
-        assert_almost_equal(
+        assert_allclose(
             universe_with_dt_set.trajectory.totaltime,
             22500.0,
-            3,
+            rtol=0,
+            atol=1.5e-3,
             err_msg="wrong total length of trajectory when dt set",
         )
 
@@ -238,16 +251,21 @@ class _GromacsReader(object):
 
     def test_time(self, universe):
         universe.trajectory[4]
-        assert_almost_equal(
-            universe.trajectory.time, 400.0, 3, err_msg="wrong time of frame"
+        assert_allclose(
+            universe.trajectory.time,
+            400.0,
+            rtol=0,
+            atol=1.5e-3,
+            err_msg="wrong time of frame",
         )
 
     def test_time_when_dt_set(self, universe_with_dt_set):
         universe_with_dt_set.trajectory[4]
-        assert_almost_equal(
+        assert_allclose(
             universe_with_dt_set.trajectory.time,
             10000.0,
-            3,
+            rtol=0,
+            atol=1.5e-3,
             err_msg="wrong time of frame when dt set",
         )
 
@@ -273,15 +291,19 @@ class _GromacsReader(object):
         assert_equal(u.trajectory.n_frames, 2)
         # prec = 6: TRR test fails; here I am generous and take self.prec =
         # 3...
-        assert_almost_equal(
-            u.atoms.positions, universe.atoms.positions, self.prec
+        assert_allclose(
+            u.atoms.positions,
+            universe.atoms.positions,
+            rtol=0,
+            atol=1.5 * 10 ** (-self.prec),
         )
         if dt:
             # test total trajectory length
-            assert_almost_equal(
+            assert_allclose(
                 u.trajectory.totaltime,
                 dt,
-                3,
+                rtol=0,
+                atol=1.5e-3,
                 err_msg=(
                     "wrong total length of trajectory upon setting dt "
                     "explicitly"
@@ -353,27 +375,30 @@ class TestTRRReader(_GromacsReader):
         universe.trajectory.rewind()
         assert_equal(universe.coord.frame, 0, "failed to read frame 1")
 
-        assert_almost_equal(
+        assert_allclose(
             universe.trajectory.ts._velocities[[47675, 47676]],
             v_base,
-            self.prec,
+            rtol=0,
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="ts._velocities for indices 47675,47676 do not "
             "match known values",
         )
 
-        assert_almost_equal(
+        assert_allclose(
             universe.atoms.velocities[[47675, 47676]],
             v_base,
-            self.prec,
+            rtol=0,
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="velocities for indices 47675,47676 do not "
             "match known values",
         )
 
         for index, v_known in zip([47675, 47676], v_base):
-            assert_almost_equal(
+            assert_allclose(
                 universe.atoms[index].velocity,
                 v_known,
-                self.prec,
+                rtol=0,
+                atol=1.5 * 10 ** (-self.prec),
                 err_msg="atom[{0:d}].velocity does not match known values".format(
                     index
                 ),
@@ -401,10 +426,11 @@ class _XDRNoConversion(object):
         ca = universe.select_atoms("name CA and resid 122")
         # low precision match because we also look at the trr: only 3 decimals
         # in nm in xtc!
-        assert_almost_equal(
+        assert_allclose(
             ca.positions,
             ca_nm,
-            3,
+            rtol=0,
+            atol=1.5e-3,
             err_msg="native coords of Ca of resid 122 "
             "do not match for frame 3 with "
             "convert_units=False",
@@ -452,10 +478,11 @@ class _GromacsWriter(object):
 
         # check that the coordinates are identical for each time step
         for orig_ts, written_ts in zip(universe.trajectory, uw.trajectory):
-            assert_almost_equal(
+            assert_allclose(
                 written_ts._pos,
                 orig_ts._pos,
-                3,
+                rtol=0,
+                atol=1.5e-3,
                 err_msg="coordinate mismatch between "
                 "original and written trajectory at "
                 "frame %d (orig) vs %d (written)"
@@ -505,10 +532,11 @@ class TestTRRWriter(_GromacsWriter):
 
         # check that the velocities are identical for each time step
         for orig_ts, written_ts in zip(universe.trajectory, uw.trajectory):
-            assert_almost_equal(
+            assert_allclose(
                 written_ts._velocities,
                 orig_ts._velocities,
-                3,
+                rtol=0,
+                atol=1.5e-3,
                 err_msg="velocities mismatch between "
                 "original and written trajectory at "
                 "frame %d (orig) vs %d (written)"
@@ -535,10 +563,11 @@ class TestTRRWriter(_GromacsWriter):
         # for the gaps (that we must make sure to raise exceptions on).
         for orig_ts, written_ts in zip(universe.trajectory, uw.trajectory):
             if ts.frame % 4 != 0:
-                assert_almost_equal(
+                assert_allclose(
                     written_ts.positions,
                     orig_ts.positions,
-                    3,
+                    rtol=0,
+                    atol=1.5e-3,
                     err_msg="coordinates mismatch "
                     "between original and written "
                     "trajectory at frame {} (orig) "
@@ -549,10 +578,11 @@ class TestTRRWriter(_GromacsWriter):
                     getattr(written_ts, "positions")
 
             if ts.frame % 2 != 0:
-                assert_almost_equal(
+                assert_allclose(
                     written_ts.velocities,
                     orig_ts.velocities,
-                    3,
+                    rtol=0,
+                    atol=1.5e-3,
                     err_msg="velocities mismatch "
                     "between original and written "
                     "trajectory at frame {} (orig) "
@@ -632,10 +662,11 @@ class _GromacsWriterIssue101(object):
             1,
             "single frame trajectory has wrong number of frames",
         )
-        assert_almost_equal(
+        assert_allclose(
             w.atoms.positions,
             u.atoms.positions,
-            self.prec,
+            rtol=0,
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="coordinates do not match for {0!r}".format(filename),
         )
 
@@ -671,10 +702,11 @@ class _GromacsWriterIssue117(object):
 
         # check that the coordinates are identical for each time step
         for orig_ts, written_ts in zip(universe.trajectory, uw.trajectory):
-            assert_almost_equal(
+            assert_allclose(
                 written_ts._pos,
                 orig_ts._pos,
-                self.prec,
+                rtol=0,
+                atol=1.5 * 10 ** (-self.prec),
                 err_msg=(
                     "coordinate mismatch between original and written "
                     f"trajectory at frame {orig_ts.frame:d} (orig) vs "
@@ -699,10 +731,11 @@ def test_triclinic_box():
     unitcell = np.array([80.017, 55, 100.11, 60.00, 30.50, 90.00])
     box = mda.coordinates.core.triclinic_vectors(unitcell)
     new_unitcell = mda.coordinates.core.triclinic_box(box[0], box[1], box[2])
-    assert_almost_equal(
+    assert_allclose(
         new_unitcell,
         unitcell,
-        3,
+        rtol=0,
+        atol=1.5e-3,
         err_msg="unitcell round-trip connversion failed (Issue 61)",
     )
 
@@ -805,8 +838,11 @@ class TestTRRWriter_2(BaseWriterTest):
 
             reader = ref.reader(outfile)
             for i, ts in enumerate(reader):
-                assert_almost_equal(
-                    ts.data["lambda"], i / float(reader.n_frames)
+                assert_allclose(
+                    ts.data["lambda"],
+                    i / float(reader.n_frames),
+                    rtol=0,
+                    atol=1.5e-7,
                 )
 
 
@@ -841,9 +877,11 @@ class _GromacsReader_offsets(object):
 
     def test_offsets(self, trajectory, traj):
         trajectory._read_offsets(store=True)
-        assert_almost_equal(
+        assert_allclose(
             trajectory._xdr.offsets,
             self.ref_offsets,
+            rtol=0,
+            atol=1.5e-7,
             err_msg="wrong frame offsets",
         )
 
@@ -853,21 +891,27 @@ class _GromacsReader_offsets(object):
         assert isinstance(
             saved_offsets, dict
         ), "read_numpy_offsets did not return a dict"
-        assert_almost_equal(
+        assert_allclose(
             trajectory._xdr.offsets,
             saved_offsets["offsets"],
+            rtol=0,
+            atol=1.5e-7,
             err_msg="error saving frame offsets",
         )
-        assert_almost_equal(
+        assert_allclose(
             self.ref_offsets,
             saved_offsets["offsets"],
+            rtol=0,
+            atol=1.5e-7,
             err_msg="saved frame offsets don't match " "the known ones",
         )
 
         trajectory._load_offsets()
-        assert_almost_equal(
+        assert_allclose(
             trajectory._xdr.offsets,
             self.ref_offsets,
+            rtol=0,
+            atol=1.5e-7,
             err_msg="error loading frame offsets",
         )
         assert_equal(saved_offsets["ctime"], os.path.getctime(traj))
@@ -918,9 +962,11 @@ class _GromacsReader_offsets(object):
             ):
                 trajectory._load_offsets()
 
-            assert_almost_equal(
+            assert_allclose(
                 trajectory._xdr.offsets,
                 self.ref_offsets,
+                rtol=0,
+                atol=1.5e-7,
                 err_msg="error loading frame offsets",
             )
 
@@ -932,9 +978,11 @@ class _GromacsReader_offsets(object):
             np_load_mock.side_effect = ValueError
             with pytest.warns(UserWarning, match="Failed to load offsets"):
                 trajectory._load_offsets()
-            assert_almost_equal(
+            assert_allclose(
                 trajectory._xdr.offsets,
                 self.ref_offsets,
+                rtol=0,
+                atol=1.5e-7,
                 err_msg="error loading frame offsets",
             )
 
@@ -1036,9 +1084,11 @@ class _GromacsReader_offsets(object):
                 saved_offsets = reader._xdr.offsets
 
             # Check if offsets are handled properly and match reference offsets
-            assert_almost_equal(
+            assert_allclose(
                 saved_offsets,  # Compare with reference offsets
                 ref_offset,
+                rtol=0,
+                atol=1.5e-7,
                 err_msg="error loading frame offsets",
             )
 

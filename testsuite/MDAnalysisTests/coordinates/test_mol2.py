@@ -27,9 +27,7 @@ import os
 from numpy.testing import (
     assert_equal,
     assert_array_equal,
-    assert_array_almost_equal,
     TestCase,
-    assert_almost_equal,
     assert_allclose,
 )
 
@@ -58,8 +56,11 @@ class TestMol2(object):
         assert_equal(u.trajectory.n_frames, 200)
 
         u.trajectory[199]
-        assert_array_almost_equal(
-            u.atoms.positions[0], [1.7240, 11.2730, 14.1200]
+        assert_allclose(
+            u.atoms.positions[0],
+            [1.7240, 11.2730, 14.1200],
+            rtol=0,
+            atol=1.5e-6,
         )
 
     def test_read_statusbit(self):
@@ -116,8 +117,11 @@ class TestMol2(object):
         assert_equal(len(u.atoms), 9)
         assert_equal(u.trajectory.n_frames, 2)
         u.trajectory[1]
-        assert_array_almost_equal(
-            u.atoms.positions[2], [-12.2710, -1.9540, -16.0480]
+        assert_allclose(
+            u.atoms.positions[2],
+            [-12.2710, -1.9540, -16.0480],
+            rtol=0,
+            atol=1.5e-6,
         )
 
     def test_no_bonds(self, tmpdir):
@@ -232,7 +236,9 @@ def test_mol2_universe_write(tmpdir):
 
         u2 = mda.Universe(outfile)
 
-        assert_almost_equal(u.atoms.positions, u2.atoms.positions)
+        assert_allclose(
+            u.atoms.positions, u2.atoms.positions, rtol=0, atol=1.5e-7
+        )
         # MDA does not current implement @<TRIPOS>CRYSIN reading
         assert u2.dimensions is None
 

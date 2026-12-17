@@ -30,8 +30,6 @@ from MDAnalysis.coordinates.DCD import DCDReader
 from numpy.testing import (
     assert_equal,
     assert_array_equal,
-    assert_almost_equal,
-    assert_array_almost_equal,
     assert_allclose,
 )
 
@@ -103,7 +101,7 @@ class TestDCDReader(MultiframeReaderTest):
 
     def test_set_time(self):
         u = mda.Universe(PSF, DCD)
-        assert_almost_equal(u.trajectory.time, 1.0, decimal=5)
+        assert_allclose(u.trajectory.time, 1.0, rtol=0, atol=1.5e-5)
 
 
 @pytest.mark.parametrize("fstart", (0, 1, 2, 37, None))
@@ -117,9 +115,11 @@ def test_write_istart(universe_dcd, tmpdir, fstart):
         for ts in universe_dcd.trajectory:
             w.write(universe_dcd.atoms)
     u = mda.Universe(PSF, outfile)
-    assert_almost_equal(
+    assert_allclose(
         u.trajectory._file.header["istart"],
         istart if istart is not None else u.trajectory._file.header["nsavc"],
+        rtol=0,
+        atol=1.5e-7,
     )
     # issue #1819
     times = [ts.time for ts in u.trajectory]
@@ -128,10 +128,11 @@ def test_write_istart(universe_dcd, tmpdir, fstart):
     ref_times = (
         np.arange(universe_dcd.trajectory.n_frames) + fstart
     ) * universe_dcd.trajectory.dt
-    assert_almost_equal(
+    assert_allclose(
         times,
         ref_times,
-        decimal=5,
+        rtol=0,
+        atol=1.5e-5,
         err_msg="Times not identical after setting istart={}".format(istart),
     )
 
@@ -254,7 +255,7 @@ def test_timeseries_slices(slice, length, universe_dcd):
         start=start, stop=stop, step=step, order="fac"
     )
     assert len(xyz) == length
-    assert_array_almost_equal(xyz, allframes[start:stop:step])
+    assert_allclose(xyz, allframes[start:stop:step], rtol=0, atol=1.5e-6)
 
 
 @pytest.mark.parametrize(
@@ -281,7 +282,7 @@ def test_timeseries_atomindices(indices, universe_dcd):
     asel = universe_dcd.atoms[indices]
     xyz = universe_dcd.trajectory.timeseries(asel=asel, order="afc")
     assert len(xyz) == len(indices)
-    assert_array_almost_equal(xyz, allframes[indices])
+    assert_allclose(xyz, allframes[indices], rtol=0, atol=1.5e-6)
 
 
 def test_reader_set_dt():
@@ -290,14 +291,20 @@ def test_reader_set_dt():
     u = mda.Universe(PSF, DCD, dt=dt)
     dcdheader = u.trajectory._file.header
     fstart = dcdheader["istart"] / dcdheader["nsavc"]
-    assert_almost_equal(
+    assert_allclose(
         u.trajectory[frame].time,
         (frame + fstart) * dt,
+        rtol=0,
+        atol=1.5e-7,
         err_msg="setting time step dt={0} failed: "
         "actually used dt={1}".format(dt, u.trajectory._ts_kwargs["dt"]),
     )
-    assert_almost_equal(
-        u.trajectory.dt, dt, err_msg="trajectory.dt does not match set dt"
+    assert_allclose(
+        u.trajectory.dt,
+        dt,
+        rtol=0,
+        atol=1.5e-7,
+        err_msg="trajectory.dt does not match set dt",
     )
 
 
@@ -317,18 +324,20 @@ def test_writer_dt(tmpdir):
     # check that we actually changed dt
     assert not uw.trajectory.dt == pytest.approx(t.dt)
 
-    assert_almost_equal(
+    assert_allclose(
         uw.trajectory.totaltime,
         (uw.trajectory.n_frames - 1) * dt,
-        decimal=4,
+        rtol=0,
+        atol=1.5e-4,
         err_msg="Total time mismatch for DCD",
     )
     times = np.array([uw.trajectory.time for ts in uw.trajectory])
     frames = np.arange(1, uw.trajectory.n_frames + 1)  # traj starts at 1*dt
-    assert_array_almost_equal(
+    assert_allclose(
         times,
         frames * dt,
-        decimal=4,
+        rtol=0,
+        atol=1.5e-4,
         err_msg="Times mismatch for DCD",
     )
 
@@ -355,10 +364,11 @@ def test_other_writer(universe_dcd, tmpdir, ext, decimal):
     uw = mda.Universe(PSF, outfile)
     # check that the coordinates are identical for each time step
     for orig_ts, written_ts in zip(universe_dcd.trajectory, uw.trajectory):
-        assert_array_almost_equal(
+        assert_allclose(
             written_ts.positions,
             orig_ts.positions,
-            decimal,
+            rtol=0,
+            atol=1.5 * 10 ** (-decimal),
             err_msg="coordinate mismatch between "
             "original and written trajectory at "
             "frame {} (orig) vs {} (written)".format(
@@ -374,10 +384,11 @@ def test_single_frame(universe_dcd, tmpdir):
         W.write(u.atoms)
     w = mda.Universe(PSF, outfile)
     assert w.trajectory.n_frames == 1
-    assert_almost_equal(
+    assert_allclose(
         w.atoms.positions,
         u.atoms.positions,
-        3,
+        rtol=0,
+        atol=1.5e-3,
         err_msg="coordinates do not match",
     )
 
@@ -438,10 +449,11 @@ class RefNAMDtriclinicDCD(object):
 def test_read_unitcell_triclinic(ref):
     u = mda.Universe(ref.topology, ref.trajectory)
     for ts, box in zip(u.trajectory, ref.ref_dimensions[:, 1:]):
-        assert_array_almost_equal(
+        assert_allclose(
             ts.dimensions,
             box,
-            4,
+            rtol=0,
+            atol=1.5e-4,
             err_msg="box dimensions A,B,C,alpha,"
             "beta,gamma not identical at frame "
             "{}".format(ts.frame),
@@ -459,10 +471,11 @@ def test_write_unitcell_triclinic(ref, tmpdir):
 
         w = mda.Universe(ref.topology, outfile)
         for ts_orig, ts_copy in zip(u.trajectory, w.trajectory):
-            assert_almost_equal(
+            assert_allclose(
                 ts_orig.dimensions,
                 ts_copy.dimensions,
-                4,
+                rtol=0,
+                atol=1.5e-4,
                 err_msg="DCD->DCD: unit cell dimensions wrong "
                 "at frame {0}".format(ts_orig.frame),
             )
@@ -483,13 +496,17 @@ def ncdf2dcd(tmpdir_factory):
 def test_ncdf2dcd_unitcell(ncdf2dcd):
     ncdf, dcd = ncdf2dcd
     for ts_ncdf, ts_dcd in zip(ncdf.trajectory, dcd.trajectory):
-        assert_almost_equal(ts_ncdf.dimensions, ts_dcd.dimensions, 3)
+        assert_allclose(
+            ts_ncdf.dimensions, ts_dcd.dimensions, rtol=0, atol=1.5e-3
+        )
 
 
 def test_ncdf2dcd_coords(ncdf2dcd):
     ncdf, dcd = ncdf2dcd
     for ts_ncdf, ts_dcd in zip(ncdf.trajectory, dcd.trajectory):
-        assert_almost_equal(ts_ncdf.positions, ts_dcd.positions, 3)
+        assert_allclose(
+            ts_ncdf.positions, ts_dcd.positions, rtol=0, atol=1.5e-3
+        )
 
 
 @pytest.fixture(
@@ -514,7 +531,7 @@ def test_ts_time(universe):
         for ts in u.trajectory
     ]
     times = [ts.time for ts in u.trajectory]
-    assert_almost_equal(times, ref_times, decimal=5)
+    assert_allclose(times, ref_times, rtol=0, atol=1.5e-5)
 
 
 def test_pathlib():
@@ -560,7 +577,9 @@ def test_large_dcdfile(large_dcdfile):
     u_small.trajectory[-1]
     u.trajectory[-1]
 
-    assert_array_almost_equal(u.atoms.positions, u_small.atoms.positions)
+    assert_allclose(
+        u.atoms.positions, u_small.atoms.positions, rtol=0, atol=1.5e-6
+    )
 
 
 def test_dcd_writer_angle_cosines(tmpdir):

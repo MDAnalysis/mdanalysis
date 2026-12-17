@@ -22,7 +22,7 @@
 
 import numpy as np
 import pytest
-from numpy.testing import assert_array_almost_equal
+from numpy.testing import assert_allclose
 
 import MDAnalysis as mda
 from MDAnalysis.transformations import wrap, unwrap
@@ -88,8 +88,11 @@ def test_wrap_no_options(wrap_universes):
     trans, ref = wrap_universes
     trans.dimensions = ref.dimensions
     wrap(trans.atoms)(trans.trajectory.ts)
-    assert_array_almost_equal(
-        trans.trajectory.ts.positions, ref.trajectory.ts.positions, decimal=6
+    assert_allclose(
+        trans.trajectory.ts.positions,
+        ref.trajectory.ts.positions,
+        rtol=0,
+        atol=1.5e-6,
     )
 
 
@@ -102,8 +105,11 @@ def test_wrap_with_compounds(compound_wrap_universes, compound):
     wrap(trans.select_atoms("not resname SOL"), compound=compound)(
         trans.trajectory.ts
     )
-    assert_array_almost_equal(
-        trans.trajectory.ts.positions, ref.trajectory.ts.positions, decimal=6
+    assert_allclose(
+        trans.trajectory.ts.positions,
+        ref.trajectory.ts.positions,
+        rtol=0,
+        atol=1.5e-6,
     )
 
 
@@ -111,8 +117,11 @@ def test_wrap_api(wrap_universes):
     trans, ref = wrap_universes
     trans.dimensions = ref.dimensions
     trans.trajectory.add_transformations(wrap(trans.atoms))
-    assert_array_almost_equal(
-        trans.trajectory.ts.positions, ref.trajectory.ts.positions, decimal=6
+    assert_allclose(
+        trans.trajectory.ts.positions,
+        ref.trajectory.ts.positions,
+        rtol=0,
+        atol=1.5e-6,
     )
 
 
@@ -142,8 +151,11 @@ def test_unwrap(wrap_universes):
     ref, trans = wrap_universes
     # after rebuild the trans molecule it should match the reference
     unwrap(trans.atoms)(trans.trajectory.ts)
-    assert_array_almost_equal(
-        trans.trajectory.ts.positions, ref.trajectory.ts.positions, decimal=6
+    assert_allclose(
+        trans.trajectory.ts.positions,
+        ref.trajectory.ts.positions,
+        rtol=0,
+        atol=1.5e-6,
     )
 
 
@@ -151,6 +163,9 @@ def test_unwrap_api(wrap_universes):
     ref, trans = wrap_universes
     # after rebuild the trans molecule it should match the reference
     trans.trajectory.add_transformations(unwrap(trans.atoms))
-    assert_array_almost_equal(
-        trans.trajectory.ts.positions, ref.trajectory.ts.positions, decimal=6
+    assert_allclose(
+        trans.trajectory.ts.positions,
+        ref.trajectory.ts.positions,
+        rtol=0,
+        atol=1.5e-6,
     )

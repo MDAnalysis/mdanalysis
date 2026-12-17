@@ -26,7 +26,7 @@ import numpy as np
 
 from numpy.testing import (
     assert_equal,
-    assert_almost_equal,
+    assert_allclose,
 )
 import pytest
 from MDAnalysisTests.datafiles import PSF, DCD, PDB_CHECK_RIGHTHAND_PA, MMTF
@@ -305,8 +305,11 @@ class TestResidueAttr(TopologyAttrMixin):
 
     def test_set_residues_plural(self, attr):
         attr.set_residues(DummyGroup([3, 0, 1]), np.array([23, 504, 2]))
-        assert_almost_equal(
-            attr.get_residues(DummyGroup([3, 0, 1])), np.array([23, 504, 2])
+        # exact integer comparison; assert_allclose does not support the
+        # object dtype returned by string-typed attributes (e.g. ICodes)
+        assert_equal(
+            attr.get_residues(DummyGroup([3, 0, 1])),
+            np.array([23, 504, 2]),
         )
 
     def test_set_residues_VE(self, attr):
@@ -356,8 +359,11 @@ class TestResids(TestResidueAttr):
 
     def test_set_residues(self, attr):
         attr.set_residues(DummyGroup([3, 0, 1]), np.array([23, 504, 27]))
-        assert_almost_equal(
-            attr.get_residues(DummyGroup([3, 0, 1])), np.array([23, 504, 27])
+        assert_allclose(
+            attr.get_residues(DummyGroup([3, 0, 1])),
+            np.array([23, 504, 27]),
+            rtol=0,
+            atol=1.5e-7,
         )
 
 
@@ -430,7 +436,9 @@ class TestAttr(object):
         # relevant, so we get the signs to flip any anti-parallel vectors before
         # comparing the two results arrays
         signs = np.sign(np.einsum("ij,ij->i", result, ref))
-        assert_almost_equal(result * signs[:, np.newaxis], ref)
+        assert_allclose(
+            result * signs[:, np.newaxis], ref, rtol=0, atol=1.5e-7
+        )
 
     @pytest.fixture()
     def universe_pa(self):
@@ -438,22 +446,27 @@ class TestAttr(object):
 
     def test_principal_axes_handedness(self, universe_pa):
         e_vec = universe_pa.atoms.principal_axes()
-        assert_almost_equal(
-            np.dot(np.cross(e_vec[0], e_vec[1]), e_vec[2]), 1.0
+        assert_allclose(
+            np.dot(np.cross(e_vec[0], e_vec[1]), e_vec[2]),
+            1.0,
+            rtol=0,
+            atol=1.5e-7,
         )
 
     def test_align_principal_axes_with_self(self, ag):
         pa = ag.principal_axes()
         ag.align_principal_axis(0, pa[0])
 
-        assert_almost_equal(ag.principal_axes(), pa)
+        assert_allclose(ag.principal_axes(), pa, rtol=0, atol=1.5e-7)
 
     def test_align_principal_axes_with_x(self, ag):
         ag.align_principal_axis(0, [1, 0, 0])
         # This is a very loose check that the difference is not more then 0.5.
         # This is OK here because the rounding error in the calculation really
         # is that big.
-        assert_almost_equal(np.abs(ag.principal_axes()), np.eye(3), decimal=1)
+        assert_allclose(
+            np.abs(ag.principal_axes()), np.eye(3), rtol=0, atol=1.5e-1
+        )
 
 
 class TestCrossLevelAttributeSetting(object):

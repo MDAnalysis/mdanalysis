@@ -34,8 +34,6 @@ import shutil
 import numpy as np
 from numpy.testing import (
     assert_equal,
-    assert_almost_equal,
-    assert_array_almost_equal,
     assert_array_equal,
     assert_allclose,
 )
@@ -1037,14 +1035,14 @@ class TestBlocksOf(object):
         view = util.blocks_of(arr, 1, 1)
 
         assert view.shape == (4, 1, 1)
-        assert_array_almost_equal(
-            view, np.array([[[0]], [[5]], [[10]], [[15]]])
+        assert_allclose(
+            view, np.array([[[0]], [[5]], [[10]], [[15]]]), rtol=0, atol=1.5e-6
         )
 
         # Change my view, check changes are reflected in arr
         view[:] = 1001
 
-        assert_array_almost_equal(
+        assert_allclose(
             arr,
             np.array(
                 [
@@ -1054,6 +1052,8 @@ class TestBlocksOf(object):
                     [12, 13, 14, 1001],
                 ]
             ),
+            rtol=0,
+            atol=1.5e-6,
         )
 
     def test_blocks_of_2(self):
@@ -1062,14 +1062,17 @@ class TestBlocksOf(object):
         view = util.blocks_of(arr, 2, 2)
 
         assert view.shape == (2, 2, 2)
-        assert_array_almost_equal(
-            view, np.array([[[0, 1], [4, 5]], [[10, 11], [14, 15]]])
+        assert_allclose(
+            view,
+            np.array([[[0, 1], [4, 5]], [[10, 11], [14, 15]]]),
+            rtol=0,
+            atol=1.5e-6,
         )
 
         view[0] = 100
         view[1] = 200
 
-        assert_array_almost_equal(
+        assert_allclose(
             arr,
             np.array(
                 [
@@ -1079,6 +1082,8 @@ class TestBlocksOf(object):
                     [12, 13, 200, 200],
                 ]
             ),
+            rtol=0,
+            atol=1.5e-6,
         )
 
     def test_blocks_of_3(self):
@@ -1555,7 +1560,7 @@ class TestCheckCoords(object):
             assert d is not d_2d
             # Assert correct dtype conversion:
             assert d.dtype == np.float32
-            assert_almost_equal(d, d_2d, self.prec)
+            assert_allclose(d, d_2d, rtol=0, atol=1.5 * 10 ** (-self.prec))
             # Assert all shapes are converted to (1, 3):
             assert a.shape == b.shape == c.shape == d.shape == (1, 3)
             return a + b + c + d
@@ -1940,7 +1945,12 @@ class TestCheckBox(object):
     def test_check_box_tri_vecs(self, box):
         boxtype, checked_box = util.check_box(box)
         assert boxtype == "tri_vecs"
-        assert_almost_equal(checked_box, self.ref_tri_vecs, self.prec)
+        assert_allclose(
+            checked_box,
+            self.ref_tri_vecs,
+            rtol=0,
+            atol=1.5 * 10 ** (-self.prec),
+        )
         assert checked_box.dtype == np.float32
         assert checked_box.flags["C_CONTIGUOUS"]
 

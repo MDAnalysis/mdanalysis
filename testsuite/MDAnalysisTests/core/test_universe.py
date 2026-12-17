@@ -32,7 +32,6 @@ import warnings
 import numpy as np
 from numpy.testing import (
     assert_allclose,
-    assert_almost_equal,
     assert_equal,
     assert_array_equal,
 )
@@ -398,7 +397,9 @@ class TestUniverse(object):
         ref = mda.Universe(PSF, PDB_small)
         u = mda.Universe(PDB_small)
         assert_equal(len(u.atoms), 3341, "Loading universe failed somehow")
-        assert_almost_equal(u.atoms.positions, ref.atoms.positions)
+        assert_allclose(
+            u.atoms.positions, ref.atoms.positions, rtol=0, atol=1.5e-7
+        )
 
     def test_load_multiple_list(self):
         # Universe(top, [trj, trj, ...])
@@ -436,14 +437,14 @@ class TestTransformations(object):
         u = mda.Universe(PSF, DCD, transformations=translate([10, 10, 10]))
         uref = mda.Universe(PSF, DCD)
         ref = translate([10, 10, 10])(uref.trajectory.ts)
-        assert_almost_equal(u.trajectory.ts.positions, ref, decimal=6)
+        assert_allclose(u.trajectory.ts.positions, ref, rtol=0, atol=1.5e-6)
 
     def test_list(self):
         workflow = [translate([10, 10, 0]), translate([0, 0, 10])]
         u = mda.Universe(PSF, DCD, transformations=workflow)
         uref = mda.Universe(PSF, DCD)
         ref = translate([10, 10, 10])(uref.trajectory.ts)
-        assert_almost_equal(u.trajectory.ts.positions, ref, decimal=6)
+        assert_allclose(u.trajectory.ts.positions, ref, rtol=0, atol=1.5e-6)
 
 
 class TestGuessTopologyAttrs(object):
@@ -728,9 +729,11 @@ class TestInMemoryUniverse(object):
         universe = MDAnalysis.Universe(PDB_small, DCD)
         dt = universe.trajectory.dt
         universe.transfer_to_memory(step=2)
-        assert_almost_equal(
+        assert_allclose(
             dt * 2,
             universe.trajectory.dt,
+            rtol=0,
+            atol=1.5e-7,
             err_msg="Unexpected in-memory timestep: "
             + "dt not updated with step information",
         )

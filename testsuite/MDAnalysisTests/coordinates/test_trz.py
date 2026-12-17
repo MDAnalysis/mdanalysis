@@ -24,7 +24,10 @@ import pytest
 import MDAnalysis as mda
 import os
 
-from numpy.testing import assert_equal, assert_almost_equal, assert_allclose
+from numpy.testing import (
+    assert_equal,
+    assert_allclose,
+)
 import numpy as np
 
 from MDAnalysisTests.coordinates.reference import RefTRZ
@@ -94,64 +97,80 @@ class TestTRZReader(RefTRZ):
         assert_equal(universe.trajectory.ts.frame, 4, "loading frame 4")
         universe.trajectory[3]
 
-        assert_almost_equal(universe.atoms[0:3].positions, orig, self.prec)
+        assert_allclose(
+            universe.atoms[0:3].positions,
+            orig,
+            rtol=0,
+            atol=1.5 * 10 ** (-self.prec),
+        )
 
         universe.trajectory[0]
         assert_equal(universe.trajectory.ts.frame, 0, "loading frame 0")
         universe.trajectory[3]
 
-        assert_almost_equal(universe.atoms[0:3].positions, orig, self.prec)
+        assert_allclose(
+            universe.atoms[0:3].positions,
+            orig,
+            rtol=0,
+            atol=1.5 * 10 ** (-self.prec),
+        )
 
     def test_volume(self, universe):
         # Lower precision here because errors seem to accumulate and
         # throw this off (is rounded value**3)
-        assert_almost_equal(
+        assert_allclose(
             universe.trajectory.ts.volume,
             self.ref_volume,
-            1,
-            "wrong volume for trz",
+            rtol=0,
+            atol=1.5e-1,
+            err_msg="wrong volume for trz",
         )
 
     def test_unitcell(self, universe):
-        assert_almost_equal(
+        assert_allclose(
             universe.trajectory.ts.dimensions,
             self.ref_dimensions,
-            self.prec,
-            "wrong dimensions for trz",
+            rtol=0,
+            atol=1.5 * 10 ** (-self.prec),
+            err_msg="wrong dimensions for trz",
         )
 
     def test_coordinates(self, universe):
         fortytwo = universe.atoms[41]  # 41 because is 0 based
-        assert_almost_equal(
+        assert_allclose(
             fortytwo.position,
             self.ref_coordinates,
-            self.prec,
-            "wrong coordinates in trz",
+            rtol=0,
+            atol=1.5 * 10 ** (-self.prec),
+            err_msg="wrong coordinates in trz",
         )
 
     def test_velocities(self, universe):
         fortytwo = universe.select_atoms("bynum 42")
-        assert_almost_equal(
+        assert_allclose(
             fortytwo.velocities,
             self.ref_velocities,
-            self.prec,
-            "wrong velocities in trz",
+            rtol=0,
+            atol=1.5 * 10 ** (-self.prec),
+            err_msg="wrong velocities in trz",
         )
 
     def test_delta(self, universe):
-        assert_almost_equal(
+        assert_allclose(
             universe.trajectory.delta,
             self.ref_delta,
-            self.prec,
-            "wrong time delta in trz",
+            rtol=0,
+            atol=1.5 * 10 ** (-self.prec),
+            err_msg="wrong time delta in trz",
         )
 
     def test_time(self, universe):
-        assert_almost_equal(
+        assert_allclose(
             universe.trajectory.time,
             self.ref_time,
-            self.prec,
-            "wrong time value in trz",
+            rtol=0,
+            atol=1.5 * 10 ** (-self.prec),
+            err_msg="wrong time value in trz",
         )
 
     def test_title(self, universe):
@@ -222,32 +241,36 @@ class TestTRZWriter(RefTRZ):
         )
 
         for orig_ts, written_ts in zip(universe.trajectory, uw.trajectory):
-            assert_almost_equal(
+            assert_allclose(
                 orig_ts._pos,
                 written_ts._pos,
-                self.prec,
+                rtol=0,
+                atol=1.5 * 10 ** (-self.prec),
                 err_msg="Coordinate mismatch between "
                 "orig and written at frame %d" % orig_ts.frame,
             )
-            assert_almost_equal(
+            assert_allclose(
                 orig_ts._velocities,
                 written_ts._velocities,
-                self.prec,
+                rtol=0,
+                atol=1.5 * 10 ** (-self.prec),
                 err_msg="Coordinate mismatch between "
                 "orig and written at frame %d" % orig_ts.frame,
             )
-            assert_almost_equal(
+            assert_allclose(
                 orig_ts._unitcell,
                 written_ts._unitcell,
-                self.prec,
+                rtol=0,
+                atol=1.5 * 10 ** (-self.prec),
                 err_msg="Unitcell mismatch "
                 "between orig and written at frame %d" % orig_ts.frame,
             )
             for att in orig_ts.data:
-                assert_almost_equal(
+                assert_allclose(
                     orig_ts.data[att],
                     written_ts.data[att],
-                    self.prec,
+                    rtol=0,
+                    atol=1.5 * 10 ** (-self.prec),
                     err_msg="TS equal failed for {0!s}".format(att),
                 )
 
@@ -283,7 +306,9 @@ class TestTRZWriter2(object):
 
         u2 = mda.Universe(two_water_gro, outfile)
 
-        assert_almost_equal(u.atoms.positions, u2.atoms.positions, 3)
+        assert_allclose(
+            u.atoms.positions, u2.atoms.positions, rtol=0, atol=1.5e-3
+        )
 
     def test_no_dt_warning(self, u, outfile):
         with mda.coordinates.TRZ.TRZWriter(outfile, len(u.atoms)) as W:
@@ -321,9 +346,10 @@ class TestWrite_Partial_Timestep(object):
 
         u_ag = mda.Universe(outfile)
 
-        assert_almost_equal(
+        assert_allclose(
             ag.positions,
             u_ag.atoms.positions,
-            self.prec,
+            rtol=0,
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="Writing AtomGroup timestep failed.",
         )

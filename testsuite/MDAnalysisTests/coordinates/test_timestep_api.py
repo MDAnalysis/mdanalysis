@@ -32,7 +32,6 @@ import numpy as np
 from numpy.testing import (
     assert_equal,
     assert_allclose,
-    assert_array_almost_equal,
 )
 
 from MDAnalysis.lib.mdamath import triclinic_vectors
@@ -284,17 +283,17 @@ class TestTimestep(object):
         ts = self._from_coords(p, v, f)
 
         if p:
-            assert_array_almost_equal(ts.positions, self.refpos)
+            assert_allclose(ts.positions, self.refpos, rtol=0, atol=1.5e-6)
         else:
             with pytest.raises(mda.NoDataError):
                 getattr(ts, "positions")
         if v:
-            assert_array_almost_equal(ts.velocities, self.refvel)
+            assert_allclose(ts.velocities, self.refvel, rtol=0, atol=1.5e-6)
         else:
             with pytest.raises(mda.NoDataError):
                 getattr(ts, "velocities")
         if f:
-            assert_array_almost_equal(ts.forces, self.reffor)
+            assert_allclose(ts.forces, self.reffor, rtol=0, atol=1.5e-6)
         else:
             with pytest.raises(mda.NoDataError):
                 getattr(ts, "forces")
@@ -418,8 +417,8 @@ class TestTimestep(object):
         assert ref_ts == ts2
 
         if not ref_ts.dimensions is None:
-            assert_array_almost_equal(
-                ref_ts.dimensions, ts2.dimensions, decimal=4
+            assert_allclose(
+                ref_ts.dimensions, ts2.dimensions, rtol=0, atol=1.5e-4
             )
         else:
             assert ref_ts.dimensions == ts2.dimensions
@@ -428,7 +427,9 @@ class TestTimestep(object):
         for d in ref_ts.data:
             assert d in ts2.data
             if isinstance(ref_ts.data[d], np.ndarray):
-                assert_array_almost_equal(ref_ts.data[d], ts2.data[d])
+                assert_allclose(
+                    ref_ts.data[d], ts2.data[d], rtol=0, atol=1.5e-6
+                )
             else:
                 assert ref_ts.data[d] == ts2.data[d]
 
@@ -449,7 +450,7 @@ class TestTimestep(object):
         """Check modifying one array doesn't change other"""
         ref = arr1.copy()
         arr2 += 1.0
-        assert_array_almost_equal(ref, arr1)
+        assert_allclose(ref, arr1, rtol=0, atol=1.5e-6)
 
     def _check_copy_slice_indices(self, name, ts):
         sl = slice(0, len(ts), 3)
@@ -489,11 +490,15 @@ class TestTimestep(object):
 
     def _check_slice(self, ts1, ts2, sl):
         if ts1.has_positions:
-            assert_array_almost_equal(ts1.positions[sl], ts2.positions)
+            assert_allclose(
+                ts1.positions[sl], ts2.positions, rtol=0, atol=1.5e-6
+            )
         if ts1.has_velocities:
-            assert_array_almost_equal(ts1.velocities[sl], ts2.velocities)
+            assert_allclose(
+                ts1.velocities[sl], ts2.velocities, rtol=0, atol=1.5e-6
+            )
         if ts1.has_forces:
-            assert_array_almost_equal(ts1.forces[sl], ts2.forces)
+            assert_allclose(ts1.forces[sl], ts2.forces, rtol=0, atol=1.5e-6)
 
     @pytest.mark.parametrize(
         "func",

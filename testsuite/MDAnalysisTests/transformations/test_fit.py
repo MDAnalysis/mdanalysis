@@ -21,7 +21,7 @@
 #
 import numpy as np
 import pytest
-from numpy.testing import assert_array_almost_equal
+from numpy.testing import assert_allclose
 
 from MDAnalysisTests import make_Universe
 from MDAnalysis.transformations.fit import fit_translation, fit_rot_trans
@@ -108,10 +108,11 @@ def test_fit_translation_no_options(fit_universe):
     ref_u = fit_universe[1]
     fit_translation(test_u, ref_u)(test_u.trajectory.ts)
     # what happens when no options are passed?
-    assert_array_almost_equal(
+    assert_allclose(
         test_u.trajectory.ts.positions,
         ref_u.trajectory.ts.positions,
-        decimal=6,
+        rtol=0,
+        atol=1.5e-6,
     )
 
 
@@ -127,10 +128,11 @@ def test_fit_translation_com(fit_universe):
     ref_u = fit_universe[1]
     fit_translation(test_u, ref_u, weights="mass")(test_u.trajectory.ts)
     # what happens when the center o mass is used?
-    assert_array_almost_equal(
+    assert_allclose(
         test_u.trajectory.ts.positions,
         ref_u.trajectory.ts.positions,
-        decimal=6,
+        rtol=0,
+        atol=1.5e-6,
     )
 
 
@@ -146,8 +148,8 @@ def test_fit_translation_plane(fit_universe, plane):
     shiftz = np.asanyarray([0, 0, 0], np.float32)
     shiftz[idx] = -10
     ref_coordinates = ref_u.trajectory.ts.positions + shiftz
-    assert_array_almost_equal(
-        test_u.trajectory.ts.positions, ref_coordinates, decimal=6
+    assert_allclose(
+        test_u.trajectory.ts.positions, ref_coordinates, rtol=0, atol=1.5e-6
     )
 
 
@@ -161,8 +163,8 @@ def test_fit_translation_all_options(fit_universe):
     # the reference is 10 angstrom in the z coordinate above the test universe
     shiftz = np.asanyarray([0, 0, -10], np.float32)
     ref_coordinates = ref_u.trajectory.ts.positions + shiftz
-    assert_array_almost_equal(
-        test_u.trajectory.ts.positions, ref_coordinates, decimal=6
+    assert_allclose(
+        test_u.trajectory.ts.positions, ref_coordinates, rtol=0, atol=1.5e-6
     )
 
 
@@ -171,10 +173,11 @@ def test_fit_translation_transformations_api(fit_universe):
     ref_u = fit_universe[1]
     transform = fit_translation(test_u, ref_u)
     test_u.trajectory.add_transformations(transform)
-    assert_array_almost_equal(
+    assert_allclose(
         test_u.trajectory.ts.positions,
         ref_u.trajectory.ts.positions,
-        decimal=6,
+        rtol=0,
+        atol=1.5e-6,
     )
 
 
@@ -255,10 +258,11 @@ def test_fit_rot_trans_no_options(fit_universe):
     ref_u.trajectory.ts.positions = np.dot(ref_u.trajectory.ts.positions, R)
     ref_u.trajectory.ts.positions += ref_com
     fit_rot_trans(test_u, ref_u)(test_u.trajectory.ts)
-    assert_array_almost_equal(
+    assert_allclose(
         test_u.trajectory.ts.positions,
         ref_u.trajectory.ts.positions,
-        decimal=3,
+        rtol=0,
+        atol=1.5e-3,
     )
 
 
@@ -280,10 +284,11 @@ def test_fit_rot_trans_plane(fit_universe, plane):
     ref_com[idx] = mobile_com[idx]
     ref_u.trajectory.ts.positions += ref_com
     fit_rot_trans(test_u, ref_u, plane=plane)(test_u.trajectory.ts)
-    assert_array_almost_equal(
+    assert_allclose(
         test_u.trajectory.ts.positions[:, idx],
         ref_u.trajectory.ts.positions[:, idx],
-        decimal=3,
+        rtol=0,
+        atol=1.5e-3,
     )
 
 
@@ -297,8 +302,9 @@ def test_fit_rot_trans_transformations_api(fit_universe):
     ref_u.trajectory.ts.positions += ref_com
     transform = fit_rot_trans(test_u, ref_u)
     test_u.trajectory.add_transformations(transform)
-    assert_array_almost_equal(
+    assert_allclose(
         test_u.trajectory.ts.positions,
         ref_u.trajectory.ts.positions,
-        decimal=3,
+        rtol=0,
+        atol=1.5e-3,
     )

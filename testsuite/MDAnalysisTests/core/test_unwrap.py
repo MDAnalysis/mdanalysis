@@ -24,8 +24,8 @@ import numpy as np
 import re
 from numpy.testing import (
     assert_raises,
-    assert_almost_equal,
     assert_array_equal,
+    assert_allclose,
 )
 import pytest
 
@@ -78,8 +78,11 @@ class TestUnwrap(object):
             compound=compound, reference=reference, inplace=False
         )
         # check for correct result:
-        assert_almost_equal(
-            unwrapped_pos, ref_unwrapped_pos, decimal=self.precision
+        assert_allclose(
+            unwrapped_pos,
+            ref_unwrapped_pos,
+            rtol=0,
+            atol=1.5 * 10 ** (-self.precision),
         )
         # make sure atom positions are unchanged:
         assert_array_equal(group.atoms.positions, orig_pos)
@@ -122,8 +125,11 @@ class TestUnwrap(object):
         # wrap again:
         group.wrap()
         # make sure wrapped atom positions are as before:
-        assert_almost_equal(
-            group.atoms.positions, orig_wrapped_pos, decimal=self.precision
+        assert_allclose(
+            group.atoms.positions,
+            orig_wrapped_pos,
+            rtol=0,
+            atol=1.5 * 10 ** (-self.precision),
         )
 
     @pytest.mark.parametrize(
@@ -143,8 +149,11 @@ class TestUnwrap(object):
         # first, do the unwrapping out-of-place:
         group.unwrap(compound=compound, reference=reference, inplace=True)
         # check for correct result:
-        assert_almost_equal(
-            group.positions, ref_unwrapped_pos, decimal=self.precision
+        assert_allclose(
+            group.positions,
+            ref_unwrapped_pos,
+            rtol=0,
+            atol=1.5 * 10 ** (-self.precision),
         )
         # make sure the position of molecule 12's last atom is unchanged:
         assert_array_equal(u.atoms[46].position, orig_pos)
@@ -200,8 +209,11 @@ class TestUnwrap(object):
         # unwrap:
         group.unwrap(compound=compound, reference=reference, inplace=True)
         # check for correct result:
-        assert_almost_equal(
-            group.atoms.positions, ref_unwrapped_pos, decimal=self.precision
+        assert_allclose(
+            group.atoms.positions,
+            ref_unwrapped_pos,
+            rtol=0,
+            atol=1.5 * 10 ** (-self.precision),
         )
         # check that the rest of the atoms are kept unmodified:
         assert_array_equal(rest.positions, orig_rest_pos)
@@ -227,8 +239,11 @@ class TestUnwrap(object):
         # get expected result:
         ref_unwrapped_pos = u.unwrapped_coords(compound, "cog")[6:9]
         # check for correctness:
-        assert_almost_equal(
-            unwrapped_pos_cog, ref_unwrapped_pos, decimal=self.precision
+        assert_allclose(
+            unwrapped_pos_cog,
+            ref_unwrapped_pos,
+            rtol=0,
+            atol=1.5 * 10 ** (-self.precision),
         )
         # unwrap with center of mass as reference:
         unwrapped_pos_com = group.unwrap(
@@ -237,10 +252,11 @@ class TestUnwrap(object):
         # assert that the com result is shifted with respect to the cog result
         # by one box length in the x-direction:
         shift = np.array([10.0, 0.0, 0.0], dtype=np.float32)
-        assert_almost_equal(
+        assert_allclose(
             unwrapped_pos_cog,
             unwrapped_pos_com - shift,
-            decimal=self.precision,
+            rtol=0,
+            atol=1.5 * 10 ** (-self.precision),
         )
 
     @pytest.mark.parametrize("level", ("atoms", "residues", "segments"))
@@ -414,13 +430,17 @@ def test_uncontiguous():
     # Let's make sure we really broke the fragment
     assert_raises(
         AssertionError,
-        assert_almost_equal,
+        assert_allclose,
         ref_pos,
         ag.positions + displacement_vec,
-        decimal=precision,
+        rtol=0,
+        atol=1.5 * 10 ** (-precision),
     )
     # Ok, let's make it whole again and check that we're good
     u.atoms.unwrap()
-    assert_almost_equal(
-        ref_pos, ag.positions + displacement_vec, decimal=precision
+    assert_allclose(
+        ref_pos,
+        ag.positions + displacement_vec,
+        rtol=0,
+        atol=1.5 * 10 ** (-precision),
     )

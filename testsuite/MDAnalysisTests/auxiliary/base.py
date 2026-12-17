@@ -24,7 +24,10 @@ import MDAnalysis as mda
 import numpy as np
 import pytest
 from MDAnalysisTests.datafiles import COORDINATES_XTC, COORDINATES_TOPOLOGY
-from numpy.testing import assert_almost_equal, assert_equal
+from numpy.testing import (
+    assert_equal,
+    assert_allclose,
+)
 
 
 def test_get_bad_auxreader_format_raises_ValueError():
@@ -295,9 +298,11 @@ class BaseAuxReaderTest(object):
         ts = ref.lower_freq_ts
         reader.update_ts(ts)
         # check the value set in ts is as we expect
-        assert_almost_equal(
+        assert_allclose(
             ts.aux.test,
             ref.lowf_closest_rep,
+            rtol=0,
+            atol=1.5e-7,
             err_msg="Representative value in ts.aux does not match",
         )
 
@@ -309,9 +314,11 @@ class BaseAuxReaderTest(object):
         ts = ref.lower_freq_ts
         reader.update_ts(ts)
         # check the representative value set in ts is as expected
-        assert_almost_equal(
+        assert_allclose(
             ts.aux.test,
             ref.lowf_average_rep,
+            rtol=0,
+            atol=1.5e-7,
             err_msg="Representative value does not match when "
             "using with option 'average'",
         )
@@ -324,9 +331,11 @@ class BaseAuxReaderTest(object):
         ts = ref.lower_freq_ts
         reader.update_ts(ts)
         # check representative value set in ts is as expected
-        assert_almost_equal(
+        assert_allclose(
             ts.aux.test,
             ref.lowf_cutoff_average_rep,
+            rtol=0,
+            atol=1.5e-7,
             err_msg="Representative value does not match when "
             "applying cutoff",
         )
@@ -335,9 +344,11 @@ class BaseAuxReaderTest(object):
         # try reading a timestep offset from auxiliary
         ts = ref.offset_ts
         reader.update_ts(ts)
-        assert_almost_equal(
+        assert_allclose(
             ts.aux.test,
             ref.offset_closest_rep,
+            rtol=0,
+            atol=1.5e-7,
             err_msg="Representative value in ts.aux does not match",
         )
 
@@ -349,9 +360,11 @@ class BaseAuxReaderTest(object):
         ts = ref.offset_ts
         reader.update_ts(ts)
         # check representative value set in ts is as expected
-        assert_almost_equal(
+        assert_allclose(
             ts.aux.test,
             ref.offset_cutoff_closest_rep,
+            rtol=0,
+            atol=1.5e-7,
             err_msg="Representative value does not match when "
             "applying cutoff",
         )
@@ -360,9 +373,11 @@ class BaseAuxReaderTest(object):
         # try reading a timestep with higher frequency
         ts = ref.higher_freq_ts
         reader.update_ts(ts)
-        assert_almost_equal(
+        assert_allclose(
             ts.aux.test,
             ref.highf_rep,
+            rtol=0,
+            atol=1.5e-7,
             err_msg="Representative value in ts.aux does not match",
         )
 
@@ -451,7 +466,7 @@ class BaseAuxReaderTest(object):
             )
 
             assert frame == idx
-            np.testing.assert_almost_equal(time_diff, idx * 0.1)
+            assert_allclose(time_diff, idx * 0.1, rtol=0, atol=1.5e-7)
 
     def test_go_to_step_fail(self, reader):
 
@@ -490,7 +505,7 @@ def assert_auxstep_equal(A, B):
         )
     if isinstance(A.data, dict):
         for term in A.data:
-            assert_almost_equal(A.data[term], B.data[term])
+            assert_allclose(A.data[term], B.data[term], rtol=0, atol=1.5e-7)
     else:
         if any(A.data != B.data):
             # e.g. XVGReader
