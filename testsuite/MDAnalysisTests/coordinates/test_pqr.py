@@ -25,8 +25,8 @@ import os
 import pytest
 
 from numpy.testing import (
-    assert_almost_equal,
     assert_equal,
+    assert_allclose,
 )
 
 from MDAnalysisTests.coordinates.reference import RefAdKSmall
@@ -45,39 +45,43 @@ class TestPQRReader(_SingleFrameReader):
         self.prec = 3
 
     def test_total_charge(self):
-        assert_almost_equal(
+        assert_allclose(
             self.universe.atoms.total_charge(),
             self.ref_charmm_totalcharge,
-            3,
-            "Total charge (in CHARMM) does not match expected value.",
+            rtol=0,
+            atol=1.5e-3,
+            err_msg="Total charge (in CHARMM) does not match expected value.",
         )
 
     def test_hydrogenCharges(self):
-        assert_almost_equal(
+        assert_allclose(
             self.universe.select_atoms("name H").charges,
             self.ref_charmm_Hcharges,
-            3,
-            "Charges for H atoms do not match.",
+            rtol=0,
+            atol=1.5e-3,
+            err_msg="Charges for H atoms do not match.",
         )
 
     # Note that the whole system gets the sysID 'SYSTEM' for the PQR file (when
     # read with a PSF it is 's4AKE')
     def test_ArgCACharges(self):
         ag = self.universe.select_atoms("resname ARG and name CA")
-        assert_almost_equal(
+        assert_allclose(
             ag.charges,
             self.ref_charmm_ArgCAcharges,
-            3,
-            "Charges for CA atoms in Arg residues do not match.",
+            rtol=0,
+            atol=1.5e-3,
+            err_msg="Charges for CA atoms in Arg residues do not match.",
         )
 
     def test_ProNCharges(self):
         ag = self.universe.select_atoms("resname PRO and name N")
-        assert_almost_equal(
+        assert_allclose(
             ag.charges,
             self.ref_charmm_ProNcharges,
-            3,
-            "Charges for N atoms in Pro residues do not match.",
+            rtol=0,
+            atol=1.5e-3,
+            err_msg="Charges for N atoms in Pro residues do not match.",
         )
 
     def test_dimensions(self):
@@ -109,24 +113,27 @@ class TestPQRWriter(RefAdKSmall):
         universe.atoms.write(outfile)
         u = mda.Universe(outfile)
         assert_equal(u.segments.segids[0], "SYSTEM")
-        assert_almost_equal(
+        assert_allclose(
             u.atoms.positions,
             universe.atoms.positions,
-            self.prec,
+            rtol=0,
+            atol=10 ** (-self.prec),
             err_msg="Writing PQR file with PQRWriter does "
             "not reproduce original coordinates",
         )
-        assert_almost_equal(
+        assert_allclose(
             u.atoms.charges,
             universe.atoms.charges,
-            self.prec,
+            rtol=0,
+            atol=10 ** (-self.prec),
             err_msg="Writing PQR file with "
             "PQRWriter does not reproduce original charges",
         )
-        assert_almost_equal(
+        assert_allclose(
             u.atoms.radii,
             universe.atoms.radii,
-            self.prec,
+            rtol=0,
+            atol=10 ** (-self.prec),
             err_msg="Writing PQR file with "
             "PQRWriter does not reproduce original radii",
         )
@@ -142,24 +149,27 @@ class TestPQRWriter(RefAdKSmall):
         universe.atoms.write(outfile)
         u = mda.Universe(outfile)
         assert_equal(u.segments.segids[0], "A")
-        assert_almost_equal(
+        assert_allclose(
             u.atoms.positions,
             universe.atoms.positions,
-            self.prec,
+            rtol=0,
+            atol=10 ** (-self.prec),
             err_msg="Writing PQR file with PQRWriter does "
             "not reproduce original coordinates",
         )
-        assert_almost_equal(
+        assert_allclose(
             u.atoms.charges,
             universe.atoms.charges,
-            self.prec,
+            rtol=0,
+            atol=10 ** (-self.prec),
             err_msg="Writing PQR file with "
             "PQRWriter does not reproduce original charges",
         )
-        assert_almost_equal(
+        assert_allclose(
             u.atoms.radii,
             universe.atoms.radii,
-            self.prec,
+            rtol=0,
+            atol=10 ** (-self.prec),
             err_msg="Writing PQR file with "
             "PQRWriter does not reproduce original radii",
         )
@@ -180,11 +190,12 @@ class TestPQRWriter(RefAdKSmall):
         outfile = str(tmpdir.join("pqr-test.pqr"))
         universe.atoms.write(outfile)
         u = mda.Universe(outfile)
-        assert_almost_equal(
+        assert_allclose(
             u.atoms.total_charge(),
             self.ref_charmm_totalcharge,
-            3,
-            "Total charge (in CHARMM) does not match expected value.",
+            rtol=0,
+            atol=1.5e-3,
+            err_msg="Total charge (in CHARMM) does not match expected value.",
         )
 
 

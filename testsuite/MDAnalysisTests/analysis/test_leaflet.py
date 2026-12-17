@@ -23,7 +23,10 @@
 import MDAnalysis
 import pytest
 
-from numpy.testing import assert_equal, assert_almost_equal
+from numpy.testing import (
+    assert_equal,
+    assert_allclose,
+)
 import numpy as np
 
 from MDAnalysis.analysis.leaflet import LeafletFinder, optimize_cutoff, HAS_NX
@@ -87,7 +90,7 @@ class TestLeafletFinder:
     def test_optimize_cutoff(self, universe, lipid_heads):
         cutoff, N = optimize_cutoff(universe, lipid_heads, pbc=True)
         assert N == 2
-        assert_almost_equal(cutoff, 10.5, decimal=4)
+        assert_allclose(cutoff, 10.5, rtol=0, atol=1.5e-4)
 
     def test_pbc_on_off(self, universe, lipid_heads):
         lfls_pbc_on = LeafletFinder(universe, lipid_heads, pbc=True)
@@ -114,19 +117,19 @@ class TestLeafletFinder:
         lfls_ag = LeafletFinder(
             universe, lipid_heads, cutoff=15.0, pbc=True, sparse=sparse
         )
-        assert_almost_equal(len(lfls_ag.graph.edges), 1903, decimal=4)
+        assert_allclose(len(lfls_ag.graph.edges), 1903, rtol=0, atol=1.5e-4)
 
     def test_cutoff_update(self, universe, lipid_heads):
         lfls_ag = LeafletFinder(universe, lipid_heads, cutoff=15.0, pbc=True)
         lfls_ag.update(cutoff=1.0)
-        assert_almost_equal(lfls_ag.cutoff, 1.0, decimal=4)
-        assert_almost_equal(len(lfls_ag.groups()), 360, decimal=4)
+        assert_allclose(lfls_ag.cutoff, 1.0, rtol=0, atol=1.5e-4)
+        assert_allclose(len(lfls_ag.groups()), 360, rtol=0, atol=1.5e-4)
 
     def test_cutoff_update_default(self, universe, lipid_heads):
         lfls_ag = LeafletFinder(universe, lipid_heads, cutoff=15.0, pbc=True)
         lfls_ag.update()
-        assert_almost_equal(lfls_ag.cutoff, 15.0, decimal=4)
-        assert_almost_equal(len(lfls_ag.groups()), 2, decimal=4)
+        assert_allclose(lfls_ag.cutoff, 15.0, rtol=0, atol=1.5e-4)
+        assert_allclose(len(lfls_ag.groups()), 2, rtol=0, atol=1.5e-4)
 
     def test_write_selection(self, universe, lipid_heads, tmpdir):
         lfls_ag = LeafletFinder(universe, lipid_heads, cutoff=15.0, pbc=True)
@@ -195,6 +198,6 @@ class TestLeafletFinder:
 
     def test_component_index_is_not_none(self, universe, lipid_heads):
         lfls_ag = LeafletFinder(universe, lipid_heads, cutoff=15.0, pbc=True)
-        assert_almost_equal(
-            len(lfls_ag.groups(component_index=0)), 180, decimal=4
+        assert_allclose(
+            len(lfls_ag.groups(component_index=0)), 180, rtol=0, atol=1.5e-4
         )

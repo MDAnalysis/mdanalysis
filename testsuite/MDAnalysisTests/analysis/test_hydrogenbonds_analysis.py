@@ -28,9 +28,7 @@ import copy
 from numpy.testing import (
     assert_allclose,
     assert_equal,
-    assert_array_almost_equal,
     assert_array_equal,
-    assert_almost_equal,
 )
 
 import MDAnalysis
@@ -108,7 +106,7 @@ class TestHydrogenBondAnalysisTIP3P(object):
         ref_counts = np.array([3, 2, 4, 4, 4, 4, 3, 2, 3, 3])
 
         counts = h.count_by_time()
-        assert_array_almost_equal(h.times, ref_times)
+        assert_allclose(h.times, ref_times, rtol=0, atol=1.5e-6)
         assert_array_equal(counts, ref_counts)
 
     def test_count_by_type(self, h):
@@ -273,15 +271,15 @@ class TestHydrogenBondAnalysisIdeal(object):
         assert_equal(donor_index, 0)
         assert_equal(hydrogen_index, 2)
         assert_equal(acceptor_index, 3)
-        assert_almost_equal(da_dst, 2.5)
-        assert_almost_equal(angle, 180)
+        assert_allclose(da_dst, 2.5, rtol=0, atol=1.5e-7)
+        assert_allclose(angle, 180, rtol=0, atol=1.5e-7)
 
     def test_count_by_time(self, hydrogen_bonds):
         ref_times = np.array([0, 1, 2])  # u.trajectory.dt is 1
         ref_counts = np.array([1, 0, 1])
 
         counts = hydrogen_bonds.count_by_time()
-        assert_array_almost_equal(hydrogen_bonds.times, ref_times)
+        assert_allclose(hydrogen_bonds.times, ref_times, rtol=0, atol=1.5e-6)
         assert_array_equal(counts, ref_counts)
 
     def test_hydrogen_bond_lifetime(self, hydrogen_bonds):
@@ -716,7 +714,7 @@ class TestHydrogenBondAnalysisTIP3PStartStep(object):
         ref_counts = np.array([2, 4, 4, 2, 3])
 
         counts = h.count_by_time()
-        assert_array_almost_equal(h.times, ref_times)
+        assert_allclose(h.times, ref_times, rtol=0, atol=1.5e-6)
         assert_array_equal(counts, ref_counts)
 
     def test_count_by_type(self, h):

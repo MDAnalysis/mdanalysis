@@ -23,7 +23,10 @@
 import pytest
 
 import numpy as np
-from numpy.testing import assert_equal, assert_almost_equal
+from numpy.testing import (
+    assert_equal,
+    assert_allclose,
+)
 
 from MDAnalysis import units
 
@@ -60,7 +63,7 @@ class TestConstants(object):
 
     @pytest.mark.parametrize("name, value", constants_reference)
     def test_constant(self, name, value):
-        assert_almost_equal(units.constants[name], value)
+        assert_allclose(units.constants[name], value, rtol=0, atol=1.5e-7)
 
     def test_boltzmann_typo_deprecation(self):
         wmsg = (
@@ -74,10 +77,14 @@ class TestConstants(object):
 
 class TestConversion(object):
     @staticmethod
-    def _assert_almost_equal_convert(value, u1, u2, ref):
+    def _assert_convert_as_expected(value, u1, u2, ref):
         val = units.convert(value, u1, u2)
-        assert_almost_equal(
-            val, ref, err_msg="Conversion {0} --> {1} failed".format(u1, u2)
+        assert_allclose(
+            val,
+            ref,
+            rtol=0,
+            atol=1.5e-7,
+            err_msg="Conversion {0} --> {1} failed".format(u1, u2),
         )
 
     nm = 12.34567
@@ -92,7 +99,7 @@ class TestConversion(object):
         ),
     )
     def test_length(self, quantity, unit1, unit2, ref):
-        self._assert_almost_equal_convert(quantity, unit1, unit2, ref)
+        self._assert_convert_as_expected(quantity, unit1, unit2, ref)
 
     @pytest.mark.parametrize(
         "quantity, unit1, unit2, ref",
@@ -108,7 +115,7 @@ class TestConversion(object):
         ),
     )
     def test_time(self, quantity, unit1, unit2, ref):
-        self._assert_almost_equal_convert(quantity, unit1, unit2, ref)
+        self._assert_convert_as_expected(quantity, unit1, unit2, ref)
 
     @pytest.mark.parametrize(
         "quantity, unit1, unit2, ref",
@@ -118,7 +125,7 @@ class TestConversion(object):
         ),
     )
     def test_energy(self, quantity, unit1, unit2, ref):
-        self._assert_almost_equal_convert(quantity, unit1, unit2, ref)
+        self._assert_convert_as_expected(quantity, unit1, unit2, ref)
 
     @pytest.mark.parametrize(
         "quantity, unit1, unit2, ref",
@@ -129,7 +136,7 @@ class TestConversion(object):
         ),
     )
     def test_force(self, quantity, unit1, unit2, ref):
-        self._assert_almost_equal_convert(quantity, unit1, unit2, ref)
+        self._assert_convert_as_expected(quantity, unit1, unit2, ref)
 
     @pytest.mark.parametrize(
         "quantity, unit1, unit2, ref",
@@ -152,7 +159,7 @@ class TestConversion(object):
         ),
     )
     def test_speed(self, quantity, unit1, unit2, ref):
-        self._assert_almost_equal_convert(quantity, unit1, unit2, ref)
+        self._assert_convert_as_expected(quantity, unit1, unit2, ref)
 
     @pytest.mark.parametrize(
         "quantity, unit1, unit2", ((nm, "Stone", "nm"), (nm, "nm", "Stone"))

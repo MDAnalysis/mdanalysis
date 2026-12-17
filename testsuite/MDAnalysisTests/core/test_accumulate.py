@@ -21,7 +21,10 @@
 # J. Comput. Chem. 32 (2011), 2319--2327, doi:10.1002/jcc.21787
 #
 import numpy as np
-from numpy.testing import assert_equal, assert_almost_equal
+from numpy.testing import (
+    assert_equal,
+    assert_allclose,
+)
 
 import MDAnalysis as mda
 from MDAnalysis.exceptions import DuplicateWarning, NoDataError
@@ -41,14 +44,19 @@ class TestAccumulate(object):
         return getattr(u, request.param)
 
     def test_accumulate_str_attribute(self, group):
-        assert_almost_equal(
-            group.accumulate("masses"), np.sum(group.atoms.masses)
+        assert_allclose(
+            group.accumulate("masses"),
+            np.sum(group.atoms.masses),
+            rtol=0,
+            atol=1.5e-7,
         )
 
     def test_accumulate_different_func(self, group):
-        assert_almost_equal(
+        assert_allclose(
             group.accumulate("masses", function=np.prod),
             np.prod(group.atoms.masses),
+            rtol=0,
+            atol=1.5e-7,
         )
 
     @pytest.mark.parametrize(
@@ -66,7 +74,7 @@ class TestAccumulate(object):
         group = getattr(u, level)
         ref = [sum(a.masses) for a in group.atoms.groupby(name).values()]
         vals = group.accumulate("masses", compound=compound)
-        assert_almost_equal(vals, ref, decimal=5)
+        assert_allclose(vals, ref, rtol=0, atol=1.5e-5)
 
     def test_accumulate_wrongname(self, group):
         with pytest.raises(AttributeError):
@@ -132,7 +140,7 @@ class TestTotals(object):
         return getattr(u, request.param)
 
     def test_total_charge(self, group):
-        assert_almost_equal(group.total_charge(), -4.0, decimal=4)
+        assert_allclose(group.total_charge(), -4.0, rtol=0, atol=1.5e-4)
 
     @pytest.mark.parametrize(
         "name, compound",
@@ -144,7 +152,9 @@ class TestTotals(object):
     )
     def test_total_charge_compounds(self, group, name, compound):
         ref = [sum(a.charges) for a in group.atoms.groupby(name).values()]
-        assert_almost_equal(group.total_charge(compound=compound), ref)
+        assert_allclose(
+            group.total_charge(compound=compound), ref, rtol=0, atol=1.5e-7
+        )
 
     @pytest.mark.filterwarnings(  # Prevents regression of issue #2990
         "error:"
@@ -155,11 +165,11 @@ class TestTotals(object):
         group2 = group + group[0]
         ref = group.total_charge() + group[0].charge
         with pytest.warns(DuplicateWarning) as w:
-            assert_almost_equal(group2.total_charge(), ref)
+            assert_allclose(group2.total_charge(), ref, rtol=0, atol=1.5e-7)
             assert len(w) == 1
 
     def test_total_mass(self, group):
-        assert_almost_equal(group.total_mass(), 23582.043)
+        assert_allclose(group.total_mass(), 23582.043, rtol=0, atol=1.5e-7)
 
     @pytest.mark.parametrize(
         "name, compound",
@@ -171,7 +181,9 @@ class TestTotals(object):
     )
     def test_total_mass_compounds(self, group, name, compound):
         ref = [sum(a.masses) for a in group.atoms.groupby(name).values()]
-        assert_almost_equal(group.total_mass(compound=compound), ref)
+        assert_allclose(
+            group.total_mass(compound=compound), ref, rtol=0, atol=1.5e-7
+        )
 
     @pytest.mark.filterwarnings(  # Prevents regression of issue #2990
         "error:"
@@ -182,7 +194,7 @@ class TestTotals(object):
         group2 = group + group[0]
         ref = group.total_mass() + group2[0].mass
         with pytest.warns(DuplicateWarning) as w:
-            assert_almost_equal(group2.total_mass(), ref)
+            assert_allclose(group2.total_mass(), ref, rtol=0, atol=1.5e-7)
             assert len(w) == 1
 
 
@@ -242,7 +254,7 @@ class TestMultipole(object):
             methane.dipole_moment(wrap=True),
             methane.dipole_moment(),
         ]
-        assert_almost_equal(dipoles, [0.0, 0.2493469, 0.0])
+        assert_allclose(dipoles, [0.0, 0.2493469, 0.0], rtol=0, atol=1.5e-7)
 
     def test_dipole_moment_no_center(self, group):
         try:
@@ -258,10 +270,13 @@ class TestMultipole(object):
             compound=compound, unwrap=False, center="charge"
         )
 
-        assert_almost_equal(
-            dipoles_com, np.array([0.0, 0.0010198, 0.1209898, 0.5681058])
+        assert_allclose(
+            dipoles_com,
+            np.array([0.0, 0.0010198, 0.1209898, 0.5681058]),
+            rtol=0,
+            atol=1.5e-7,
         )
-        assert_almost_equal(dipoles_com[:3], dipoles_coc[:3])
+        assert_allclose(dipoles_com[:3], dipoles_coc[:3], rtol=0, atol=1.5e-7)
         assert dipoles_com[3] != dipoles_coc[3]
         assert len(dipoles_com) == n_compounds
 
@@ -269,14 +284,19 @@ class TestMultipole(object):
         compound = "segments"
         _, _, n_compounds = methane.atoms._split_by_compound_indices(compound)
         dipoles = methane.dipole_moment(compound=compound, unwrap=True)
-        assert_almost_equal(dipoles, [0.0]) and len(dipoles) == n_compounds
+        assert_allclose(dipoles, [0.0], rtol=0, atol=1.5e-7) and len(
+            dipoles
+        ) == n_compounds
 
     def test_dipole_moment_fragments(self, group):
         compound = "fragments"
         _, _, n_compounds = group.atoms._split_by_compound_indices(compound)
         dipoles = group.dipole_moment(compound=compound, unwrap=False)
-        assert_almost_equal(
-            dipoles, np.array([0.0, 0.0010198, 0.1209898, 0.5681058])
+        assert_allclose(
+            dipoles,
+            np.array([0.0, 0.0010198, 0.1209898, 0.5681058]),
+            rtol=0,
+            atol=1.5e-7,
         ) and len(dipoles) == n_compounds
 
     # Quadrupole
@@ -286,12 +306,16 @@ class TestMultipole(object):
             methane.quadrupole_moment(wrap=True),
             methane.quadrupole_moment(),
         ]
-        assert_almost_equal(quadrupoles, [0.0, 0.4657596, 0.0])
+        assert_allclose(
+            quadrupoles, [0.0, 0.4657596, 0.0], rtol=0, atol=1.5e-7
+        )
 
     def test_quadrupole_moment_coc(self, group):
-        assert_almost_equal(
+        assert_allclose(
             group.quadrupole_moment(unwrap=False, center="charge"),
             0.9769951421535777,
+            rtol=0,
+            atol=1.5e-7,
         )
 
     def test_quadrupole_moment_no_center(self, group):
@@ -305,15 +329,18 @@ class TestMultipole(object):
         _, _, n_compounds = group.atoms._split_by_compound_indices(compound)
 
         quadrupoles = group.quadrupole_moment(compound=compound, unwrap=False)
-        assert_almost_equal(
-            quadrupoles, np.array([0.0, 0.0011629, 0.1182701, 0.6891748])
+        assert_allclose(
+            quadrupoles,
+            np.array([0.0, 0.0011629, 0.1182701, 0.6891748]),
+            rtol=0,
+            atol=1.5e-7,
         ) and len(quadrupoles) == n_compounds
 
     def test_quadrupole_moment_segment(self, methane):
         compound = "segments"
         _, _, n_compounds = methane.atoms._split_by_compound_indices(compound)
         quadrupoles = methane.quadrupole_moment(compound=compound, unwrap=True)
-        assert_almost_equal(quadrupoles, [0.0]) and len(
+        assert_allclose(quadrupoles, [0.0], rtol=0, atol=1.5e-7) and len(
             quadrupoles
         ) == n_compounds
 
@@ -322,6 +349,9 @@ class TestMultipole(object):
         _, _, n_compounds = group.atoms._split_by_compound_indices(compound)
 
         quadrupoles = group.quadrupole_moment(compound=compound, unwrap=False)
-        assert_almost_equal(
-            quadrupoles, np.array([0.0, 0.0011629, 0.1182701, 0.6891748])
+        assert_allclose(
+            quadrupoles,
+            np.array([0.0, 0.0011629, 0.1182701, 0.6891748]),
+            rtol=0,
+            atol=1.5e-7,
         ) and len(quadrupoles) == n_compounds
