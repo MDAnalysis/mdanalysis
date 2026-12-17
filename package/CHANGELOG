@@ -15,7 +15,7 @@ The rules for this file:
 
 -------------------------------------------------------------------------------
 ??/??/?? IAlibay, sumitsaraswat362, BradyAJohnston, carlosvega, erikfransson,
-         orbeckst, jberg5, jpkrowe, javin1106, thebhavye, tanmaysainighy
+         orbeckst, jberg5, jpkrowe, javin1106, thebhavye, tanmaysainighy, RMeli
 
  * 2.12.0
 
@@ -38,6 +38,10 @@ Fixes
    (issue #5541, Discussion #4792, see PR #5463 for details).
  * Fixed broken doctest examples in the `DCDFile`, `TRRFile`, and `XTCFile`
    docstrings (Issue #5575).
+ * Updated tests that still used `numpy.testing.assert_almost_equal` and
+   `numpy.testing.assert_array_almost_equal` to use
+   `numpy.testing.assert_allclose` with `rtol=0` and an explicit `atol`
+   (Issue #3743)
 
 Enhancements
  * DSSP finds the hydrogens of all residues with one selection instead of

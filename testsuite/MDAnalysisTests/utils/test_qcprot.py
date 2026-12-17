@@ -41,7 +41,7 @@ import numpy as np
 
 import MDAnalysis.lib.qcprot as qcp
 
-from numpy.testing import assert_almost_equal, assert_array_almost_equal
+from numpy.testing import assert_allclose
 import MDAnalysis.analysis.rms as rms
 import pytest
 
@@ -140,11 +140,13 @@ def test_CalcRMSDRotationalMatrix():
     aligned_rmsd = rmsd(frag_br.T, frag_a)
     # print 'rmsd after applying rotation: ',rmsd
 
-    assert_almost_equal(
+    assert_allclose(
         aligned_rmsd,
         0.719106,
-        6,
-        "RMSD between fragments A and B does not match excpected value.",
+        rtol=0,
+        atol=1.5e-6,
+        err_msg="RMSD between fragments A and B "
+        "does not match excpected value.",
     )
 
     expected_rot = np.array(
@@ -154,11 +156,13 @@ def test_CalcRMSDRotationalMatrix():
             [-0.0271479, -0.67963547, 0.73304748],
         ]
     )
-    assert_almost_equal(
+    assert_allclose(
         rot.reshape((3, 3)),
         expected_rot,
-        6,
-        "Rotation matrix for aliging B to A does not have expected values.",
+        rtol=0,
+        atol=1.5e-6,
+        err_msg="Rotation matrix for aliging B to A "
+        "does not have expected values.",
     )
 
 
@@ -169,8 +173,8 @@ def test_innerproduct(atoms_a, atoms_b):
 
     e = np.zeros(9, dtype=np.float64)
     g = qcp.InnerProduct(e, atoms_a, atoms_b, number_of_atoms, None)
-    assert_almost_equal(a, g)
-    assert_array_almost_equal(b, e)
+    assert_allclose(a, g, rtol=0, atol=1.5e-7)
+    assert_allclose(b, e, rtol=0, atol=1.5e-6)
 
 
 def test_RMSDmatrix(atoms_a, atoms_b):
@@ -181,7 +185,7 @@ def test_RMSDmatrix(atoms_a, atoms_b):
     )  # no weights
 
     rmsd_ref = 20.73219522556076
-    assert_almost_equal(rmsd_ref, rmsd)
+    assert_allclose(rmsd_ref, rmsd, rtol=0, atol=1.5e-7)
 
     rotation_ref = np.array(
         [
@@ -196,7 +200,7 @@ def test_RMSDmatrix(atoms_a, atoms_b):
             0.9977195,
         ]
     )
-    assert_array_almost_equal(rotation, rotation_ref, 6)
+    assert_allclose(rotation, rotation_ref, rtol=0, atol=1.5e-6)
 
 
 def test_RMSDmatrix_simple(atoms_a, atoms_b):
@@ -207,7 +211,7 @@ def test_RMSDmatrix_simple(atoms_a, atoms_b):
     )  # no weights
 
     rmsd_ref = 20.73219522556076
-    assert_almost_equal(rmsd_ref, rmsd)
+    assert_allclose(rmsd_ref, rmsd, rtol=0, atol=1.5e-7)
 
     rotation_ref = np.array(
         [
@@ -222,7 +226,7 @@ def test_RMSDmatrix_simple(atoms_a, atoms_b):
             0.9977195,
         ]
     )
-    assert_array_almost_equal(rotation, rotation_ref, 6)
+    assert_allclose(rotation, rotation_ref, rtol=0, atol=1.5e-6)
 
 
 def test_rmsd(atoms_a, atoms_b):
@@ -236,7 +240,7 @@ def test_rmsd(atoms_a, atoms_b):
     atoms_b_aligned = np.dot(atoms_b, rotation_m)
     rmsd = rms.rmsd(atoms_b_aligned, atoms_a)
     rmsd_ref = 20.73219522556076
-    assert_almost_equal(rmsd, rmsd_ref, 6)
+    assert_allclose(rmsd, rmsd_ref, rtol=0, atol=1.5e-6)
 
 
 def test_weights(atoms_a, atoms_b):
@@ -248,7 +252,7 @@ def test_weights(atoms_a, atoms_b):
         atoms_a, atoms_b, no_of_atoms, rotation, weights
     )
 
-    assert_almost_equal(rmsd, 32.798779202159416)
+    assert_allclose(rmsd, 32.798779202159416, rtol=0, atol=1.5e-7)
     rotation_ref = np.array(
         [
             0.99861395,
@@ -262,4 +266,4 @@ def test_weights(atoms_a, atoms_b):
             0.99861395,
         ]
     )
-    np.testing.assert_almost_equal(rotation_ref, rotation)
+    assert_allclose(rotation_ref, rotation, rtol=0, atol=1.5e-7)

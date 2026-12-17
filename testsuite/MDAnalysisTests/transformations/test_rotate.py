@@ -26,7 +26,7 @@ import numpy as np
 import pytest
 from MDAnalysis.lib.transformations import rotation_matrix
 from MDAnalysis.transformations import rotateby
-from numpy.testing import assert_array_almost_equal
+from numpy.testing import assert_allclose
 
 from MDAnalysisTests import make_Universe
 
@@ -57,7 +57,7 @@ def test_rotation_matrix():
         np.float64,
     )
     matrix = rotation_matrix(np.deg2rad(angle), vector, pos)[:3, :3]
-    assert_array_almost_equal(matrix, ref_matrix, decimal=6)
+    assert_allclose(matrix, ref_matrix, rtol=0, atol=1.5e-6)
     # another angle in a custom axis
     angle = 60
     vector = [1, 2, 3]
@@ -71,7 +71,7 @@ def test_rotation_matrix():
         np.float64,
     )
     matrix = rotation_matrix(np.deg2rad(angle), vector, pos)[:3, :3]
-    assert_array_almost_equal(matrix, ref_matrix, decimal=6)
+    assert_allclose(matrix, ref_matrix, rtol=0, atol=1.5e-6)
 
 
 @pytest.mark.parametrize(
@@ -89,7 +89,7 @@ def test_rotateby_custom_point(rotate_universes, point):
     matrix = rotation_matrix(np.deg2rad(angle), vector, pos)
     ref_u.atoms.transform(matrix)
     transformed = rotateby(angle, vector, point=point)(trans)
-    assert_array_almost_equal(transformed.positions, ref.positions, decimal=6)
+    assert_allclose(transformed.positions, ref.positions, rtol=0, atol=1.5e-6)
 
 
 @pytest.mark.parametrize(
@@ -107,7 +107,7 @@ def test_rotateby_vector(rotate_universes, vector):
     matrix = rotation_matrix(np.deg2rad(angle), vec, point)
     ref_u.atoms.transform(matrix)
     transformed = rotateby(angle, vector, point=point)(trans)
-    assert_array_almost_equal(transformed.positions, ref.positions, decimal=6)
+    assert_allclose(transformed.positions, ref.positions, rtol=0, atol=1.5e-6)
 
 
 def test_rotateby_atomgroup_cog_nopbc(rotate_universes):
@@ -124,7 +124,7 @@ def test_rotateby_atomgroup_cog_nopbc(rotate_universes):
     ref_u.atoms.transform(matrix)
     selection = trans_u.residues[0].atoms
     transformed = rotateby(angle, vector, ag=selection, weights=None)(trans)
-    assert_array_almost_equal(transformed.positions, ref.positions, decimal=6)
+    assert_allclose(transformed.positions, ref.positions, rtol=0, atol=1.5e-6)
 
 
 def test_rotateby_atomgroup_com_nopbc(rotate_universes):
@@ -141,7 +141,7 @@ def test_rotateby_atomgroup_com_nopbc(rotate_universes):
     matrix = rotation_matrix(np.deg2rad(angle), vector, center_pos)
     ref_u.atoms.transform(matrix)
     transformed = rotateby(angle, vector, ag=selection, weights="mass")(trans)
-    assert_array_almost_equal(transformed.positions, ref.positions, decimal=6)
+    assert_allclose(transformed.positions, ref.positions, rtol=0, atol=1.5e-6)
 
 
 def test_rotateby_atomgroup_cog_pbc(rotate_universes):
@@ -160,7 +160,7 @@ def test_rotateby_atomgroup_cog_pbc(rotate_universes):
     transformed = rotateby(
         angle, vector, ag=selection, weights=None, wrap=True
     )(trans)
-    assert_array_almost_equal(transformed.positions, ref.positions, decimal=6)
+    assert_allclose(transformed.positions, ref.positions, rtol=0, atol=1.5e-6)
 
 
 def test_rotateby_atomgroup_com_pbc(rotate_universes):
@@ -179,7 +179,7 @@ def test_rotateby_atomgroup_com_pbc(rotate_universes):
     transformed = rotateby(
         angle, vector, ag=selection, weights="mass", wrap=True
     )(trans)
-    assert_array_almost_equal(transformed.positions, ref.positions, decimal=6)
+    assert_allclose(transformed.positions, ref.positions, rtol=0, atol=1.5e-6)
 
 
 def test_rotateby_velocities_forces():
@@ -200,11 +200,14 @@ def test_rotateby_velocities_forces():
 
     transformed_ts = rotateby(angle, axis, point=point)(ts)
 
-    assert_array_almost_equal(
-        transformed_ts.velocities, np.dot(orig_v, rotation), decimal=6
+    assert_allclose(
+        transformed_ts.velocities,
+        np.dot(orig_v, rotation),
+        rtol=0,
+        atol=1.5e-6,
     )
-    assert_array_almost_equal(
-        transformed_ts.forces, np.dot(orig_f, rotation), decimal=6
+    assert_allclose(
+        transformed_ts.forces, np.dot(orig_f, rotation), rtol=0, atol=1.5e-6
     )
 
 

@@ -2,7 +2,7 @@
 
 import numpy as np
 import pytest
-from numpy.testing import assert_array_almost_equal
+from numpy.testing import assert_allclose
 
 import MDAnalysis as md
 from MDAnalysis.transformations import PositionAverager
@@ -47,7 +47,7 @@ def test_posavging_fwd(posaveraging_universes):
     for ts in posaveraging_universes.trajectory:
         np.copyto(avgd[..., ts.frame], ts.positions)
 
-    assert_array_almost_equal(ref_matrix_fwd, avgd[1, :, -1], decimal=5)
+    assert_allclose(ref_matrix_fwd, avgd[1, :, -1], rtol=0, atol=1.5e-5)
 
 
 def test_posavging_bwd(posaveraging_universes):
@@ -64,7 +64,7 @@ def test_posavging_bwd(posaveraging_universes):
     back_avgd = np.empty(size)
     for ts in posaveraging_universes.trajectory[::-1]:
         np.copyto(back_avgd[..., 9 - ts.frame], ts.positions)
-    assert_array_almost_equal(ref_matrix_bwd, back_avgd[1, :, -1], decimal=5)
+    assert_allclose(ref_matrix_bwd, back_avgd[1, :, -1], rtol=0, atol=1.5e-5)
 
 
 def test_posavging_reset(posaveraging_universes):
@@ -80,7 +80,7 @@ def test_posavging_reset(posaveraging_universes):
     for ts in posaveraging_universes.trajectory:
         np.copyto(avgd[..., ts.frame], ts.positions)
     after_reset = ts.positions.copy()
-    assert_array_almost_equal(avgd[..., 0], after_reset, decimal=5)
+    assert_allclose(avgd[..., 0], after_reset, rtol=0, atol=1.5e-5)
 
 
 def test_posavging_specific(posaveraging_universes):
@@ -101,8 +101,8 @@ def test_posavging_specific(posaveraging_universes):
     for ts in posaveraging_universes.trajectory[fr_list]:
         np.copyto(specr_avgd[..., idx], ts.positions)
         idx += 1
-    assert_array_almost_equal(
-        ref_matrix_specr, specr_avgd[1, :, -1], decimal=5
+    assert_allclose(
+        ref_matrix_specr, specr_avgd[1, :, -1], rtol=0, atol=1.5e-5
     )
 
 
@@ -124,6 +124,6 @@ def test_posavging_specific_noreset(posaveraging_universes_noreset):
     for ts in posaveraging_universes_noreset.trajectory[fr_list]:
         np.copyto(specr_avgd[..., idx], ts.positions)
         idx += 1
-    assert_array_almost_equal(
-        ref_matrix_specr, specr_avgd[1, :, -1], decimal=5
+    assert_allclose(
+        ref_matrix_specr, specr_avgd[1, :, -1], rtol=0, atol=1.5e-5
     )

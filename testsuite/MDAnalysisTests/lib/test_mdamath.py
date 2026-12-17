@@ -17,9 +17,7 @@ from MDAnalysisTests.datafiles import (
 from MDAnalysis.lib import mdamath
 from numpy.testing import (
     assert_array_equal,
-    assert_almost_equal,
     assert_allclose,
-    assert_array_almost_equal,
 )
 from itertools import combinations_with_replacement as comb_wr
 
@@ -267,7 +265,7 @@ class TestMatrixOperations(object):
                         *mdamath.triclinic_vectors(ref)
                     )
                     if not np.all(res == 0.0):
-                        assert_almost_equal(res, ref, 5)
+                        assert_allclose(res, ref, rtol=0, atol=1.5e-5)
 
     @pytest.mark.parametrize(
         "angles",
@@ -304,10 +302,11 @@ class TestMatrixOperations(object):
     )
     def test_box_volume(self, lengths, angles):
         box = np.array(lengths + angles, dtype=np.float32)
-        assert_almost_equal(
+        assert_allclose(
             mdamath.box_volume(box),
             np.linalg.det(self.ref_trivecs(box)),
-            decimal=5,
+            rtol=0,
+            atol=1.5e-5,
         )
 
     def test_sarrus_det(self):
@@ -316,13 +315,13 @@ class TestMatrixOperations(object):
         matrix = np.array(tuple(comb)).reshape((-1, 5, 3, 3))
         ref = np.linalg.det(matrix)
         res = mdamath.sarrus_det(matrix)
-        assert_almost_equal(res, ref, 7)
+        assert_allclose(res, ref, rtol=0, atol=1.5e-7)
         assert ref.dtype == res.dtype == np.float64
         # test single matrices:
         matrix = matrix.reshape(-1, 3, 3)
         ref = ref.ravel()
         res = np.array([mdamath.sarrus_det(m) for m in matrix])
-        assert_almost_equal(res, ref, 7)
+        assert_allclose(res, ref, rtol=0, atol=1.5e-7)
         assert ref.dtype == res.dtype == np.float64
 
     @pytest.mark.parametrize("shape", ((0,), (3, 2), (2, 3), (1, 1, 3, 1)))
@@ -427,7 +426,7 @@ class TestMakeWhole(object):
         )
         u.add_TopologyAttr(Bonds([(0, 1)]))
         mdamath.make_whole(u.atoms)
-        assert_array_almost_equal(
+        assert_allclose(
             u.atoms.positions,
             np.array(
                 [
@@ -436,6 +435,8 @@ class TestMakeWhole(object):
                 ],
                 dtype=np.float32,
             ),
+            rtol=0,
+            atol=1.5e-6,
         )
 
     @staticmethod
@@ -472,26 +473,32 @@ class TestMakeWhole(object):
 
         mdamath.make_whole(ag)
 
-        assert_array_almost_equal(universe.atoms[:4].positions, refpos)
-        assert_array_almost_equal(
+        assert_allclose(
+            universe.atoms[:4].positions, refpos, rtol=0, atol=1.5e-6
+        )
+        assert_allclose(
             universe.atoms[4].position,
             np.array([110.0, 50.0, 0.0]),
-            decimal=self.prec,
+            rtol=0,
+            atol=10 ** (-self.prec),
         )
-        assert_array_almost_equal(
+        assert_allclose(
             universe.atoms[5].position,
             np.array([110.0, 60.0, 0.0]),
-            decimal=self.prec,
+            rtol=0,
+            atol=10 ** (-self.prec),
         )
-        assert_array_almost_equal(
+        assert_allclose(
             universe.atoms[6].position,
             np.array([110.0, 40.0, 0.0]),
-            decimal=self.prec,
+            rtol=0,
+            atol=10 ** (-self.prec),
         )
-        assert_array_almost_equal(
+        assert_allclose(
             universe.atoms[7].position,
             np.array([120.0, 50.0, 0.0]),
-            decimal=self.prec,
+            rtol=0,
+            atol=10 ** (-self.prec),
         )
 
     def test_solve_2(self, universe, ag):
@@ -501,26 +508,32 @@ class TestMakeWhole(object):
 
         mdamath.make_whole(ag, reference_atom=universe.residues[0].atoms[4])
 
-        assert_array_almost_equal(universe.atoms[4:8].positions, refpos)
-        assert_array_almost_equal(
+        assert_allclose(
+            universe.atoms[4:8].positions, refpos, rtol=0, atol=1.5e-6
+        )
+        assert_allclose(
             universe.atoms[0].position,
             np.array([-20.0, 50.0, 0.0]),
-            decimal=self.prec,
+            rtol=0,
+            atol=10 ** (-self.prec),
         )
-        assert_array_almost_equal(
+        assert_allclose(
             universe.atoms[1].position,
             np.array([-10.0, 50.0, 0.0]),
-            decimal=self.prec,
+            rtol=0,
+            atol=10 ** (-self.prec),
         )
-        assert_array_almost_equal(
+        assert_allclose(
             universe.atoms[2].position,
             np.array([-10.0, 60.0, 0.0]),
-            decimal=self.prec,
+            rtol=0,
+            atol=10 ** (-self.prec),
         )
-        assert_array_almost_equal(
+        assert_allclose(
             universe.atoms[3].position,
             np.array([-10.0, 40.0, 0.0]),
-            decimal=self.prec,
+            rtol=0,
+            atol=10 ** (-self.prec),
         )
 
     def test_solve_3(self, universe):
@@ -530,7 +543,9 @@ class TestMakeWhole(object):
 
         mdamath.make_whole(universe.atoms[:1])
 
-        assert_array_almost_equal(universe.atoms[:1].positions, refpos)
+        assert_allclose(
+            universe.atoms[:1].positions, refpos, rtol=0, atol=1.5e-6
+        )
 
     def test_solve_4(self, universe):
         # Put in only some of a fragment,
@@ -541,15 +556,26 @@ class TestMakeWhole(object):
 
         mdamath.make_whole(chunk)
 
-        assert_array_almost_equal(universe.atoms[7].position, refpos)
-        assert_array_almost_equal(
-            universe.atoms[4].position, np.array([110.0, 50.0, 0.0])
+        assert_allclose(
+            universe.atoms[7].position, refpos, rtol=0, atol=1.5e-6
         )
-        assert_array_almost_equal(
-            universe.atoms[5].position, np.array([110.0, 60.0, 0.0])
+        assert_allclose(
+            universe.atoms[4].position,
+            np.array([110.0, 50.0, 0.0]),
+            rtol=0,
+            atol=1.5e-6,
         )
-        assert_array_almost_equal(
-            universe.atoms[6].position, np.array([110.0, 40.0, 0.0])
+        assert_allclose(
+            universe.atoms[5].position,
+            np.array([110.0, 60.0, 0.0]),
+            rtol=0,
+            atol=1.5e-6,
+        )
+        assert_allclose(
+            universe.atoms[6].position,
+            np.array([110.0, 40.0, 0.0]),
+            rtol=0,
+            atol=1.5e-6,
         )
 
     def test_double_frag_short_bonds(self, universe, ag):
@@ -586,8 +612,8 @@ class TestMakeWhole(object):
 
         mdamath.make_whole(u.atoms)
 
-        assert_array_almost_equal(
-            u.atoms.bonds.values(), blengths, decimal=self.prec
+        assert_allclose(
+            u.atoms.bonds.values(), blengths, rtol=0, atol=10 ** (-self.prec)
         )
 
     def test_make_whole_multiple_molecules(self):

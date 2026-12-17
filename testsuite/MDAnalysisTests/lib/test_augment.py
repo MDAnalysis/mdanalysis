@@ -26,7 +26,10 @@ import numpy as np
 import pytest
 from MDAnalysis.lib._augment import augment_coordinates, undo_augment
 from MDAnalysis.lib.distances import apply_PBC, transform_StoR
-from numpy.testing import assert_almost_equal, assert_equal
+from numpy.testing import (
+    assert_equal,
+    assert_allclose,
+)
 
 # Find images for several query points,
 # here in fractional coordinates
@@ -125,7 +128,7 @@ def test_augment(b, q, res):
         cs = np.sort(cs, axis=0)
     else:
         cs = list()
-    assert_almost_equal(aug, cs, decimal=5)
+    assert_allclose(aug, cs, rtol=0, atol=1.5e-5)
 
 
 @pytest.mark.parametrize(

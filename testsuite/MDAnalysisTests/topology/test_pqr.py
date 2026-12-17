@@ -21,7 +21,10 @@
 # J. Comput. Chem. 32 (2011), 2319--2327, doi:10.1002/jcc.21787
 #
 from io import StringIO
-from numpy.testing import assert_equal, assert_almost_equal, assert_allclose
+from numpy.testing import (
+    assert_equal,
+    assert_allclose,
+)
 import MDAnalysis as mda
 
 from MDAnalysisTests.topology.base import ParserBase
@@ -110,9 +113,9 @@ def test_gromacs_flavour():
     # topology things
     assert u.atoms[0].type == "O"
     assert u.atoms[0].segid == "SYSTEM"
-    assert_almost_equal(u.atoms[0].radius, 1.48, decimal=5)
-    assert_almost_equal(u.atoms[0].charge, -0.67, decimal=5)
+    assert_allclose(u.atoms[0].radius, 1.48, rtol=0, atol=1.5e-5)
+    assert_allclose(u.atoms[0].charge, -0.67, rtol=0, atol=1.5e-5)
     # coordinatey things
-    assert_almost_equal(
-        u.atoms[0].position, [15.710, 17.670, 23.340], decimal=4
+    assert_allclose(
+        u.atoms[0].position, [15.710, 17.670, 23.340], rtol=0, atol=1.5e-4
     )

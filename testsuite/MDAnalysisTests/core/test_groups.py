@@ -23,7 +23,11 @@
 import itertools
 import re
 import numpy as np
-from numpy.testing import assert_array_equal, assert_equal, assert_almost_equal
+from numpy.testing import (
+    assert_array_equal,
+    assert_equal,
+    assert_allclose,
+)
 import pytest
 import operator
 import warnings
@@ -225,12 +229,14 @@ class TestEmptyAtomGroup(object):
 
     @pytest.mark.parametrize("ag", [u.residues[:1]])
     def test_passive_decorator(self, ag):
-        assert_almost_equal(
+        assert_allclose(
             ag.center_of_mass(),
             np.array([10.52567673, 9.49548312, -8.15335145]),
+            rtol=0,
+            atol=1.5e-7,
         )
-        assert_almost_equal(ag.total_mass(), 133.209)
-        assert_almost_equal(
+        assert_allclose(ag.total_mass(), 133.209, rtol=0, atol=1.5e-7)
+        assert_allclose(
             ag.moment_of_inertia(),
             np.array(
                 [
@@ -239,10 +245,14 @@ class TestEmptyAtomGroup(object):
                     [110.4782, -199.1794289, 570.2924896],
                 ]
             ),
+            rtol=0,
+            atol=1.5e-7,
         )
-        assert_almost_equal(ag.radius_of_gyration(), 2.400527938286)
-        assert_almost_equal(ag.shape_parameter(), 0.61460819)
-        assert_almost_equal(ag.asphericity(), 0.4892751412)
+        assert_allclose(
+            ag.radius_of_gyration(), 2.400527938286, rtol=0, atol=1.5e-7
+        )
+        assert_allclose(ag.shape_parameter(), 0.61460819, rtol=0, atol=1.5e-7)
+        assert_allclose(ag.asphericity(), 0.4892751412, rtol=0, atol=1.5e-7)
         ref_pa = np.array(
             [
                 [-0.7574113, 0.113481, -0.643001],
@@ -252,12 +262,16 @@ class TestEmptyAtomGroup(object):
         )
         result_pa = ag.principal_axes()
         signs_pa = np.sign(np.einsum("ij,ij->i", result_pa, ref_pa))
-        assert_almost_equal(result_pa * signs_pa[:, np.newaxis], ref_pa)
-        assert_almost_equal(
+        assert_allclose(
+            result_pa * signs_pa[:, np.newaxis], ref_pa, rtol=0, atol=1.5e-7
+        )
+        assert_allclose(
             ag.center_of_charge(),
             np.array([11.0800112, 8.8885659, -8.9886632]),
+            rtol=0,
+            atol=1.5e-7,
         )
-        assert_almost_equal(ag.total_charge(), 1)
+        assert_allclose(ag.total_charge(), 1, rtol=0, atol=1.5e-7)
 
     @pytest.mark.parametrize("ag", [mda.AtomGroup([], u)])
     def test_error_empty_group(self, ag):

@@ -28,9 +28,8 @@ import pickle
 import numpy as np
 
 from numpy.testing import (
-    assert_almost_equal,
     assert_equal,
-    assert_array_almost_equal,
+    assert_allclose,
 )
 
 import MDAnalysis as mda
@@ -139,7 +138,7 @@ class TestAtomGroupWriting(object):
             [ts.positions.copy() for ts in u_new.trajectory]
         )
 
-        assert_array_almost_equal(new_positions, ref_positions)
+        assert_allclose(new_positions, ref_positions, rtol=0, atol=1.5e-6)
 
     @pytest.mark.parametrize(
         "frames",
@@ -160,7 +159,7 @@ class TestAtomGroupWriting(object):
             [ts.positions.copy() for ts in u_new.trajectory]
         )
 
-        assert_array_almost_equal(new_positions, ref_positions)
+        assert_allclose(new_positions, ref_positions, rtol=0, atol=1.5e-6)
 
     @pytest.mark.parametrize("extension", ("xtc", "dcd", "pdb", "xyz", "PDB"))
     @pytest.mark.parametrize("compression", ("", ".gz", ".bz2"))
@@ -170,8 +169,8 @@ class TestAtomGroupWriting(object):
         u_new = mda.Universe(destination, to_guess=())
         new_positions = np.stack([ts.positions for ts in u_new.trajectory])
         # Most format only save 3 decimals; XTC even has only 2.
-        assert_array_almost_equal(
-            u.atoms.positions[None, ...], new_positions, decimal=2
+        assert_allclose(
+            u.atoms.positions[None, ...], new_positions, rtol=0, atol=1.5e-2
         )
 
     @pytest.mark.parametrize("compression", ("", ".gz", ".bz2"))
@@ -184,7 +183,7 @@ class TestAtomGroupWriting(object):
         new_positions = np.stack(
             [ts.positions.copy() for ts in u_new.trajectory]
         )
-        assert_array_almost_equal(new_positions, ref_positions)
+        assert_allclose(new_positions, ref_positions, rtol=0, atol=1.5e-6)
 
     @pytest.mark.parametrize("frames", ("invalid", 8, True, False, 3.2))
     def test_write_frames_invalid(self, u, tmpdir, frames):
@@ -244,10 +243,11 @@ class _WriteAtoms(object):
         outname = outfile + compression
         universe.atoms.write(outname)
         u2 = self.universe_from_tmp(outname)
-        assert_almost_equal(
+        assert_allclose(
             universe.atoms.positions,
             u2.atoms.positions,
-            self.precision,
+            rtol=0,
+            atol=10 ** (-self.precision),
             err_msg=(
                 "atom coordinate mismatch between original and {0!s} "
                 "file".format(self.ext + compression)
@@ -271,10 +271,11 @@ class _WriteAtoms(object):
         assert len(u2.atoms) == len(sel.atoms), (
             "written selection does not " "match original selection"
         )
-        assert_almost_equal(
+        assert_allclose(
             sel2.positions,
             sel.positions,
-            self.precision,
+            rtol=0,
+            atol=10 ** (-self.precision),
             err_msg="written coordinates do not agree with original",
         )
 
@@ -291,10 +292,11 @@ class _WriteAtoms(object):
         assert len(u2.atoms) == len(G.atoms), (
             "written R206 Residue does not " "match original ResidueGroup"
         )
-        assert_almost_equal(
+        assert_allclose(
             G2.positions,
             G.positions,
-            self.precision,
+            rtol=0,
+            atol=10 ** (-self.precision),
             err_msg="written Residue R206 coordinates do not "
             "agree with original",
         )
@@ -309,10 +311,11 @@ class _WriteAtoms(object):
             "not match original universe "
             "in size"
         )
-        assert_almost_equal(
+        assert_allclose(
             u2.atoms.positions,
             U.atoms.positions,
-            self.precision,
+            rtol=0,
+            atol=10 ** (-self.precision),
             err_msg="written universe 4AKE coordinates do not "
             "agree with original",
         )
@@ -349,7 +352,7 @@ class TestAtomGroupTransformations(object):
 
         cog = u.atoms.center_of_geometry()
         diff = cog - center_of_geometry
-        assert_almost_equal(diff, disp, decimal=5)
+        assert_allclose(diff, disp, rtol=0, atol=1.5e-5)
 
     def test_rotate(self, u, coords):
         # ensure that selection isn't centered at 0, 0, 0
@@ -359,14 +362,16 @@ class TestAtomGroupTransformations(object):
         # check identify does nothing
         R = np.eye(3)
         u.atoms.rotate(R)
-        assert_almost_equal(u.atoms.positions, coords)
+        assert_allclose(u.atoms.positions, coords, rtol=0, atol=1.5e-7)
 
         # check default rotation center is at 0, 0, 0. Changing this center
         # will break an unpredictable amount of old code.
         ag = u.atoms[:2]
         ag.positions = np.array([[1, 0, 0], [-1, 0, 0]])
         ag.rotate(transformations.rotation_matrix(1, [0, 0, 1])[:3, :3])
-        assert_almost_equal(ag.positions[0], [np.cos(1), np.sin(1), 0])
+        assert_allclose(
+            ag.positions[0], [np.cos(1), np.sin(1), 0], rtol=0, atol=1.5e-7
+        )
 
         # check general rotation cases
         vec = np.array([[1, 0, 0], [-1, 0, 0]])
@@ -376,23 +381,27 @@ class TestAtomGroupTransformations(object):
             ag.positions = vec.copy()
             res_ag = ag.rotate(R[:3, :3])
             assert_equal(ag, res_ag)
-            assert_almost_equal(
-                ag.positions[0], [np.cos(angle), np.sin(angle), 0]
+            assert_allclose(
+                ag.positions[0],
+                [np.cos(angle), np.sin(angle), 0],
+                rtol=0,
+                atol=1.5e-7,
             )
 
             ag.positions = vec.copy()
             ag.rotate(R[:3, :3], vec[0])
-            assert_almost_equal(ag.positions[0], vec[0])
-            assert_almost_equal(
+            assert_allclose(ag.positions[0], vec[0], rtol=0, atol=1.5e-7)
+            assert_allclose(
                 ag.positions[1],
                 [-2 * np.cos(angle) + 1, -2 * np.sin(angle), 0],
-                decimal=6,
+                rtol=0,
+                atol=1.5e-6,
             )
 
     def test_rotateby(self, u, coords):
         R = np.eye(3)
         u.atoms.rotate(R)
-        assert_almost_equal(u.atoms.positions, coords)
+        assert_allclose(u.atoms.positions, coords, rtol=0, atol=1.5e-7)
 
         vec = np.array([[1, 0, 0], [-1, 0, 0]])
         axis = np.array([0, 0, 1])
@@ -405,16 +414,21 @@ class TestAtomGroupTransformations(object):
             # needs to be rotated about origin
             res_ag = ag.rotateby(np.rad2deg(angle), axis)
             assert_equal(res_ag, ag)
-            assert_almost_equal(
-                ag.positions[0], [np.cos(angle), np.sin(angle), 0]
+            assert_allclose(
+                ag.positions[0],
+                [np.cos(angle), np.sin(angle), 0],
+                rtol=0,
+                atol=1.5e-7,
             )
 
             ag.positions = vec.copy()
             ag.rotateby(np.rad2deg(angle), axis, point=vec[0])
-            assert_almost_equal(ag.positions[0], vec[0])
-            assert_almost_equal(
+            assert_allclose(ag.positions[0], vec[0], rtol=0, atol=1.5e-7)
+            assert_allclose(
                 ag.positions[1],
                 [-2 * np.cos(angle) + 1, -2 * np.sin(angle), 0],
+                rtol=0,
+                atol=1.5e-7,
             )
 
     def test_rotate_velocities_forces(self):
@@ -434,13 +448,17 @@ class TestAtomGroupTransformations(object):
             u.atoms.velocities = orig_v.copy()
             u.atoms.forces = orig_f.copy()
             u.atoms.rotate(R)
-            assert_almost_equal(u.atoms.velocities, np.dot(orig_v, R.T))
-            assert_almost_equal(u.atoms.forces, np.dot(orig_f, R.T))
+            assert_allclose(
+                u.atoms.velocities, np.dot(orig_v, R.T), rtol=0, atol=1.5e-7
+            )
+            assert_allclose(
+                u.atoms.forces, np.dot(orig_f, R.T), rtol=0, atol=1.5e-7
+            )
 
     def test_transform_rotation_only(self, u, coords):
         R = np.eye(3)
         u.atoms.rotate(R)
-        assert_almost_equal(u.atoms.positions, coords)
+        assert_allclose(u.atoms.positions, coords, rtol=0, atol=1.5e-7)
 
         vec = np.array([[1, 0, 0], [-1, 0, 0]])
         axis = np.array([0, 0, 1])
@@ -452,8 +470,11 @@ class TestAtomGroupTransformations(object):
             R = transformations.rotation_matrix(angle, axis)
             ag.positions = vec.copy()
             ag.transform(R)
-            assert_almost_equal(
-                ag.positions[0], [np.cos(angle), np.sin(angle), 0]
+            assert_allclose(
+                ag.positions[0],
+                [np.cos(angle), np.sin(angle), 0],
+                rtol=0,
+                atol=1.5e-7,
             )
 
     def test_transform_translation_only(self, u, center_of_geometry):
@@ -464,7 +485,7 @@ class TestAtomGroupTransformations(object):
         assert_equal(ag, u.atoms)
         cog = u.atoms.center_of_geometry()
         diff = cog - center_of_geometry
-        assert_almost_equal(diff, disp, decimal=5)
+        assert_allclose(diff, disp, rtol=0, atol=1.5e-5)
 
     def test_transform_translation_and_rotation(self, u):
         angle = np.pi / 4
@@ -477,8 +498,11 @@ class TestAtomGroupTransformations(object):
         ag.positions = [[1, 0, 0], [-1, 0, 0]]
         ag.transform(T)
 
-        assert_almost_equal(
-            ag.positions[0], [np.cos(angle) + 1, np.sin(angle) + 1, 1]
+        assert_allclose(
+            ag.positions[0],
+            [np.cos(angle) + 1, np.sin(angle) + 1, 1],
+            rtol=0,
+            atol=1.5e-7,
         )
 
 
@@ -492,12 +516,19 @@ class TestCenter(object):
     def test_center_1(self, ag):
         weights = np.zeros(ag.n_atoms)
         weights[0] = 1
-        assert_almost_equal(ag.center(weights), ag.positions[0])
+        assert_allclose(
+            ag.center(weights), ag.positions[0], rtol=0, atol=1.5e-7
+        )
 
     def test_center_2(self, ag):
         weights = np.zeros(ag.n_atoms)
         weights[:4] = 1.0 / 4.0
-        assert_almost_equal(ag.center(weights), ag.positions[:4].mean(axis=0))
+        assert_allclose(
+            ag.center(weights),
+            ag.positions[:4].mean(axis=0),
+            rtol=0,
+            atol=1.5e-7,
+        )
 
     def test_center_duplicates(self, ag):
         weights = np.ones(ag.n_atoms)
@@ -506,7 +537,7 @@ class TestCenter(object):
         ag2 = ag + ag[0]
         with pytest.warns(DuplicateWarning):
             ctr = ag2.center(None)
-        assert_almost_equal(ctr, ref, decimal=6)
+        assert_allclose(ctr, ref, rtol=0, atol=1.5e-6)
 
     def test_center_wrong_length(self, ag):
         weights = np.ones(ag.n_atoms + 4)
@@ -545,7 +576,7 @@ class TestCenter(object):
         )
 
         ref_center = u.center(compound=compound)
-        assert_almost_equal(ref_center, center, decimal=4)
+        assert_allclose(ref_center, center, rtol=0, atol=1.5e-4)
 
     def test_center_unwrap_wrap_true_group(self):
         u = UnWrapUniverse(is_triclinic=False)
@@ -735,7 +766,9 @@ class TestOrphans(object):
 
         assert atom is not u.atoms[1]
         assert len(atom.universe.atoms) == len(u.atoms)
-        assert_almost_equal(atom.position, u.atoms[1].position)
+        assert_allclose(
+            atom.position, u.atoms[1].position, rtol=0, atol=1.5e-7
+        )
 
     def test_atomgroup(self):
         u = mda.Universe(two_water_gro)
@@ -748,7 +781,7 @@ class TestOrphans(object):
         ag2 = u.atoms[:4]
         assert ag is not ag2
         assert len(ag.universe.atoms) == len(u.atoms)
-        assert_almost_equal(ag.positions, ag2.positions)
+        assert_allclose(ag.positions, ag2.positions, rtol=0, atol=1.5e-7)
 
 
 class TestCrossUniverse(object):
@@ -1093,19 +1126,39 @@ class TestDihedralSelections(object):
 
     def test_dihedral_phi(self, PSFDCD):
         phisel = PSFDCD.segments[0].residues[9].phi_selection()
-        assert_almost_equal(phisel.dihedral.value(), -168.57384, self.dih_prec)
+        assert_allclose(
+            phisel.dihedral.value(),
+            -168.57384,
+            rtol=0,
+            atol=10 ** (-self.dih_prec),
+        )
 
     def test_dihedral_psi(self, PSFDCD):
         psisel = PSFDCD.segments[0].residues[9].psi_selection()
-        assert_almost_equal(psisel.dihedral.value(), -30.064838, self.dih_prec)
+        assert_allclose(
+            psisel.dihedral.value(),
+            -30.064838,
+            rtol=0,
+            atol=10 ** (-self.dih_prec),
+        )
 
     def test_dihedral_omega(self, PSFDCD):
         osel = PSFDCD.segments[0].residues[7].omega_selection()
-        assert_almost_equal(osel.dihedral.value(), -179.93439, self.dih_prec)
+        assert_allclose(
+            osel.dihedral.value(),
+            -179.93439,
+            rtol=0,
+            atol=10 ** (-self.dih_prec),
+        )
 
     def test_dihedral_chi1(self, PSFDCD):
         sel = PSFDCD.segments[0].residues[12].chi1_selection()  # LYS
-        assert_almost_equal(sel.dihedral.value(), -58.428127, self.dih_prec)
+        assert_allclose(
+            sel.dihedral.value(),
+            -58.428127,
+            rtol=0,
+            atol=10 ** (-self.dih_prec),
+        )
 
     def test_phi_nodep(self, GRO):
         with no_deprecated_call():
@@ -1244,7 +1297,9 @@ class TestUnwrapFlag(object):
         else:
             # We test unwrap=False as the default behavior
             result = method(compound="residues")
-        assert_almost_equal(result, ref[method_name], self.prec)
+        assert_allclose(
+            result, ref[method_name], rtol=0, atol=10 ** (-self.prec)
+        )
 
     @pytest.mark.parametrize(
         "unwrap, ref", ((True, ref_Unwrap), (False, ref_noUnwrap))
@@ -1265,7 +1320,9 @@ class TestUnwrapFlag(object):
         else:
             # We test unwrap=False as the default behavior
             result = method()
-        assert_almost_equal(result, ref[method_name], self.prec)
+        assert_allclose(
+            result, ref[method_name], rtol=0, atol=10 ** (-self.prec)
+        )
 
 
 class TestPBCFlag(object):
@@ -1373,8 +1430,12 @@ class TestPBCFlag(object):
             result = method()
 
         if method_name == "bsphere":
-            assert_almost_equal(result[0], ref[method_name][0], self.prec)
-            assert_almost_equal(result[1], ref[method_name][1], self.prec)
+            assert_allclose(
+                result[0], ref[method_name][0], rtol=0, atol=10 ** (-self.prec)
+            )
+            assert_allclose(
+                result[1], ref[method_name][1], rtol=0, atol=10 ** (-self.prec)
+            )
         elif method_name == "principal_axes":
             # See PR #5404
             # The direction (sign) of the principal axes is dependent on the
@@ -1382,11 +1443,16 @@ class TestPBCFlag(object):
             # relevant, so we get the signs to flip any anti-parallel vectors before
             # comparing the two results arrays
             signs = np.sign(np.einsum("ij,ij->i", result, ref[method_name]))
-            assert_almost_equal(
-                result * signs[:, np.newaxis], ref[method_name], self.prec
+            assert_allclose(
+                result * signs[:, np.newaxis],
+                ref[method_name],
+                rtol=0,
+                atol=10 ** (-self.prec),
             )
         else:
-            assert_almost_equal(result, ref[method_name], self.prec)
+            assert_allclose(
+                result, ref[method_name], rtol=0, atol=10 ** (-self.prec)
+            )
 
 
 class TestAtomGroup(object):
@@ -1480,17 +1546,19 @@ class TestAtomGroup(object):
         assert len(ag) == ag.n_atoms, "len and n_atoms disagree"
 
     def test_center_of_geometry(self, ag):
-        assert_almost_equal(
+        assert_allclose(
             ag.center_of_geometry(),
             [-0.04223963, 0.0141824, -0.03505163],
-            decimal=5,
+            rtol=0,
+            atol=1.5e-5,
         )
 
     def test_center_of_mass(self, ag):
-        assert_almost_equal(
+        assert_allclose(
             ag.center_of_mass(),
             [-0.01094035, 0.05727601, -0.12885778],
-            decimal=5,
+            rtol=0,
+            atol=1.5e-5,
         )
 
     @pytest.mark.parametrize(
@@ -1512,7 +1580,7 @@ class TestAtomGroup(object):
     def test_center_compounds(self, ag, name, compound, method_name):
         ref = [getattr(a, method_name)() for a in ag.groupby(name).values()]
         vals = getattr(ag, method_name)(wrap=False, compound=compound)
-        assert_almost_equal(vals, ref, decimal=5)
+        assert_allclose(vals, ref, rtol=0, atol=1.5e-5)
 
     @pytest.mark.parametrize(
         "method_name", ("center_of_geometry", "center_of_mass")
@@ -1530,7 +1598,7 @@ class TestAtomGroup(object):
             for a in ag.groupby(name).values()
         ]
         vals = getattr(ag, method_name)(compound=compound, unwrap=unwrap)
-        assert_almost_equal(vals, ref, decimal=5)
+        assert_allclose(vals, ref, rtol=0, atol=1.5e-5)
 
     @pytest.mark.parametrize(
         "method_name", ("center_of_geometry", "center_of_mass")
@@ -1546,7 +1614,7 @@ class TestAtomGroup(object):
             getattr(a, method_name)() for a in ag_molfrg.groupby(name).values()
         ]
         vals = getattr(ag_molfrg, method_name)(wrap=False, compound=compound)
-        assert_almost_equal(vals, ref, decimal=5)
+        assert_allclose(vals, ref, rtol=0, atol=1.5e-5)
 
     @pytest.mark.parametrize(
         "method_name", ("center_of_geometry", "center_of_mass")
@@ -1567,7 +1635,7 @@ class TestAtomGroup(object):
         vals = getattr(ag_molfrg, method_name)(
             compound=compound, unwrap=unwrap
         )
-        assert_almost_equal(vals, ref, decimal=5)
+        assert_allclose(vals, ref, rtol=0, atol=1.5e-5)
 
     def test_center_wrong_compound(self, ag):
         with pytest.raises(ValueError):
@@ -1635,7 +1703,7 @@ class TestAtomGroup(object):
         )
 
     def test_coordinates(self, ag):
-        assert_almost_equal(
+        assert_allclose(
             ag.positions[1000:2000:200],
             np.array(
                 [
@@ -1647,6 +1715,8 @@ class TestAtomGroup(object):
                 ],
                 dtype=np.float32,
             ),
+            rtol=0,
+            atol=1.5e-7,
         )
 
     def test_principal_axes(self, ag):
@@ -1664,7 +1734,9 @@ class TestAtomGroup(object):
         # relevant, so we get the signs to flip any anti-parallel vectors before
         # comparing the two results arrays
         signs = np.sign(np.einsum("ij,ij->i", result, ref))
-        assert_almost_equal(result * signs[:, np.newaxis], ref)
+        assert_allclose(
+            result * signs[:, np.newaxis], ref, rtol=0, atol=1.5e-7
+        )
 
     def test_principal_axes_duplicates(self, ag):
         ag2 = ag + ag[0]
@@ -1740,9 +1812,11 @@ class TestAtomGroup(object):
         assert isinstance(ag.charges, np.ndarray)
 
     def test_charges(self, ag):
-        assert_almost_equal(
+        assert_allclose(
             ag.charges[1000:2000:200],
             np.array([-0.09, 0.09, -0.47, 0.51, 0.09]),
+            rtol=0,
+            atol=1.5e-7,
         )
 
     def test_bad_add_AG(self, ag):
@@ -1816,12 +1890,15 @@ class TestAtomGroup(object):
             dtype=np.float32,
         )
         ag.pack_into_box(box=box)
-        assert_almost_equal(ag.positions, packed_coords)
+        assert_allclose(ag.positions, packed_coords, rtol=0, atol=1.5e-7)
         # Check with duplicates:
         ag += ag
         ag.pack_into_box(box=box)
-        assert_almost_equal(
-            ag.positions, np.vstack((packed_coords, packed_coords))
+        assert_allclose(
+            ag.positions,
+            np.vstack((packed_coords, packed_coords)),
+            rtol=0,
+            atol=1.5e-7,
         )
 
     def test_residues(self, universe):
@@ -1904,11 +1981,13 @@ class TestAtomGroup(object):
             "atom 4AKE 21 N",
             "atom 4AKE 21 HN",
         )
-        assert_almost_equal(
+        assert_allclose(
             peptbond.improper.value(),
             168.52952575683594,
-            self.dih_prec,
-            "Peptide bond improper dihedral for M21 " "calculated wrongly.",
+            rtol=0,
+            atol=10 ** (-self.dih_prec),
+            err_msg="Peptide bond improper dihedral for M21 "
+            "calculated wrongly.",
         )
 
     def test_dihedral_equals_improper(self, universe):
@@ -1929,22 +2008,24 @@ class TestAtomGroup(object):
         sel2 = universe.select_atoms("segid 4AKE and resid 98").select_atoms(
             "name OE1", "name OE2"
         )
-        assert_almost_equal(
+        assert_allclose(
             sel2.bond.value(),
             2.1210737228393555,
-            3,
-            "distance of Glu98 OE1--OE2 wrong",
+            rtol=0,
+            atol=1.5e-3,
+            err_msg="distance of Glu98 OE1--OE2 wrong",
         )
 
     def test_bond_pbc(self, universe):
         sel2 = universe.select_atoms("segid 4AKE and resid 98").select_atoms(
             "name OE1", "name OE2"
         )
-        assert_almost_equal(
+        assert_allclose(
             sel2.bond.value(pbc=True),
             2.1210737228393555,
-            3,
-            "distance of Glu98 OE1--OE2 wrong",
+            rtol=0,
+            atol=1.5e-3,
+            err_msg="distance of Glu98 OE1--OE2 wrong",
         )
 
     def test_bond_ValueError(self, universe):
@@ -1956,11 +2037,12 @@ class TestAtomGroup(object):
         sel3 = universe.select_atoms("segid 4AKE and resid 98").select_atoms(
             "name OE1", "name CD", "name OE2"
         )
-        assert_almost_equal(
+        assert_allclose(
             sel3.angle.value(),
             117.46187591552734,
-            3,
-            "angle of Glu98 OE1-CD-OE2 wrong",
+            rtol=0,
+            atol=1.5e-3,
+            err_msg="angle of Glu98 OE1-CD-OE2 wrong",
         )
 
     def test_angle_ValueError(self, universe):
@@ -1970,7 +2052,7 @@ class TestAtomGroup(object):
 
     def test_shape_parameter(self, universe):
         s = universe.select_atoms("segid 4AKE").shape_parameter()
-        assert_almost_equal(s, 0.00240753939086033, 6)
+        assert_allclose(s, 0.00240753939086033, rtol=0, atol=1.5e-6)
 
     def test_shape_parameter_duplicates(self, universe):
         ag = universe.select_atoms("segid 4AKE")
@@ -1982,7 +2064,7 @@ class TestAtomGroup(object):
 
     def test_asphericity(self, universe):
         a = universe.select_atoms("segid 4AKE").asphericity()
-        assert_almost_equal(a, 0.020227504542775828, 6)
+        assert_allclose(a, 0.020227504542775828, rtol=0, atol=1.5e-6)
 
     def test_asphericity_duplicates(self, universe):
         ag = universe.select_atoms("segid 4AKE")
@@ -1997,9 +2079,11 @@ class TestAtomGroup(object):
         pos = ag.positions + 3.14
         ag.positions = pos
         # should work
-        assert_almost_equal(
+        assert_allclose(
             ag.positions,
             pos,
+            rtol=0,
+            atol=1.5e-7,
             err_msg="failed to update atoms 12:42 position " "to new position",
         )
 
@@ -2036,16 +2120,18 @@ class TestAtomGroupTimestep(object):
         assert len(ag.ts._pos) == len(ag)
 
         for ts in universe.trajectory[0:20:5]:
-            assert_almost_equal(
+            assert_allclose(
                 ts.positions[idx],
                 ag.ts.positions,
-                self.prec,
+                rtol=0,
+                atol=10 ** (-self.prec),
                 err_msg="Partial timestep coordinates wrong",
             )
-            assert_almost_equal(
+            assert_allclose(
                 ts.velocities[idx],
                 ag.ts.velocities,
-                self.prec,
+                rtol=0,
+                atol=10 ** (-self.prec),
                 err_msg="Partial timestep coordinates wrong",
             )
 
@@ -2142,4 +2228,4 @@ class TestAtomGroupPickle(object):
     def test_atomgroup_pickle(self, universe, selection):
         sel = universe.select_atoms(selection)
         atm = pickle.loads(pickle.dumps(sel))
-        assert_almost_equal(sel.positions, atm.positions)
+        assert_allclose(sel.positions, atm.positions, rtol=0, atol=1.5e-7)

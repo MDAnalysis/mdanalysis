@@ -8,12 +8,7 @@ from weakref import ref
 
 import pytest
 import numpy as np
-from numpy.testing import (
-    assert_allclose,
-    assert_almost_equal,
-    assert_array_almost_equal,
-    assert_equal,
-)
+from numpy.testing import assert_allclose
 
 import MDAnalysis as mda
 from MDAnalysis.coordinates.IMD import (

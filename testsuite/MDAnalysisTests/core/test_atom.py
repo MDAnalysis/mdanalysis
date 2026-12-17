@@ -31,7 +31,7 @@ from MDAnalysisTests.datafiles import (
     DCD,
     XYZ_mini,
 )
-from numpy.testing import assert_almost_equal
+from numpy.testing import assert_allclose
 
 
 class TestAtom(object):
@@ -78,10 +78,10 @@ class TestAtom(object):
         )
         a = atom
         # new position property (mutable)
-        assert_almost_equal(a.position, known_pos)
+        assert_allclose(a.position, known_pos, rtol=0, atol=1.5e-7)
         pos = a.position + 3.14
         a.position = pos
-        assert_almost_equal(a.position, pos)
+        assert_allclose(a.position, pos, rtol=0, atol=1.5e-7)
 
     def test_atom_selection(self, universe, atom):
         asel = universe.select_atoms("atom 4AKE 67 CG").atoms[0]
