@@ -38,6 +38,7 @@ This is all invisible to the user through the
 :class:`~MDAnalysis.core.groups.AtomGroup`.
 
 """
+
 import collections
 import re
 import fnmatch
@@ -711,6 +712,17 @@ class _ProtoStringSelection(Selection):
         nmidx = nmattr.nmidx[getattr(group, self.level)]
 
         return group[np.isin(nmidx, matches)]
+
+
+class ChainSelection(_ProtoStringSelection):
+    """Select atoms by chainID, alias of the ``chainID`` keyword
+
+    .. versionadded:: 2.12.0
+    """
+
+    token = "chain"
+    field = "chainIDs"
+    level = "ix"
 
 
 class AromaticSelection(Selection):
@@ -1605,6 +1617,7 @@ class SameSelection(Selection):
         "resname": "resnames",
         "resid": "resids",
         "segid": "segids",
+        "chain": "chainIDs",
         "mass": "masses",
         "charge": "charges",
         "radius": "radii",

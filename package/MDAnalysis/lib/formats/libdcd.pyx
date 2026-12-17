@@ -139,9 +139,10 @@ cdef class DCDFile:
     Examples
     --------
     >>> from MDAnalysis.lib.formats.libdcd import DCDFile
-    >>> with DCDFile('foo.dcd') as f:
-    >>>     for frame in f:
-    >>>         print(frame.x)
+    >>> from MDAnalysis.tests.datafiles import DCD
+    >>> with DCDFile(DCD) as f:
+    ...     print(f.header['natoms'])
+    3341
 
 
     Notes

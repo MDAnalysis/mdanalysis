@@ -46,6 +46,7 @@ MDAnalysis.visualization.streamlines : streamplots in 2D
 .. autofunction:: generate_streamlines_3d
 
 """
+
 import multiprocessing
 
 import numpy as np
@@ -136,7 +137,7 @@ def split_grid(grid, num_cores):
 
     Parameters
     ----------
-    grid : numpy.array
+    grid : numpy.ndarray
         3D array
     num_cores : int
         number of partitions to generate

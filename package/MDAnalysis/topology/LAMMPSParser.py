@@ -81,6 +81,7 @@ Classes
 
 
 """
+
 import numpy as np
 import logging
 import string
@@ -409,13 +410,13 @@ class DATAParser(TopologyReaderBase):
         ----------
         datalines : list
           list of strings from file
-        order : np.array
+        order : numpy.ndarray
           array which rearranges the velocities into correct order
           (from argsort on atom ids)
 
         Returns
         -------
-        velocities : np.ndarray
+        velocities : numpy.ndarray
         """
         vel = np.zeros((len(datalines), 3), dtype=np.float32)
 

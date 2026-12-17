@@ -33,11 +33,12 @@ objects) or distance matrices, by resampling with replacement.
 .. versionadded:: 0.16.0
 
 .. deprecated:: 2.8.0
-   This module is deprecated in favour of the 
+   This module is deprecated in favour of the
    MDAKit `mdaencore <https://mdanalysis.org/mdaencore/>`_ and will be removed
    in MDAnalysis 3.0.0.
 
 """
+
 import numpy as np
 import logging
 import MDAnalysis as mda
@@ -56,7 +57,7 @@ def bootstrapped_matrix(matrix, ensemble_assignment):
     matrix : encore.utils.TriangularMatrix
         similarity/dissimilarity matrix
 
-    ensemble_assignment: numpy.array
+    ensemble_assignment: numpy.ndarray
         array of ensemble assignments. This array must be matrix.size long.
 
     Returns

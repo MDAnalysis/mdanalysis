@@ -236,6 +236,7 @@ The class and its methods
          Will be removed in MDAnalysis 3.0.0. Please use
          :attr:`results.hbonds` instead.
 """
+
 import logging
 import warnings
 from collections.abc import Iterable
@@ -252,7 +253,6 @@ from MDAnalysis.analysis.hydrogenbonds.hbond_autocorrel import (
 )
 
 from ...due import due, Doi
-
 
 logger = logging.getLogger(__name__)
 
@@ -725,7 +725,7 @@ class HydrogenBondAnalysis(AnalysisBase):
 
         Returns
         -------
-        mask: np.ndarray
+        mask: numpy.ndarray
 
         .. versionchanged:: 2.5.0
            Change return value to a mask instead of separate AtomGroups.
@@ -886,9 +886,9 @@ class HydrogenBondAnalysis(AnalysisBase):
 
         Returns
         -------
-        tau_timeseries : np.array
+        tau_timeseries : numpy.ndarray
             tau from 1 to `tau_max`
-        timeseries : np.array
+        timeseries : numpy.ndarray
             autcorrelation value for each value of `tau`
         """
 

@@ -32,11 +32,12 @@ designed to store results from clustering algorithms.
 .. versionadded:: 0.16.0
 
 .. deprecated:: 2.8.0
-   This module is deprecated in favour of the 
+   This module is deprecated in favour of the
    MDAKit `mdaencore <https://mdanalysis.org/mdaencore/>`_ and will be removed
    in MDAnalysis 3.0.0.
 
 """
+
 import numpy as np
 
 
@@ -61,7 +62,7 @@ class Cluster(object):
     centroid : element object
         cluster centroid.
 
-    elements : numpy.array
+    elements : numpy.ndarray
         array containing the cluster elements.
     """
 
@@ -72,7 +73,7 @@ class Cluster(object):
         Parameters
         ----------
 
-        elem_list : numpy.array or None
+        elem_list : numpy.ndarray or None
             numpy array of cluster elements
 
         centroid : None or element object

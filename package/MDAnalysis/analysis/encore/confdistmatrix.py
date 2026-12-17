@@ -35,11 +35,12 @@ class to compute an RMSD matrix in such a way is also available.
 .. versionadded:: 0.16.0
 
 .. deprecated:: 2.8.0
-   This module is deprecated in favour of the 
+   This module is deprecated in favour of the
    MDAKit `mdaencore <https://mdanalysis.org/mdaencore/>`_ and will be removed
    in MDAnalysis 3.0.0.
 
 """
+
 from joblib import Parallel, delayed
 import numpy as np
 from getpass import getuser
@@ -257,16 +258,16 @@ def set_rmsd_matrix_elements(
         will be used to place both structures at their center of mass and
         compute the rotation matrix. In this case, both fit_coords and fit_weights
         must be specified.
-    coords : numpy.array
+    coords : numpy.ndarray
         Array of the ensemble coordinates
-    weights : numpy.array
+    weights : numpy.ndarray
         Array of atomic weights, having the same order as the
         coordinates array
     rmsdmat : encore.utils.TriangularMatrix
         Memory-shared triangular matrix object
-    fit_coords : numpy.array or None, optional
+    fit_coords : numpy.ndarray or None, optional
         Array of the coordinates used for fitting
-    fit_weights : numpy.array. optional
+    fit_weights : numpy.ndarray, optional
         Array of atomic weights, having the same order as the
         fit_coords array
     """

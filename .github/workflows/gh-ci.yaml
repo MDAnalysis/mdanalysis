@@ -49,8 +49,8 @@ jobs:
               full-deps: false
               codecov: false
               cython: "cython>=3.1"
-            - name: macOS_14_arm64_py313
-              os: macOS-14
+            - name: macos_arm64_py313
+              os: macos-latest
               python-version: "3.13"
               full-deps: false
               codecov: true
@@ -270,13 +270,25 @@ jobs:
         python -m pip install -U pip pipx wheel build
         python -m pip install twine "readme-renderer>=34.0" pytest-xdist pytest-timeout
 
+    # create directory for pipx environment as pipx cannot create an env in a 
+    # in a directory which another account can modify (Issue 5598). 
+    - name: set_pipx_paths
+      run: |
+        pipx_dir=$(mktemp -d "$RUNNER_TEMP/pipx.XXXXXX")
+        {
+          printf 'PIPX_HOME=%s/home\n' "$pipx_dir"
+          printf 'PIPX_BIN_DIR=%s/bin\n' "$pipx_dir"
+          printf 'PIPX_MAN_DIR=%s/man\n' "$pipx_dir"
+        } >> "$GITHUB_ENV"
+        printf '%s/bin\n' "$pipx_dir" >> "$GITHUB_PATH"
+
     - name: build_package_sdist
       run: |
-        pipx run build --sdist --outdir dist package
+        pipx run --python /usr/bin/python3 build --sdist --outdir dist package
 
     - name: build_testsuite_sdist
       run: |
-        pipx run build --sdist --outdir dist testsuite
+        pipx run --python /usr/bin/python3 build --sdist --outdir dist testsuite
 
     - name: check_package_build
       run: |

@@ -33,11 +33,12 @@ others are available only if scikit-learn is installed
 .. versionadded:: 0.16.0
 
 .. deprecated:: 2.8.0
-   This module is deprecated in favour of the 
+   This module is deprecated in favour of the
    MDAKit `mdaencore <https://mdanalysis.org/mdaencore/>`_ and will be removed
    in MDAnalysis 3.0.0.
 
 """
+
 import numpy as np
 import warnings
 import logging
@@ -160,7 +161,7 @@ class AffinityPropagationNative(ClusteringMethod):
 
         Returns
         -------
-        numpy.array : array, shape(n_elements)
+        numpy.ndarray, shape (n_elements,)
             centroid frames of the clusters for all of the elements
 
         .. versionchanged:: 1.0.0
@@ -240,7 +241,7 @@ if sklearn:
 
             Returns
             -------
-            numpy.array : array, shape(n_elements)
+            numpy.ndarray, shape (n_elements,)
                 centroid frames of the clusters for all of the elements
 
             .. versionchanged:: 1.0.0
@@ -326,7 +327,7 @@ if sklearn:
 
             Returns
             -------
-            numpy.array : array, shape(n_elements)
+            numpy.ndarray, shape (n_elements,)
                 centroid frames of the clusters for all of the elements
 
             .. versionchanged:: 1.0.0
@@ -432,13 +433,13 @@ if sklearn:
             Parameters
             ----------
 
-            coordinates : np.array
+            coordinates : numpy.ndarray
                 trajectory atom coordinates
 
 
             Returns
             -------
-            numpy.array : array, shape(n_elements)
+            numpy.ndarray, shape (n_elements,)
                 centroid frames of the clusters for all of the elements
 
             .. versionchanged:: 1.0.0

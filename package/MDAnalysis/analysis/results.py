@@ -10,7 +10,7 @@ Classes
 -------
 
 The :class:`Results` class is an extension of a built-in dictionary
-type, that holds all assigned attributes in :attr:`self.data` and 
+type, that holds all assigned attributes in :attr:`self.data` and
 allows for access either via dict-like syntax, or via class-like syntax:
 
 .. code-block:: python
@@ -22,7 +22,7 @@ allows for access either via dict-like syntax, or via class-like syntax:
 
 
 The :class:`ResultsGroup` can merge multiple :class:`Results` objects.
-It is mainly used by :class:`MDAnalysis.analysis.base.AnalysisBase` class, 
+It is mainly used by :class:`MDAnalysis.analysis.base.AnalysisBase` class,
 that uses :meth:`ResultsGroup.merge()` method to aggregate results from
 multiple workers, initialized during a parallel run:
 
@@ -30,7 +30,7 @@ multiple workers, initialized during a parallel run:
 
     from MDAnalysis.analysis.results import Results, ResultsGroup
     import numpy as np
-    
+
     r1, r2 = Results(), Results()
     r1.masses = [1, 2, 3, 4, 5]
     r2.masses = [0, 0, 0, 0]
@@ -51,7 +51,7 @@ multiple workers, initialized during a parallel run:
 
 from collections import UserDict
 import numpy as np
-from typing import Callable, Sequence
+from collections.abc import Callable, Sequence
 
 
 class Results(UserDict):
@@ -186,7 +186,7 @@ class ResultsGroup:
     .. versionadded:: 2.8.0
     """
 
-    def __init__(self, lookup: dict[str, Callable] = None):
+    def __init__(self, lookup: dict[str, Callable] | None = None):
         self._lookup = lookup
 
     def merge(
@@ -255,12 +255,12 @@ class ResultsGroup:
 
         Parameters
         ----------
-        arrs : list[np.ndarray]
+        arrs : list[numpy.ndarray]
             list of input arrays. Must have the same shape.
 
         Returns
         -------
-        np.ndarray
+        numpy.ndarray
             sum of input arrays
         """
         return np.array(arrs).sum(axis=0)
@@ -271,12 +271,12 @@ class ResultsGroup:
 
         Parameters
         ----------
-        arrs : list[np.ndarray]
+        arrs : list[numpy.ndarray]
             list of input arrays. Must have the same shape.
 
         Returns
         -------
-        np.ndarray
+        numpy.ndarray
             mean of input arrays
         """
         return np.array(arrs).mean(axis=0)
@@ -303,12 +303,12 @@ class ResultsGroup:
 
         Parameters
         ----------
-        arrs : list[np.ndarray]
+        arrs : list[numpy.ndarray]
             input numpy arrays
 
         Returns
         -------
-        np.ndarray
+        numpy.ndarray
             result of stacking
         """
         return np.hstack(arrs)
@@ -319,12 +319,12 @@ class ResultsGroup:
 
         Parameters
         ----------
-        arrs : list[np.ndarray]
+        arrs : list[numpy.ndarray]
             input numpy arrays
 
         Returns
         -------
-        np.ndarray
+        numpy.ndarray
             result of stacking
         """
         return np.vstack(arrs)

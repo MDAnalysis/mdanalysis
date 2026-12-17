@@ -33,11 +33,12 @@ while others are available only if scikit-learn is installed
 .. versionadded:: 0.16.0
 
 .. deprecated:: 2.8.0
-   This module is deprecated in favour of the 
+   This module is deprecated in favour of the
    MDAKit `mdaencore <https://mdanalysis.org/mdaencore/>`_ and will be removed
    in MDAnalysis 3.0.0.
 
 """
+
 import logging
 import warnings
 
@@ -80,7 +81,7 @@ class DimensionalityReductionMethod(object):
 
         Returns
         -------
-        numpy.array
+        numpy.ndarray
             coordinates in reduced space
 
         """
@@ -146,7 +147,7 @@ class StochasticProximityEmbeddingNative(DimensionalityReductionMethod):
 
         Returns
         -------
-        numpy.array
+        numpy.ndarray
             coordinates in reduced space
 
         """
@@ -194,13 +195,13 @@ if sklearn:
             Parameters
             ----------
 
-            coordinates : np.array
+            coordinates : numpy.ndarray
                 trajectory atom coordinates
 
 
             Returns
             -------
-            numpy.array
+            numpy.ndarray
                 coordinates in reduced space
             """
             coordinates = self.pca.fit_transform(coordinates)
