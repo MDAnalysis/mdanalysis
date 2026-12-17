@@ -328,3 +328,22 @@ def test_guessed_masses():
         u.atoms.masses[:7],
         [14.007, 32.06, 14.007, 14.007, 15.999, 15.999, 12.011],
     )
+
+
+def test_mol2_no_molecule_block(tmp_path):
+    """A mol2 file without a ``@<TRIPOS>MOLECULE`` block cannot be parsed."""
+    fname = tmp_path / "no_molecule.mol2"
+    fname.write_text("@<TRIPOS>ATOM\n1 C1 0.0 0.0 0.0 C.3 1 RES 0.0\n")
+    with pytest.raises(ValueError, match="needs to have at least one"):
+        mda.Universe(str(fname), format="MOL2")
+
+
+def test_mol2_block_without_atoms(tmp_path):
+    """A ``@<TRIPOS>MOLECULE`` block with an empty atom section is rejected."""
+    fname = tmp_path / "no_atoms.mol2"
+    fname.write_text(
+        "@<TRIPOS>MOLECULE\nempty\n0 0 0 0 0\nSMALL\nNO_CHARGES\n\n"
+        "@<TRIPOS>ATOM\n@<TRIPOS>BOND\n"
+    )
+    with pytest.raises(ValueError, match="has no atoms"):
+        mda.Universe(str(fname), format="MOL2")

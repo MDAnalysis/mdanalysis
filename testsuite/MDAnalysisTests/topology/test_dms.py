@@ -20,6 +20,11 @@
 # MDAnalysis: A Toolkit for the Analysis of Molecular Dynamics Simulations.
 # J. Comput. Chem. 32 (2011), 2319--2327, doi:10.1002/jcc.21787
 #
+import shutil
+import sqlite3
+
+import pytest
+
 import MDAnalysis as mda
 from MDAnalysisTests.topology.base import ParserBase
 from MDAnalysisTests.datafiles import DMS_DOMAINS, DMS_NO_SEGID
@@ -94,3 +99,28 @@ class TestDMSParserNoSegid(TestDMSParser):
 
         s5 = u.select_atoms("resname ALA")
         assert len(s5) == 190
+
+
+def test_dms_missing_file(tmp_path):
+    """A DMS file that does not exist raises an IOError naming the file."""
+    fname = tmp_path / "missing.dms"
+    with pytest.raises(IOError, match="No such file"):
+        mda.Universe(str(fname), format="DMS")
+
+
+def test_dms_no_particle_table(tmp_path):
+    """A database without a ``particle`` table gives a clear IOError."""
+    fname = tmp_path / "no_particles.dms"
+    sqlite3.connect(fname).close()
+    with pytest.raises(IOError, match="Failed reading the atoms"):
+        mda.Universe(str(fname), format="DMS")
+
+
+def test_dms_no_bond_table(tmp_path):
+    """A database with atoms but without a ``bond`` table gives a clear IOError."""
+    fname = tmp_path / "no_bonds.dms"
+    shutil.copy(DMS_DOMAINS, fname)
+    with sqlite3.connect(fname) as con:
+        con.execute("DROP TABLE bond")
+    with pytest.raises(IOError, match="Failed reading the bonds"):
+        mda.Universe(str(fname), format="DMS")
