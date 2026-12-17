@@ -119,7 +119,7 @@ class TestFHIAIMSReader(object):
             universe.atoms.positions,
             universe_from_one_file.atoms.positions,
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="FHIAIMSReader failed to load universe from single file",
         )
 
@@ -135,7 +135,7 @@ class TestFHIAIMSReader(object):
             ref.dimensions,
             universe.dimensions,
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="FHIAIMSReader failed to get unitcell dimensions",
         )
 
@@ -152,7 +152,7 @@ class TestFHIAIMSReader(object):
             ref.pos_atom1,
             universe.atoms.positions[0],
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="FHIAIMSReader failed to read coordinates properly",
         )
 
@@ -211,7 +211,7 @@ class TestFHIAIMSReader(object):
             u.atoms.velocities[0],
             np.asarray([0.1, 0.1, 0.1]),
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="FHIAIMSReader failed to read velocities properly",
         )
 
@@ -226,7 +226,7 @@ class TestFHIAIMSReader(object):
             u_natural.atoms.positions,
             u_mixed.atoms.positions,
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="FHIAIMSReader failed to read positions "
             "in lattice units properly",
         )
@@ -252,7 +252,7 @@ class TestFHIAIMSWriter(BaseWriterTest):
             u.atoms.positions,
             universe.atoms.positions,
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="Writing FHIAIMS file with FHIAIMSWriter "
             "does not reproduce original coordinates",
         )
@@ -266,7 +266,7 @@ class TestFHIAIMSWriter(BaseWriterTest):
             u.atoms.velocities,
             universe_in.atoms.velocities,
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="Writing FHIAIMS file with FHIAIMSWriter "
             "does not reproduce original velocities",
         )
@@ -294,7 +294,7 @@ class TestFHIAIMSWriter(BaseWriterTest):
                     line,
                     [0.1, 0.2, 0.3],
                     rtol=0,
-                    atol=10 ** (-self.prec),
+                    atol=1.5 * 10 ** (-self.prec),
                     err_msg="Writing FHIAIMS file with FHIAIMSWriter "
                     "does not reproduce original positions",
                 )

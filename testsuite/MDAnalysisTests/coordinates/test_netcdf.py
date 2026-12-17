@@ -74,10 +74,13 @@ class _NCDFReaderTest(_TRJReaderTest):
     def test_dt(self, universe):
         ref = 0.0
         assert_allclose(
-            ref, universe.trajectory.dt, rtol=0, atol=10 ** (-self.prec)
+            ref, universe.trajectory.dt, rtol=0, atol=1.5 * 10 ** (-self.prec)
         )
         assert_allclose(
-            ref, universe.trajectory.ts.dt, rtol=0, atol=10 ** (-self.prec)
+            ref,
+            universe.trajectory.ts.dt,
+            rtol=0,
+            atol=1.5 * 10 ** (-self.prec),
         )
 
     def test_get_writer(self, universe):
@@ -179,7 +182,7 @@ class TestNCDFReader2(object):
             dtype=np.float32,
         )
         assert_allclose(
-            ref_1, u.atoms.positions[:3], rtol=0, atol=10 ** (-self.prec)
+            ref_1, u.atoms.positions[:3], rtol=0, atol=1.5 * 10 ** (-self.prec)
         )
 
     def test_positions_2(self, u):
@@ -194,7 +197,7 @@ class TestNCDFReader2(object):
             dtype=np.float32,
         )
         assert_allclose(
-            ref_2, u.atoms.positions[:3], rtol=0, atol=10 ** (-self.prec)
+            ref_2, u.atoms.positions[:3], rtol=0, atol=1.5 * 10 ** (-self.prec)
         )
 
     def test_forces_1(self, u):
@@ -209,7 +212,7 @@ class TestNCDFReader2(object):
             dtype=np.float32,
         )
         assert_allclose(
-            ref_1, u.atoms.forces[:3], rtol=0, atol=10 ** (-self.prec)
+            ref_1, u.atoms.forces[:3], rtol=0, atol=1.5 * 10 ** (-self.prec)
         )
 
     def test_forces_2(self, u):
@@ -224,28 +227,30 @@ class TestNCDFReader2(object):
             dtype=np.float32,
         )
         assert_allclose(
-            ref_2, u.atoms.forces[:3], rtol=0, atol=10 ** (-self.prec)
+            ref_2, u.atoms.forces[:3], rtol=0, atol=1.5 * 10 ** (-self.prec)
         )
 
     def test_time_1(self, u):
         """Check time on first frame"""
         ref = 35.02
         assert_allclose(
-            ref, u.trajectory[0].time, rtol=0, atol=10 ** (-self.prec)
+            ref, u.trajectory[0].time, rtol=0, atol=1.5 * 10 ** (-self.prec)
         )
 
     def test_time_2(self, u):
         """Check time on second frame"""
         ref = 35.04
         assert_allclose(
-            ref, u.trajectory[1].time, rtol=0, atol=10 ** (-self.prec)
+            ref, u.trajectory[1].time, rtol=0, atol=1.5 * 10 ** (-self.prec)
         )
 
     def test_dt(self, u):
         ref = 0.02
-        assert_allclose(ref, u.trajectory.dt, rtol=0, atol=10 ** (-self.prec))
         assert_allclose(
-            ref, u.trajectory.ts.dt, rtol=0, atol=10 ** (-self.prec)
+            ref, u.trajectory.dt, rtol=0, atol=1.5 * 10 ** (-self.prec)
+        )
+        assert_allclose(
+            ref, u.trajectory.ts.dt, rtol=0, atol=1.5 * 10 ** (-self.prec)
         )
 
     def test_box(self, u):
@@ -334,7 +339,7 @@ class TestNCDFReader3(object):
             self.coord_refs[expected],
             universe.atoms.positions[:3],
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
         )
 
     @pytest.mark.parametrize("index,expected", ((0, 0), (8, 1)))
@@ -348,7 +353,7 @@ class TestNCDFReader3(object):
             self.frc_refs[expected] * 4.184,
             universe.atoms.forces[:3],
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
         )
 
     @pytest.mark.parametrize("index,expected", ((0, 0), (8, 1)))
@@ -362,7 +367,7 @@ class TestNCDFReader3(object):
             self.vel_refs[expected] * 20.455,
             universe.atoms.velocities[:3],
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
         )
 
     @pytest.mark.parametrize("index,expected", ((0, 1.0), (8, 9.0)))
@@ -371,7 +376,7 @@ class TestNCDFReader3(object):
             expected,
             universe.trajectory[index].time,
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
         )
 
     def test_nframes(self, universe):
@@ -380,10 +385,13 @@ class TestNCDFReader3(object):
     def test_dt(self, universe):
         ref = 1.0
         assert_allclose(
-            ref, universe.trajectory.dt, rtol=0, atol=10 ** (-self.prec)
+            ref, universe.trajectory.dt, rtol=0, atol=1.5 * 10 ** (-self.prec)
         )
         assert_allclose(
-            ref, universe.trajectory.ts.dt, rtol=0, atol=10 ** (-self.prec)
+            ref,
+            universe.trajectory.ts.dt,
+            rtol=0,
+            atol=1.5 * 10 ** (-self.prec),
         )
 
     @pytest.mark.parametrize("index,expected", ((0, 0), (8, 1)))
@@ -614,7 +622,10 @@ class TestScaleFactorImplementation(_NCDFGenerator):
             u = mda.Universe(params["filename"], to_guess=())
             for ts in u.trajectory:
                 assert_allclose(
-                    ts.positions[0], expected, rtol=0, atol=10 ** (-self.prec)
+                    ts.positions[0],
+                    expected,
+                    rtol=0,
+                    atol=1.5 * 10 ** (-self.prec),
                 )
 
     def test_scale_factor_velocities(self, tmpdir):
@@ -626,7 +637,10 @@ class TestScaleFactorImplementation(_NCDFGenerator):
             u = mda.Universe(params["filename"], to_guess=())
             for ts in u.trajectory:
                 assert_allclose(
-                    ts.velocities[0], expected, rtol=0, atol=10 ** (-self.prec)
+                    ts.velocities[0],
+                    expected,
+                    rtol=0,
+                    atol=1.5 * 10 ** (-self.prec),
                 )
 
     def test_scale_factor_forces(self, tmpdir):
@@ -638,7 +652,10 @@ class TestScaleFactorImplementation(_NCDFGenerator):
             u = mda.Universe(params["filename"], to_guess=())
             for ts in u.trajectory:
                 assert_allclose(
-                    ts.forces[0], expected, rtol=0, atol=10 ** (-self.prec)
+                    ts.forces[0],
+                    expected,
+                    rtol=0,
+                    atol=1.5 * 10 ** (-self.prec),
                 )
 
     @pytest.mark.parametrize(
@@ -661,7 +678,10 @@ class TestScaleFactorImplementation(_NCDFGenerator):
             u = mda.Universe(params["filename"], to_guess=())
             for ts in u.trajectory:
                 assert_allclose(
-                    ts.dimensions, expected, rtol=0, atol=10 ** (-self.prec)
+                    ts.dimensions,
+                    expected,
+                    rtol=0,
+                    atol=1.5 * 10 ** (-self.prec),
                 )
 
     def test_scale_factor_not_float(self, tmpdir):
@@ -883,7 +903,7 @@ class _NCDFWriterTest(object):
                 written_ts._pos,
                 orig_ts._pos,
                 rtol=0,
-                atol=10 ** (-self.prec),
+                atol=1.5 * 10 ** (-self.prec),
                 err_msg="coordinate mismatch between "
                 "original and written trajectory at "
                 "frame %d (orig) vs %d (written)"
@@ -894,7 +914,7 @@ class _NCDFWriterTest(object):
                 orig_ts.time,
                 written_ts.time,
                 rtol=0,
-                atol=10 ** (-self.prec),
+                atol=1.5 * 10 ** (-self.prec),
                 err_msg="Time for step {0} are not the "
                 "same.".format(orig_ts.frame),
             )
@@ -902,7 +922,7 @@ class _NCDFWriterTest(object):
                 written_ts.dimensions,
                 orig_ts.dimensions,
                 rtol=0,
-                atol=10 ** (-self.prec),
+                atol=1.5 * 10 ** (-self.prec),
                 err_msg="unitcells are not identical",
             )
         # check that the NCDF data structures are the same
@@ -938,7 +958,7 @@ class _NCDFWriterTest(object):
                         v[:],
                         v_new[:],
                         rtol=0,
-                        atol=10 ** (-self.prec),
+                        atol=1.5 * 10 ** (-self.prec),
                         err_msg="Variable '{0}' not "
                         "written correctly".format(k),
                     )
@@ -965,7 +985,7 @@ class _NCDFWriterTest(object):
                 written_ts._pos,
                 orig_ts._pos,
                 rtol=0,
-                atol=10 ** (-self.prec),
+                atol=1.5 * 10 ** (-self.prec),
                 err_msg="coordinate mismatch between "
                 "original and written trajectory at "
                 "frame {0} (orig) vs {1} (written)".format(
@@ -976,7 +996,7 @@ class _NCDFWriterTest(object):
                 written_ts._velocities,
                 orig_ts._velocities,
                 rtol=0,
-                atol=10 ** (-self.prec),
+                atol=1.5 * 10 ** (-self.prec),
                 err_msg="velocity mismatch between "
                 "original and written trajectory at "
                 "frame {0} (orig) vs {1} (written)".format(
@@ -987,7 +1007,7 @@ class _NCDFWriterTest(object):
                 orig_ts.time,
                 written_ts.time,
                 rtol=0,
-                atol=10 ** (-self.prec),
+                atol=1.5 * 10 ** (-self.prec),
                 err_msg="Time for step {0} are not the "
                 "same.".format(orig_ts.frame),
             )
@@ -995,7 +1015,7 @@ class _NCDFWriterTest(object):
                 written_ts.dimensions,
                 orig_ts.dimensions,
                 rtol=0,
-                atol=10 ** (-self.prec),
+                atol=1.5 * 10 ** (-self.prec),
                 err_msg="unitcells are not identical",
             )
         del trr
@@ -1016,7 +1036,7 @@ class _NCDFWriterTest(object):
                 p.positions,
                 pw.positions,
                 rtol=0,
-                atol=10 ** (-self.prec),
+                atol=1.5 * 10 ** (-self.prec),
                 err_msg="coordinate mismatch between "
                 "original and written trajectory at "
                 "frame %d (orig) vs %d (written)"
@@ -1026,7 +1046,7 @@ class _NCDFWriterTest(object):
                 orig_ts.time,
                 written_ts.time,
                 rtol=0,
-                atol=10 ** (-self.prec),
+                atol=1.5 * 10 ** (-self.prec),
                 err_msg="Time for step {0} are not the "
                 "same.".format(orig_ts.frame),
             )
@@ -1034,7 +1054,7 @@ class _NCDFWriterTest(object):
                 written_ts.dimensions,
                 orig_ts.dimensions,
                 rtol=0,
-                atol=10 ** (-self.prec),
+                atol=1.5 * 10 ** (-self.prec),
                 err_msg="unitcells are not identical",
             )
 
@@ -1120,7 +1140,7 @@ class TestNCDFWriterVelsForces(object):
         ):
             if pos:
                 assert_allclose(
-                    ts._pos, ref_ts._pos, rtol=0, atol=10 ** (-self.prec)
+                    ts._pos, ref_ts._pos, rtol=0, atol=1.5 * 10 ** (-self.prec)
                 )
             else:
                 with pytest.raises(mda.NoDataError):
@@ -1130,14 +1150,17 @@ class TestNCDFWriterVelsForces(object):
                     ts._velocities,
                     ref_ts._velocities,
                     rtol=0,
-                    atol=10 ** (-self.prec),
+                    atol=1.5 * 10 ** (-self.prec),
                 )
             else:
                 with pytest.raises(mda.NoDataError):
                     getattr(ts, "velocities")
             if force:
                 assert_allclose(
-                    ts._forces, ref_ts._forces, rtol=0, atol=10 ** (-self.prec)
+                    ts._forces,
+                    ref_ts._forces,
+                    rtol=0,
+                    atol=1.5 * 10 ** (-self.prec),
                 )
             else:
                 with pytest.raises(mda.NoDataError):

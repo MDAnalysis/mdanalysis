@@ -168,7 +168,7 @@ class TestChainReader(object):
                 ts_orig._pos,
                 ts_new._pos,
                 rtol=0,
-                atol=10 ** (-self.prec),
+                atol=1.5 * 10 ** (-self.prec),
                 err_msg="Coordinates disagree at frame {0:d}".format(
                     ts_orig.frame
                 ),

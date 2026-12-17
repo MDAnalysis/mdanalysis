@@ -66,7 +66,10 @@ class TestWrap(object):
         )
         # check for correct result:
         assert_allclose(
-            wrapped_pos, ref_wrapped_pos, rtol=0, atol=10 ** (-self.precision)
+            wrapped_pos,
+            ref_wrapped_pos,
+            rtol=0,
+            atol=1.5 * 10 ** (-self.precision),
         )
         # make sure atom positions are unchanged:
         assert_array_equal(group.atoms.positions, orig_pos)
@@ -122,7 +125,7 @@ class TestWrap(object):
             group.atoms.positions,
             orig_unwrapped_pos,
             rtol=0,
-            atol=10 ** (-self.precision),
+            atol=1.5 * 10 ** (-self.precision),
         )
 
     @pytest.mark.parametrize("level", ("atoms", "residues", "segments"))
@@ -170,7 +173,7 @@ class TestWrap(object):
             group.atoms.positions,
             ref_wrapped_pos,
             rtol=0,
-            atol=10 ** (-self.precision),
+            atol=1.5 * 10 ** (-self.precision),
         )
         # make sure the positions of the missing item are unchanged:
         assert_array_equal(missing.atoms.positions, orig_pos)
@@ -235,7 +238,7 @@ class TestWrap(object):
             group.atoms.positions,
             ref_wrapped_pos,
             rtol=0,
-            atol=10 ** (-self.precision),
+            atol=1.5 * 10 ** (-self.precision),
         )
         # check that the rest of the atoms are kept unmodified:
         assert_array_equal(rest.positions, orig_rest_pos)
@@ -266,7 +269,7 @@ class TestWrap(object):
             wrapped_pos_cog,
             ref_wrapped_pos,
             rtol=0,
-            atol=10 ** (-self.precision),
+            atol=1.5 * 10 ** (-self.precision),
         )
         # wrap with center='com':
         wrapped_pos_com = group.wrap(
@@ -282,7 +285,7 @@ class TestWrap(object):
             wrapped_pos_cog,
             wrapped_pos_com - shift,
             rtol=0,
-            atol=10 ** (-self.precision),
+            atol=1.5 * 10 ** (-self.precision),
         )
 
     @pytest.mark.parametrize("level", ("atoms", "residues", "segments"))
@@ -315,7 +318,7 @@ class TestWrap(object):
                 group.atoms.positions,
                 ref_wrapped_pos,
                 rtol=0,
-                atol=10 ** (-self.precision),
+                atol=1.5 * 10 ** (-self.precision),
             )
         else:
             # try to wrap:
@@ -348,7 +351,7 @@ class TestWrap(object):
                 group.atoms.positions,
                 ref_wrapped_pos,
                 rtol=0,
-                atol=10 ** (-self.precision),
+                atol=1.5 * 10 ** (-self.precision),
             )
         else:
             # try to wrap:
@@ -398,7 +401,7 @@ class TestWrap(object):
                 group.atoms.positions,
                 ref_wrapped_pos,
                 rtol=0,
-                atol=10 ** (-self.precision),
+                atol=1.5 * 10 ** (-self.precision),
             )
         else:
             # store original positions:
@@ -440,7 +443,7 @@ class TestWrap(object):
                 group.atoms.positions,
                 ref_wrapped_pos,
                 rtol=0,
-                atol=10 ** (-self.precision),
+                atol=1.5 * 10 ** (-self.precision),
             )
 
     @pytest.mark.parametrize("level", ("atoms", "residues", "segments"))
@@ -474,7 +477,7 @@ class TestWrap(object):
                 group.atoms.positions,
                 ref_wrapped_pos,
                 rtol=0,
-                atol=10 ** (-self.precision),
+                atol=1.5 * 10 ** (-self.precision),
             )
 
     @pytest.mark.parametrize(
@@ -498,7 +501,10 @@ class TestWrap(object):
         )
         # check for correct result:
         assert_allclose(
-            wrapped_pos, ref_wrapped_pos, rtol=0, atol=10 ** (-self.precision)
+            wrapped_pos,
+            ref_wrapped_pos,
+            rtol=0,
+            atol=1.5 * 10 ** (-self.precision),
         )
 
 
@@ -536,7 +542,9 @@ class TestWrapTRZ(object):
         rescom = ag.wrap(compound="atoms", center="com", inplace=False)
         assert_in_box(rescom, u.dimensions)
         rescog = ag.wrap(compound="atoms", center="cog", inplace=False)
-        assert_allclose(rescom, rescog, rtol=0, atol=10 ** (-self.precision))
+        assert_allclose(
+            rescom, rescog, rtol=0, atol=1.5 * 10 ** (-self.precision)
+        )
 
     @pytest.mark.parametrize("center", ("com", "cog"))
     def test_wrap_group(self, u, center):

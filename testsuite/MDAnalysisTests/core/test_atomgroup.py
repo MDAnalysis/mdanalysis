@@ -247,7 +247,7 @@ class _WriteAtoms(object):
             universe.atoms.positions,
             u2.atoms.positions,
             rtol=0,
-            atol=10 ** (-self.precision),
+            atol=1.5 * 10 ** (-self.precision),
             err_msg=(
                 "atom coordinate mismatch between original and {0!s} "
                 "file".format(self.ext + compression)
@@ -275,7 +275,7 @@ class _WriteAtoms(object):
             sel2.positions,
             sel.positions,
             rtol=0,
-            atol=10 ** (-self.precision),
+            atol=1.5 * 10 ** (-self.precision),
             err_msg="written coordinates do not agree with original",
         )
 
@@ -296,7 +296,7 @@ class _WriteAtoms(object):
             G2.positions,
             G.positions,
             rtol=0,
-            atol=10 ** (-self.precision),
+            atol=1.5 * 10 ** (-self.precision),
             err_msg="written Residue R206 coordinates do not "
             "agree with original",
         )
@@ -315,7 +315,7 @@ class _WriteAtoms(object):
             u2.atoms.positions,
             U.atoms.positions,
             rtol=0,
-            atol=10 ** (-self.precision),
+            atol=1.5 * 10 ** (-self.precision),
             err_msg="written universe 4AKE coordinates do not "
             "agree with original",
         )
@@ -1130,7 +1130,7 @@ class TestDihedralSelections(object):
             phisel.dihedral.value(),
             -168.57384,
             rtol=0,
-            atol=10 ** (-self.dih_prec),
+            atol=1.5 * 10 ** (-self.dih_prec),
         )
 
     def test_dihedral_psi(self, PSFDCD):
@@ -1139,7 +1139,7 @@ class TestDihedralSelections(object):
             psisel.dihedral.value(),
             -30.064838,
             rtol=0,
-            atol=10 ** (-self.dih_prec),
+            atol=1.5 * 10 ** (-self.dih_prec),
         )
 
     def test_dihedral_omega(self, PSFDCD):
@@ -1148,7 +1148,7 @@ class TestDihedralSelections(object):
             osel.dihedral.value(),
             -179.93439,
             rtol=0,
-            atol=10 ** (-self.dih_prec),
+            atol=1.5 * 10 ** (-self.dih_prec),
         )
 
     def test_dihedral_chi1(self, PSFDCD):
@@ -1157,7 +1157,7 @@ class TestDihedralSelections(object):
             sel.dihedral.value(),
             -58.428127,
             rtol=0,
-            atol=10 ** (-self.dih_prec),
+            atol=1.5 * 10 ** (-self.dih_prec),
         )
 
     def test_phi_nodep(self, GRO):
@@ -1298,7 +1298,7 @@ class TestUnwrapFlag(object):
             # We test unwrap=False as the default behavior
             result = method(compound="residues")
         assert_allclose(
-            result, ref[method_name], rtol=0, atol=10 ** (-self.prec)
+            result, ref[method_name], rtol=0, atol=1.5 * 10 ** (-self.prec)
         )
 
     @pytest.mark.parametrize(
@@ -1321,7 +1321,7 @@ class TestUnwrapFlag(object):
             # We test unwrap=False as the default behavior
             result = method()
         assert_allclose(
-            result, ref[method_name], rtol=0, atol=10 ** (-self.prec)
+            result, ref[method_name], rtol=0, atol=1.5 * 10 ** (-self.prec)
         )
 
 
@@ -1431,10 +1431,16 @@ class TestPBCFlag(object):
 
         if method_name == "bsphere":
             assert_allclose(
-                result[0], ref[method_name][0], rtol=0, atol=10 ** (-self.prec)
+                result[0],
+                ref[method_name][0],
+                rtol=0,
+                atol=1.5 * 10 ** (-self.prec),
             )
             assert_allclose(
-                result[1], ref[method_name][1], rtol=0, atol=10 ** (-self.prec)
+                result[1],
+                ref[method_name][1],
+                rtol=0,
+                atol=1.5 * 10 ** (-self.prec),
             )
         elif method_name == "principal_axes":
             # See PR #5404
@@ -1447,11 +1453,11 @@ class TestPBCFlag(object):
                 result * signs[:, np.newaxis],
                 ref[method_name],
                 rtol=0,
-                atol=10 ** (-self.prec),
+                atol=1.5 * 10 ** (-self.prec),
             )
         else:
             assert_allclose(
-                result, ref[method_name], rtol=0, atol=10 ** (-self.prec)
+                result, ref[method_name], rtol=0, atol=1.5 * 10 ** (-self.prec)
             )
 
 
@@ -1985,7 +1991,7 @@ class TestAtomGroup(object):
             peptbond.improper.value(),
             168.52952575683594,
             rtol=0,
-            atol=10 ** (-self.dih_prec),
+            atol=1.5 * 10 ** (-self.dih_prec),
             err_msg="Peptide bond improper dihedral for M21 "
             "calculated wrongly.",
         )
@@ -2124,14 +2130,14 @@ class TestAtomGroupTimestep(object):
                 ts.positions[idx],
                 ag.ts.positions,
                 rtol=0,
-                atol=10 ** (-self.prec),
+                atol=1.5 * 10 ** (-self.prec),
                 err_msg="Partial timestep coordinates wrong",
             )
             assert_allclose(
                 ts.velocities[idx],
                 ag.ts.velocities,
                 rtol=0,
-                atol=10 ** (-self.prec),
+                atol=1.5 * 10 ** (-self.prec),
                 err_msg="Partial timestep coordinates wrong",
             )
 

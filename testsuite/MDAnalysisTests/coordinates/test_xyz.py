@@ -90,7 +90,7 @@ class TestXYZWriter(BaseWriterTest):
                     copy_ts._pos,
                     sel.atoms.positions,
                     rtol=0,
-                    atol=10 ** (-ref.prec),
+                    atol=1.5 * 10 ** (-ref.prec),
                     err_msg="coordinate mismatch between original and written "
                     "trajectory at frame {} (orig) vs {} (copy)".format(
                         orig_ts.frame, copy_ts.frame

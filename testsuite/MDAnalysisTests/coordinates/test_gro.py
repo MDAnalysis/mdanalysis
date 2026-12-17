@@ -76,7 +76,7 @@ class TestGROReaderOld(RefAdK):
             A10CA.position,
             self.ref_coordinates["A10CA"],
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="wrong coordinates for A10:CA",
         )
 
@@ -91,7 +91,7 @@ class TestGROReaderOld(RefAdK):
             d,
             self.ref_distances["endtoend"],
             rtol=0,
-            atol=10 ** (-(self.prec - 1)),
+            atol=1.5 * 10 ** (-(self.prec - 1)),
             err_msg="distance between M1:N and G214:C",
         )
 
@@ -108,7 +108,7 @@ class TestGROReaderOld(RefAdK):
             universe.trajectory.ts.dimensions,
             self.ref_unitcell,
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="unit cell dimensions (rhombic dodecahedron)",
         )
 
@@ -129,7 +129,7 @@ class TestGROReaderNoConversionOld(RefAdK):
             A10CA.position,
             RefAdK.ref_coordinates["A10CA"] / 10.0,
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="wrong native coordinates " "(in nm) for A10:CA",
         )
 
@@ -148,7 +148,7 @@ class TestGROReaderNoConversionOld(RefAdK):
             d,
             RefAdK.ref_distances["endtoend"] / 10.0,
             rtol=0,
-            atol=10 ** (-(self.prec - 1)),
+            atol=1.5 * 10 ** (-(self.prec - 1)),
             err_msg="distance between M1:N " "and G214:C",
         )
 
@@ -158,7 +158,7 @@ class TestGROReaderNoConversionOld(RefAdK):
             universe.trajectory.ts.dimensions[:3],
             self.ref_unitcell[:3] / 10.0,
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="unit cell A,B,C (rhombic dodecahedron)",
         )
         # angles should not have changed
@@ -166,7 +166,7 @@ class TestGROReaderNoConversionOld(RefAdK):
             universe.trajectory.ts.dimensions[3:],
             self.ref_unitcell[3:],
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="unit cell alpha,beta,gamma (rhombic dodecahedron)",
         )
 

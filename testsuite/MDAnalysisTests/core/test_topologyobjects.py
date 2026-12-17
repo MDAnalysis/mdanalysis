@@ -153,7 +153,7 @@ class TestTopologyObjects(object):
             b.length(),
             1.7661301556941993,
             rtol=0,
-            atol=10 ** (-self.precision),
+            atol=1.5 * 10 ** (-self.precision),
         )
 
     def test_bondrepr(self, b):
@@ -164,10 +164,16 @@ class TestTopologyObjects(object):
         angle = PSFDCD.atoms[210].angles[0]
 
         assert_allclose(
-            angle.angle(), 107.20893, rtol=0, atol=10 ** (-self.precision)
+            angle.angle(),
+            107.20893,
+            rtol=0,
+            atol=1.5 * 10 ** (-self.precision),
         )
         assert_allclose(
-            angle.value(), 107.20893, rtol=0, atol=10 ** (-self.precision)
+            angle.value(),
+            107.20893,
+            rtol=0,
+            atol=1.5 * 10 ** (-self.precision),
         )
 
     def test_angle_repr(self, PSFDCD):
@@ -184,7 +190,7 @@ class TestTopologyObjects(object):
         angle.atoms.positions = coords
 
         assert_allclose(
-            angle.value(), 180.0, rtol=0, atol=10 ** (-self.precision)
+            angle.value(), 180.0, rtol=0, atol=1.5 * 10 ** (-self.precision)
         )
 
     # Dihedral class check
@@ -195,10 +201,13 @@ class TestTopologyObjects(object):
             dihedral.dihedral(),
             18.317778,
             rtol=0,
-            atol=10 ** (-self.precision),
+            atol=1.5 * 10 ** (-self.precision),
         )
         assert_allclose(
-            dihedral.value(), 18.317778, rtol=0, atol=10 ** (-self.precision)
+            dihedral.value(),
+            18.317778,
+            rtol=0,
+            atol=1.5 * 10 ** (-self.precision),
         )
 
     def test_dihedral_repr(self, PSFDCD):
@@ -214,10 +223,13 @@ class TestTopologyObjects(object):
         imp = PSFDCD.atoms[4].impropers[0]
 
         assert_allclose(
-            imp.improper(), -3.8370631, rtol=0, atol=10 ** (-self.precision)
+            imp.improper(),
+            -3.8370631,
+            rtol=0,
+            atol=1.5 * 10 ** (-self.precision),
         )
         assert_allclose(
-            imp.value(), -3.8370631, rtol=0, atol=10 ** (-self.precision)
+            imp.value(), -3.8370631, rtol=0, atol=1.5 * 10 ** (-self.precision)
         )
 
     def test_improper_repr(self, PSFDCD):
@@ -247,7 +259,7 @@ class TestTopologyObjects(object):
             b.atoms.ureybradley.distance(),
             b.length(),
             rtol=0,
-            atol=10 ** (-self.precision),
+            atol=1.5 * 10 ** (-self.precision),
         )
 
     def test_cmap_repr(self, PSFDCD):

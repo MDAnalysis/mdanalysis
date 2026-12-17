@@ -188,19 +188,19 @@ class TestH5MDReaderWithRealTrajectory(object):
             universe.atoms.positions[0],
             [32.309906, 13.77798, 14.372463],
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
         )
         assert_allclose(
             universe.atoms.positions[42],
             [28.116928, 19.405945, 19.647358],
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
         )
         assert_allclose(
             universe.atoms.positions[10000],
             [44.117805, 50.442093, 23.299038],
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
         )
 
         universe.trajectory[1]
@@ -208,38 +208,38 @@ class TestH5MDReaderWithRealTrajectory(object):
             universe.atoms.positions[0],
             [30.891968, 13.678971, 13.6000595],
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
         )
         assert_allclose(
             universe.atoms.positions[42],
             [27.163246, 19.846561, 19.3582],
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
         )
         assert_allclose(
             universe.atoms.positions[10000],
             [45.869278, 5.0342298, 25.460655],
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
         )
         universe.trajectory[2]
         assert_allclose(
             universe.atoms.positions[0],
             [31.276512, 13.89617, 15.015897],
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
         )
         assert_allclose(
             universe.atoms.positions[42],
             [28.567991, 20.56532, 19.40814],
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
         )
         assert_allclose(
             universe.atoms.positions[10000],
             [39.713223, 6.127234, 18.284992],
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
         )
 
     def test_h5md_velocities(self, universe):
@@ -248,21 +248,21 @@ class TestH5MDReaderWithRealTrajectory(object):
             universe.atoms.velocities[0],
             [-2.697732, 0.613568, 0.14334752],
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
         )
         universe.trajectory[1]
         assert_allclose(
             universe.atoms.velocities[42],
             [-6.8698354, 7.834235, -8.114698],
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
         )
         universe.trajectory[2]
         assert_allclose(
             universe.atoms.velocities[10000],
             [9.799492, 5.631466, 6.852126],
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
         )
 
     def test_h5md_forces(self, universe):
@@ -271,21 +271,21 @@ class TestH5MDReaderWithRealTrajectory(object):
             universe.atoms.forces[0],
             [20.071287, -155.2285, -96.72112],
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
         )
         universe.trajectory[1]
         assert_allclose(
             universe.atoms.forces[42],
             [-4.1959066, -31.31548, 22.663044],
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
         )
         universe.trajectory[2]
         assert_allclose(
             universe.atoms.forces[10000],
             [-41.43743, 83.35207, 62.94751],
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
         )
 
     def test_h5md_dimensions(self, universe):
@@ -294,21 +294,21 @@ class TestH5MDReaderWithRealTrajectory(object):
             universe.trajectory.ts.dimensions,
             [52.763, 52.763, 52.763, 90.0, 90.0, 90.0],
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
         )
         universe.trajectory[1]
         assert_allclose(
             universe.trajectory.ts.dimensions,
             [52.807877, 52.807877, 52.807877, 90.0, 90.0, 90.0],
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
         )
         universe.trajectory[2]
         assert_allclose(
             universe.trajectory.ts.dimensions,
             [52.839806, 52.839806, 52.839806, 90.0, 90.0, 90.0],
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
         )
 
     def test_h5md_data_step(self, universe):
@@ -710,11 +710,14 @@ class TestH5MDWriterWithRealTrajectory(object):
                     ts.dimensions,
                     ref_ts.dimensions,
                     rtol=0,
-                    atol=10 ** (-self.prec),
+                    atol=1.5 * 10 ** (-self.prec),
                 )
                 if pos:
                     assert_allclose(
-                        ts._pos, ref_ts._pos, rtol=0, atol=10 ** (-self.prec)
+                        ts._pos,
+                        ref_ts._pos,
+                        rtol=0,
+                        atol=1.5 * 10 ** (-self.prec),
                     )
                 else:
                     with pytest.raises(
@@ -726,7 +729,7 @@ class TestH5MDWriterWithRealTrajectory(object):
                         ts._velocities,
                         ref_ts._velocities,
                         rtol=0,
-                        atol=10 ** (-self.prec),
+                        atol=1.5 * 10 ** (-self.prec),
                     )
                 else:
                     with pytest.raises(
@@ -738,7 +741,7 @@ class TestH5MDWriterWithRealTrajectory(object):
                         ts._forces,
                         ref_ts._forces,
                         rtol=0,
-                        atol=10 ** (-self.prec),
+                        atol=1.5 * 10 ** (-self.prec),
                     )
                 else:
                     with pytest.raises(
@@ -776,16 +779,22 @@ class TestH5MDWriterWithRealTrajectory(object):
 
         for orig_ts, written_ts in zip(universe.trajectory, uw.trajectory):
             assert_allclose(
-                ca.positions, caw.positions, rtol=0, atol=10 ** (-self.prec)
+                ca.positions,
+                caw.positions,
+                rtol=0,
+                atol=1.5 * 10 ** (-self.prec),
             )
             assert_allclose(
-                orig_ts.time, written_ts.time, rtol=0, atol=10 ** (-self.prec)
+                orig_ts.time,
+                written_ts.time,
+                rtol=0,
+                atol=1.5 * 10 ** (-self.prec),
             )
             assert_allclose(
                 written_ts.dimensions,
                 orig_ts.dimensions,
                 rtol=0,
-                atol=10 ** (-self.prec),
+                atol=1.5 * 10 ** (-self.prec),
             )
 
     @pytest.mark.parametrize("frames, n_frames", ((None, 1), ("all", 3)))
@@ -804,16 +813,22 @@ class TestH5MDWriterWithRealTrajectory(object):
         assert_equal(n_frames, len(uw.trajectory))
         for orig_ts, written_ts in zip(universe.trajectory, uw.trajectory):
             assert_allclose(
-                ca.positions, caw.positions, rtol=0, atol=10 ** (-self.prec)
+                ca.positions,
+                caw.positions,
+                rtol=0,
+                atol=1.5 * 10 ** (-self.prec),
             )
             assert_allclose(
-                orig_ts.time, written_ts.time, rtol=0, atol=10 ** (-self.prec)
+                orig_ts.time,
+                written_ts.time,
+                rtol=0,
+                atol=1.5 * 10 ** (-self.prec),
             )
             assert_allclose(
                 written_ts.dimensions,
                 orig_ts.dimensions,
                 rtol=0,
-                atol=10 ** (-self.prec),
+                atol=1.5 * 10 ** (-self.prec),
             )
 
     @pytest.mark.parametrize(

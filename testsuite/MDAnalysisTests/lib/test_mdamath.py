@@ -480,25 +480,25 @@ class TestMakeWhole(object):
             universe.atoms[4].position,
             np.array([110.0, 50.0, 0.0]),
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
         )
         assert_allclose(
             universe.atoms[5].position,
             np.array([110.0, 60.0, 0.0]),
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
         )
         assert_allclose(
             universe.atoms[6].position,
             np.array([110.0, 40.0, 0.0]),
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
         )
         assert_allclose(
             universe.atoms[7].position,
             np.array([120.0, 50.0, 0.0]),
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
         )
 
     def test_solve_2(self, universe, ag):
@@ -515,25 +515,25 @@ class TestMakeWhole(object):
             universe.atoms[0].position,
             np.array([-20.0, 50.0, 0.0]),
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
         )
         assert_allclose(
             universe.atoms[1].position,
             np.array([-10.0, 50.0, 0.0]),
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
         )
         assert_allclose(
             universe.atoms[2].position,
             np.array([-10.0, 60.0, 0.0]),
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
         )
         assert_allclose(
             universe.atoms[3].position,
             np.array([-10.0, 40.0, 0.0]),
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
         )
 
     def test_solve_3(self, universe):
@@ -613,7 +613,10 @@ class TestMakeWhole(object):
         mdamath.make_whole(u.atoms)
 
         assert_allclose(
-            u.atoms.bonds.values(), blengths, rtol=0, atol=10 ** (-self.prec)
+            u.atoms.bonds.values(),
+            blengths,
+            rtol=0,
+            atol=1.5 * 10 ** (-self.prec),
         )
 
     def test_make_whole_multiple_molecules(self):

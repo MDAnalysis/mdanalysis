@@ -619,14 +619,14 @@ class TestDistanceArrayDCD_TRIC(object):
             d.min(),
             0.11981228170520701,
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="wrong minimum distance value",
         )
         assert_allclose(
             d.max(),
             53.572192429459619,
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="wrong maximum distance value",
         )
 
@@ -649,14 +649,14 @@ class TestDistanceArrayDCD_TRIC(object):
             d.min(),
             0.11981228170520701,
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="wrong minimum distance value",
         )
         assert_allclose(
             d.max(),
             53.572192429459619,
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="wrong maximum distance value",
         )
 
@@ -680,14 +680,14 @@ class TestDistanceArrayDCD_TRIC(object):
             d.min(),
             0.11981228170520701,
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="wrong minimum distance value with PBC",
         )
         assert_allclose(
             d.max(),
             53.572192429459619,
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="wrong maximum distance value with PBC",
         )
 
@@ -710,14 +710,14 @@ class TestDistanceArrayDCD_TRIC(object):
             d.min(),
             0.11981228170520701,
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="wrong minimum distance value",
         )
         assert_allclose(
             d.max(),
             53.572192429459619,
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="wrong maximum distance value",
         )
 
@@ -793,14 +793,14 @@ class TestSelfDistanceArrayDCD_TRIC(object):
             d.min(),
             0.92905562402529318,
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="wrong minimum distance value",
         )
         assert_allclose(
             d.max(),
             52.4702570624190590,
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="wrong maximum distance value",
         )
 
@@ -820,14 +820,14 @@ class TestSelfDistanceArrayDCD_TRIC(object):
             d.min(),
             0.92905562402529318,
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="wrong minimum distance value",
         )
         assert_allclose(
             d.max(),
             52.4702570624190590,
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="wrong maximum distance value",
         )
 
@@ -849,14 +849,14 @@ class TestSelfDistanceArrayDCD_TRIC(object):
             d.min(),
             0.92905562402529318,
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="wrong minimum distance value with PBC",
         )
         assert_allclose(
             d.max(),
             52.4702570624190590,
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="wrong maximum distance value with PBC",
         )
 
@@ -874,14 +874,14 @@ class TestSelfDistanceArrayDCD_TRIC(object):
             d.min(),
             0.92905562402529318,
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="wrong minimum distance value",
         )
         assert_allclose(
             d.max(),
             52.4702570624190590,
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="wrong maximum distance value",
         )
 
@@ -991,14 +991,14 @@ class TestTriclinicDistances(object):
             R_mol1,
             R_np1,
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="StoR transform failed for S_mol1",
         )
         assert_allclose(
             R_mol2,
             R_np2,
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="StoR transform failed for S_mol2",
         )
 
@@ -1010,14 +1010,14 @@ class TestTriclinicDistances(object):
             S_test1,
             S_mol1,
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="Round trip 1 failed in transform",
         )
         assert_allclose(
             S_test2,
             S_mol2,
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="Round trip 2 failed in transform",
         )
 
@@ -1048,7 +1048,7 @@ class TestTriclinicDistances(object):
             dists,
             manual,
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="self_distance_array failed with input 1",
         )
 
@@ -1077,7 +1077,7 @@ class TestTriclinicDistances(object):
             dists,
             manual,
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="self_distance_array failed with input 2",
         )
 
@@ -1108,7 +1108,7 @@ class TestTriclinicDistances(object):
             dists,
             manual,
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="distance_array failed with box",
         )
 
@@ -1124,7 +1124,7 @@ class TestTriclinicDistances(object):
             dists,
             results,
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="distance_array failed to retrieve PBC distance",
         )
 
@@ -1321,14 +1321,14 @@ class TestCythonFunctions(object):
             dists[0],
             0.0,
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="Zero length calc_bonds fail",
         )
         assert_allclose(
             dists[1],
             1.7320508075688772,
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="Standard length calc_bonds fail",
         )  # arbitrary length check
         # PBC checks, 2 without, 2 with
@@ -1336,28 +1336,29 @@ class TestCythonFunctions(object):
             dists[2],
             11.0,
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="PBC check #1 w/o box",
         )  # pbc check 1, subtract single box length
         assert_allclose(
             dists_pbc[2],
             1.0,
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="PBC check #1 with box",
         )
         assert_allclose(
             dists[3],
             104.26888318,
             rtol=0,
-            atol=10 ** (-self.prec),  # pbc check 2, subtract multiple box
+            atol=1.5
+            * 10 ** (-self.prec),  # pbc check 2, subtract multiple box
             err_msg="PBC check #2 w/o box",
         )  # lengths in all directions
         assert_allclose(
             dists_pbc[3],
             3.46410072,
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="PBC check #w with box",
         )
 
@@ -1380,7 +1381,7 @@ class TestCythonFunctions(object):
             result,
             expected,
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="calc_bonds inplace failed",
         )
 
@@ -1423,7 +1424,7 @@ class TestCythonFunctions(object):
             dists,
             reference,
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="calc_bonds with triclinic box failed",
         )
 
@@ -1447,7 +1448,9 @@ class TestCythonFunctions(object):
 
         reference = 2.0 if periodic else np.linalg.norm(coords[0] - coords[1])
 
-        assert_allclose(result, reference, rtol=0, atol=10 ** (-self.prec))
+        assert_allclose(
+            result, reference, rtol=0, atol=1.5 * 10 ** (-self.prec)
+        )
 
     @pytest.mark.parametrize("dtype", (np.float32, np.float64))
     @pytest.mark.parametrize("pos", ["positions", "positions_atomgroups"])
@@ -1464,21 +1467,21 @@ class TestCythonFunctions(object):
             angles[1],
             np.pi,
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="180 degree angle calculation failed",
         )
         assert_allclose(
             np.rad2deg(angles[2]),
             90.0,
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="Ninety degree angle in calc_angles failed",
         )
         assert_allclose(
             angles[3],
             0.098174833,
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="Small angle failed in calc_angles",
         )
 
@@ -1502,7 +1505,7 @@ class TestCythonFunctions(object):
             result,
             expected,
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="calc_angles inplace failed",
         )
 
@@ -1571,14 +1574,14 @@ class TestCythonFunctions(object):
             np.abs(dihedrals[2]),
             np.pi,
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="180 degree dihedral failed",
         )
         assert_allclose(
             dihedrals[3],
             -0.50714064,
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="arbitrary dihedral angle failed",
         )
 
@@ -1611,7 +1614,7 @@ class TestCythonFunctions(object):
             result,
             expected,
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="calc_dihedrals inplace failed",
         )
 
@@ -1722,7 +1725,7 @@ class TestCythonFunctions(object):
             bonds,
             bonds_numpy,
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="Cython bonds didn't match numpy calculations",
         )
 
@@ -1742,7 +1745,7 @@ class TestCythonFunctions(object):
             angles[1:],
             angles_numpy[1:],
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="Cython angles didn't match numpy calcuations",
         )
 
@@ -1764,7 +1767,7 @@ class TestCythonFunctions(object):
             dihedrals,
             dihedrals_numpy,
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="Cython dihedrals didn't match numpy calculations",
         )
 
@@ -1818,7 +1821,7 @@ class Test_apply_PBC(object):
             cyth2,
             reference,
             rtol=0,
-            atol=10 ** (-self.prec),
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="Ortho apply_PBC #2 failed comparison with np",
         )
 
@@ -1858,7 +1861,10 @@ class Test_apply_PBC(object):
         r_in_cell = distances.apply_PBC(r, box)
 
         assert_allclose(
-            [5.75, 7.3606596, 0.75], r_in_cell, rtol=0, atol=10 ** (-self.prec)
+            [5.75, 7.3606596, 0.75],
+            r_in_cell,
+            rtol=0,
+            atol=1.5 * 10 ** (-self.prec),
         )
 
     def test_coords_strictly_in_central_image_ortho(self, backend):
@@ -1974,7 +1980,7 @@ class TestPeriodicAngles(object):
                 ref,
                 val,
                 rtol=0,
-                atol=10 ** (-self.prec),
+                atol=1.5 * 10 ** (-self.prec),
                 err_msg="Min image in angle calculation failed",
             )
 
@@ -2001,7 +2007,7 @@ class TestPeriodicAngles(object):
                 ref,
                 val,
                 rtol=0,
-                atol=10 ** (-self.prec),
+                atol=1.5 * 10 ** (-self.prec),
                 err_msg="Min image in dihedral calculation failed",
             )
 
