@@ -358,6 +358,11 @@ class TestMatrixOperations(object):
         assert_array_equal(vec_sign, expected)
         assert vec_sign.dtype == evec.dtype
 
+    def test_evec_sign_complex(self):
+        evec = np.array([[1.0 + 1.0j, 2.0], [3.0, 4.0]])
+        with pytest.raises(TypeError, match="complex"):
+            mdamath.evec_sign(evec)
+
 
 class TestMakeWhole(object):
     """Set up a simple system:
