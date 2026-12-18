@@ -1237,6 +1237,33 @@ class TestUnwrapFlag(object):
             "shape_parameter",
         ),
     )
+
+    @pytest.mark.parametrize(
+        "n_residues", [2, 4]
+    )
+
+    @pytest.mark.parametrize(
+        "method_name", 
+            (
+            "asphericity", 
+            "shape_parameter"
+            )
+    )
+
+    def test_shape_descriptors_multiple_residues(self, n_residues, method_name):
+        u = UnWrapUniverse(is_triclinic=False)
+        residues = u.atoms.residues[:n_residues]
+
+        method = getattr(residues, method_name)
+        result = method(compound="residues")
+
+        ref = np.array(
+            [getattr(residue.atoms, method_name)() for residue in residues]
+        )
+
+        assert_equal(result.shape, (n_residues,))
+        assert_almost_equal(result, ref, self.prec)
+
     def test_residues(self, ag, unwrap, ref, method_name):
         method = getattr(ag, method_name)
         if unwrap:
