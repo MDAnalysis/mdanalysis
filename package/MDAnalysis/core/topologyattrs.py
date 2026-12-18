@@ -2004,7 +2004,7 @@ class Masses(AtomAttr):
         if len(eig_vals.shape) > 1:
             shape = (
                 27.0
-                * np.prod(eig_vals - np.mean(eig_vals, axis=1), axis=1)
+                * np.prod(eig_vals - np.mean(eig_vals, axis=1, keepdims=True), axis=1)
                 / np.power(np.sum(eig_vals, axis=1), 3)
             )
         else:
