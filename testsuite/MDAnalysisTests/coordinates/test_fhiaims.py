@@ -213,7 +213,9 @@ class TestFHIAIMSReader(object):
             mda.Universe(str(bad_file), format="FHIAIMS")
 
         bad_vel = tmp_path / "bad_vel.in"
-        bad_vel.write_text("atom 0.1 0.1 0.1 H\nvelocity 0.1 0.1 0.1\nvelocity 0.2 0.2 0.2\n")
+        bad_vel.write_text(
+            "atom 0.1 0.1 0.1 H\nvelocity 0.1 0.1 0.1\nvelocity 0.2 0.2 0.2\n"
+        )
         with pytest.raises(
             ValueError,
             match=rf"Non-conforming line \(velocity must follow atom\): \(velocity 0\.2 0\.2 0\.2\) in FHI-AIMS input file .*{bad_vel.name}$",
