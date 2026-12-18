@@ -1237,20 +1237,11 @@ class TestUnwrapFlag(object):
             "shape_parameter",
         ),
     )
-
-    @pytest.mark.parametrize(
-        "n_residues", [2, 4]
-    )
-
-    @pytest.mark.parametrize(
-        "method_name", 
-            (
-            "asphericity", 
-            "shape_parameter"
-            )
-    )
-
-    def test_shape_descriptors_multiple_residues(self, n_residues, method_name):
+    @pytest.mark.parametrize("n_residues", [2, 4])
+    @pytest.mark.parametrize("method_name", ("asphericity", "shape_parameter"))
+    def test_shape_descriptors_multiple_residues(
+        self, n_residues, method_name
+    ):
         u = UnWrapUniverse(is_triclinic=False)
         residues = u.atoms.residues[:n_residues]
 
