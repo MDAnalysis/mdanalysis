@@ -21,6 +21,7 @@
 # J. Comput. Chem. 32 (2011), 2319--2327, doi:10.1002/jcc.21787
 #
 from numpy.testing import assert_equal, assert_allclose
+import pytest
 
 import MDAnalysis as mda
 
@@ -52,3 +53,13 @@ class TestFHIAIMS(ParserBase):
 
     def test_elements(self, top):
         assert_equal(top.elements.values, ["O", "H", "H", "O", "H", "H"])
+
+    def test_bad_line_error_includes_filename(self, tmp_path):
+        bad_file = tmp_path / "bad_top.in"
+        bad_file.write_text("atom 0.0 0.0 0.0 H\nbad_line 1 2 3\n")
+        with pytest.raises(
+            ValueError,
+            match=rf"Non-conforming line: \(bad_line 1 2 3\) in FHI-AIMS input file .*{bad_file.name}$",
+        ):
+            with self.parser(str(bad_file)) as parser:
+                parser.parse()

@@ -145,7 +145,7 @@ class FHIAIMSReader(base.SingleFrameReaderBase):
                 if line.startswith("velocity"):
                     if not "atom" in oldline:
                         raise ValueError(
-                            "Non-conforming line (velocity must follow atom): ({0})in FHI-AIMS input file {0}".format(
+                            "Non-conforming line (velocity must follow atom): ({0}) in FHI-AIMS input file {1}".format(
                                 line, self.filename
                             )
                         )
@@ -160,7 +160,7 @@ class FHIAIMSReader(base.SingleFrameReaderBase):
                     oldline = line
                     continue
                 raise ValueError(
-                    "Non-conforming line: ({0})in FHI-AIMS input file {0}".format(
+                    "Non-conforming line: ({0}) in FHI-AIMS input file {1}".format(
                         line, self.filename
                     )
                 )
