@@ -20,6 +20,8 @@ The rules for this file:
  * 2.12.0
 
 Fixes
+ * Fixed broadcasting in `asphericity()` and `shape_parameter()` when
+    calculating shape descriptors for multiple residues (Issue #5600)
  * Fixed `DefaultGuesser.guess_atom_element` by adding a GD entry to
    `TABLE_ATOMELEMENTS` so atom names like `GD` and `GD3` are guessed as
    gadolinium (`GD`) instead of `G` (Issue #5578)
