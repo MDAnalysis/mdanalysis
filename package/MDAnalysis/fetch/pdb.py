@@ -139,7 +139,7 @@ def from_PDB(
 
     Examples
     --------
-    The module is not imported by ``import MDAnalysis``, so import it first:
+    Import the ``MDAnalysis.fetch`` module:
 
     >>> import MDAnalysis as mda
     >>> import MDAnalysis.fetch

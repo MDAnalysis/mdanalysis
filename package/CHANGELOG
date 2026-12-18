@@ -21,8 +21,7 @@ The rules for this file:
  * 2.12.0
 
 Fixes
- * Documented that `MDAnalysis.fetch` is not imported by `import MDAnalysis`
-   and must be imported explicitly; the `from_PDB` examples now do so
+ * Documented explicit import of `MDAnalysis.fetch` in examples
    (Issue #5611)
  * Fixed `DefaultGuesser.guess_atom_element` by adding a GD entry to
    `TABLE_ATOMELEMENTS` so atom names like `GD` and `GD3` are guessed as
