@@ -1,0 +1,163 @@
+# stale-PR workflow 
+
+name: Stale pull requests
+
+on:
+  schedule:
+    - cron: "0 0 * * *" # daily, 00:00 UTC
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Log what would happen without changing any PRs"
+        type: boolean
+        default: true
+
+permissions:
+  actions: write
+  issues: write
+  pull-requests: write
+
+concurrency:
+  group: stale-prs
+  cancel-in-progress: false
+
+jobs:
+  stale:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Reopen stale-closed PRs on request
+        uses: actions/github-script@v9
+        env:
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+        with:
+          script: |
+            // Reopen PRs closed by this workflow when their author comments /reopen.
+            const dryRun = process.env.DRY_RUN === 'true';
+            const { owner, repo } = context.repo;
+            const BOT = 'github-actions[bot]';
+
+            const closed = await github.paginate(github.rest.issues.listForRepo, {
+              owner, repo, state: 'closed', labels: 'stale-closed', per_page: 100,
+            });
+
+            for (const pr of closed.filter(i => i.pull_request && !i.pull_request.merged_at)) {
+              const number = pr.number;
+              const author = pr.user.login;
+              try {
+                // Skip PRs closed by a maintainer
+                const events = await github.paginate(github.rest.issues.listEvents, {
+                  owner, repo, issue_number: number, per_page: 100,
+                });
+                const lastClose = events.filter(e => e.event === 'closed').pop();
+                if (lastClose?.actor?.login !== BOT) continue;
+
+                // Only count /reopen comments from the author made after the close and
+                // after the bot's last reply
+                const comments = await github.paginate(github.rest.issues.listComments, {
+                  owner, repo, issue_number: number, since: lastClose.created_at, per_page: 100,
+                });
+                const lastBotReply = comments.filter(c => c.user.login === BOT).pop()?.created_at;
+                const cutoff = lastBotReply > lastClose.created_at ? lastBotReply : lastClose.created_at;
+                const requested = comments.some(c =>
+                  c.created_at > cutoff &&
+                  c.user.login === author &&
+                  c.body?.trim().toLowerCase() === '/reopen');
+                if (!requested) continue;
+
+                if (dryRun) {
+                  core.info(`#${number}: [dry run] would reopen`);
+                  continue;
+                }
+
+                try {
+                  await github.rest.pulls.update({ owner, repo, pull_number: number, state: 'open' });
+                } catch (err) {
+                  core.warning(`#${number}: could not reopen: ${err.message}`);
+                  await github.rest.issues.createComment({ owner, repo, issue_number: number,
+                    body: `@${author} this pull request could not be reopened automatically, usually ` +
+                          `because its branch or fork was deleted. Please open a new pull request ` +
+                          `and link to this one.` });
+                  continue;
+                }
+
+                for (const name of ['stale', 'inactive', 'stale-closed']) {
+                  await github.rest.issues.removeLabel({ owner, repo, issue_number: number, name })
+                    .catch(() => {});
+                }
+                await github.rest.issues.createComment({ owner, repo, issue_number: number,
+                  body: `Reopened at the request of @${author}.` });
+                core.info(`#${number}: reopened`);
+              } catch (err) { 
+                core.warning(`#${number}: ${err.message}`);
+              }
+            }
+
+      - name: Mark and close stale PRs
+        uses: actions/stale@v11
+        with:
+          debug-only: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+          operations-per-run: 500
+
+          # PRs only: never touch issues.
+          days-before-issue-stale: -1
+          days-before-issue-close: -1
+
+          # Only PRs that have already had the 14-day reminder.
+          only-pr-labels: inactive
+          exempt-pr-labels: keep-open,needs review,historical
+          exempt-draft-pr: true
+
+          days-before-pr-stale: 14 # counted from the reminder, so day 28 overall
+          days-before-pr-close: 7 # day 35 overall
+          stale-pr-label: stale
+          close-pr-label: stale-closed # keeps closed PRs easy to find
+          labels-to-remove-when-unstale: inactive
+          stale-pr-message: >
+            This pull request has had no activity for 4 weeks, including 2 weeks
+            since the last reminder, so it has been marked **stale**. It will be
+            closed in 7 days unless there is new activity.
+
+
+            If you are still working on it, please **leave a comment** to remove
+            the stale label. Pushing commits alone keeps the PR open for another 7
+            days but doesn't remove the label. If you are waiting for a review,
+            say so and a maintainer may follow up. Note that maintainers may still
+            decide to close the PR if they feel it does not justify the review
+            effort.
+            See the [stale PR policy](https://github.com/MDAnalysis/mdanalysis/blob/develop/STALE_PR_POLICY.md).
+          close-pr-message: >
+            This pull request has been closed after 5 weeks without activity.
+
+
+            If you are the author and would like to continue, comment `/reopen`
+            and it will be reopened within 24 hours.
+            Anyone may also start a new PR that builds on this one.
+            See the [stale PR policy](https://github.com/MDAnalysis/mdanalysis/blob/develop/STALE_PR_POLICY.md).
+ 
+      - name: Remind after 14 days without activity
+        uses: actions/stale@v11
+        with:
+          debug-only: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+          operations-per-run: 500
+
+          days-before-issue-stale: -1
+          days-before-issue-close: -1
+
+          exempt-pr-labels: stale,keep-open,needs review,historical
+          exempt-draft-pr: true
+
+          days-before-pr-stale: 14
+          days-before-pr-close: -1 # this step never closes
+          stale-pr-label: inactive
+          stale-pr-message: >
+            This pull request hasn't had any activity for 2 weeks. Has it been
+            forgotten about?
+
+
+            If you're still working on it, or waiting on a review, a quick comment
+            is enough to keep it open. If you can't continue, please say so, so
+            someone else can pick it up. Without activity it will be marked stale
+            in 2 weeks and closed a week after that.
+            See the [stale PR policy](https://github.com/MDAnalysis/mdanalysis/blob/develop/STALE_PR_POLICY.md).
+            
+            @MDAnalysis/coredevs
