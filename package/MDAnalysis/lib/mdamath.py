@@ -43,6 +43,7 @@ Linear algebra
 .. autofunction:: triclinic_box
 .. autofunction:: triclinic_vectors
 .. autofunction:: box_volume
+.. autofunction:: evec_sign
 
 
 Connectivity
@@ -455,3 +456,67 @@ def box_volume(dimensions: npt.ArrayLike) -> float:
         tri_vecs = triclinic_vectors(dim, dtype=np.float64)
         volume = tri_vecs[0, 0] * tri_vecs[1, 1] * tri_vecs[2, 2]
     return volume
+
+
+def evec_sign(eigvectors: npt.NDArray) -> npt.NDArray:
+    """Enforce sign convention for `eigvectors`.
+
+    Adjusts the signs of the eigenvectors such that the largest magnitude
+    component in each vector is positive. When two components have the same
+    magnitude, the first occurrence is set as positive. Only operates on real
+    eigenvectors.
+
+    Parameters
+    ----------
+    eigvectors : ndarray
+        ``(n, k)`` array of ``k`` eigenvectors with dimension ``n``. The
+        eigenvectors must be real, otherwise an error will be raised. Assumes
+        one eigenvector per column.
+
+    Returns
+    -------
+    eigvectors_adjusted : ndarray
+        A numpy array with the same shape and dtype as the input of
+        sign-corrected eigenvectors.
+
+    Raises
+    ------
+    TypeError
+        If one or more of the eigenvectors are complex.
+
+    Examples
+    --------
+    The eigenvectors (stored as columns) are flipped so that the largest
+    magnitude component of each is positive:
+
+    >>> import numpy as np
+    >>> from MDAnalysis.lib.mdamath import evec_sign
+    >>> evecs = np.array([[ 1.,  2.],
+    ...                   [ 3., -4.],
+    ...                   [-5.,  6.]])
+    >>> evec_sign(evecs)
+    array([[-1.,  2.],
+           [-3., -4.],
+           [ 5.,  6.]])
+
+    When components are tied in magnitude, the first occurrence is
+    made positive:
+
+    >>> evec_sign(np.array([[-0.5],
+    ...                     [ 0.5]]))
+    array([[ 0.5],
+           [-0.5]])
+
+
+    .. versionadded:: 2.12.0
+    """
+    if np.iscomplexobj(eigvectors):
+        raise TypeError(
+            "The eigenvector sign convention is not supported for "
+            "complex vectors."
+        )
+    vec = np.copy(eigvectors)
+    max_comp = np.argmax(np.abs(vec), axis=0, keepdims=True)
+    signs = np.sign(np.take_along_axis(vec, max_comp, axis=0))
+    vec *= signs
+    return vec
