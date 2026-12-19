@@ -1223,21 +1223,11 @@ class TestUnwrapFlag(object):
         group.masses = [100.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
         return group
 
-    @pytest.mark.parametrize(
-        "unwrap, ref",
-        ((True, ref_Unwrap_residues), (False, ref_noUnwrap_residues)),
-    )
+    @pytest.mark.parametrize("n_residues", [2, 4])
     @pytest.mark.parametrize(
         "method_name",
-        (
-            "center_of_geometry",
-            "center_of_mass",
-            "moment_of_inertia",
-            "asphericity",
-            "shape_parameter",
-        ),
+        ("asphericity", "shape_parameter"),
     )
-    @pytest.mark.parametrize("n_residues", [2, 4])
     def test_shape_descriptors_multiple_residues(
         self, n_residues, method_name
     ):
@@ -1254,6 +1244,20 @@ class TestUnwrapFlag(object):
         assert_equal(result.shape, (n_residues,))
         assert_almost_equal(result, ref, self.prec)
 
+    @pytest.mark.parametrize(
+        "unwrap, ref",
+        ((True, ref_Unwrap_residues), (False, ref_noUnwrap_residues)),
+    )
+    @pytest.mark.parametrize(
+        "method_name",
+        (
+            "center_of_geometry",
+            "center_of_mass",
+            "moment_of_inertia",
+            "asphericity",
+            "shape_parameter",
+        ),
+    )
     def test_residues(self, ag, unwrap, ref, method_name):
         method = getattr(ag, method_name)
         if unwrap:
