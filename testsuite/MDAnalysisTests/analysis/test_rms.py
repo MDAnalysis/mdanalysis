@@ -589,3 +589,56 @@ def test_class_is_parallelizable(classname, is_parallelizable):
 )
 def test_supported_backends(classname, backends):
     assert classname.get_supported_backends() == backends
+
+
+@pytest.mark.parametrize(
+    "a, b",
+    [
+        # all atoms at the same position
+        (np.ones((10, 3)), 2 * np.ones((10, 3))),
+        # a single atom
+        (np.ones((1, 3)), np.zeros((1, 3))),
+        # two symmetric atoms
+        (np.array([[0.0, 0, 0], [1, 0, 0]]), np.array([[0.0, 0, 0], [-1, 0, 0]])),
+    ],
+)
+def test_rmsd_superposition_degenerate_structures(a, b):
+    # QCP does not converge for these structures (issue #945), the
+    # superposition RMSD is nevertheless well defined
+    assert_almost_equal(rms.rmsd(a, b, superposition=True), 0.0, decimal=6)
+
+
+def test_rmsd_superposition_degenerate_structures_weighted():
+    a = np.ones((10, 3))
+    b = 2 * np.ones((10, 3))
+    weights = np.arange(1, 11)
+    assert_almost_equal(
+        rms.rmsd(a, b, superposition=True, weights=weights), 0.0, decimal=6
+    )
+
+
+def test_rmsd_superposition_origin_atom():
+    # from issue #945: one atom exactly at the origin
+    a = np.ones((100, 3))
+    b = np.zeros((100, 3))
+    for i in range(100):
+        a[i, :] += i
+        b[i, :] += i
+    b[0, :] = 0
+    assert_almost_equal(rms.rmsd(a, b, superposition=True), 0.0, decimal=6)
+
+
+def test_rmsd_superposition_rotated_structure():
+    # a rotated and translated copy must superimpose exactly
+    rng = np.random.default_rng(42)
+    a = rng.normal(size=(30, 3))
+    theta = 0.7
+    rotation = np.array(
+        [
+            [np.cos(theta), -np.sin(theta), 0.0],
+            [np.sin(theta), np.cos(theta), 0.0],
+            [0.0, 0.0, 1.0],
+        ]
+    )
+    b = a @ rotation.T + np.array([1.0, 2.0, 3.0])
+    assert_almost_equal(rms.rmsd(a, b, superposition=True), 0.0, decimal=6)

@@ -274,12 +274,51 @@ def rmsd(a, b, weights=None, center=False, superposition=False):
         weights = np.asarray(weights, dtype=np.float64) / np.mean(weights)
 
     if superposition:
-        return qcp.CalcRMSDRotationalMatrix(a, b, N, None, weights)
+        value = qcp.CalcRMSDRotationalMatrix(a, b, N, None, weights)
+        if not np.isfinite(value):
+            # The QCP eigenvalue iteration can fail to converge for
+            # degenerate structures (e.g. a single atom, or all atoms at the
+            # same position), in which case it returns a non-finite value
+            # (see issue #945). The superposition RMSD is still well defined
+            # for these inputs, so fall back to the SVD solution.
+            value = _superposition_rmsd_svd(a, b, weights)
+        return value
     else:
         if weights is not None:
             return np.sqrt(np.sum(weights[:, np.newaxis] * ((a - b) ** 2)) / N)
         else:
             return np.sqrt(np.sum((a - b) ** 2) / N)
+
+
+def _superposition_rmsd_svd(ref, conf, weights=None):
+    """Minimal RMSD after superposition, calculated with an SVD.
+
+    This is a fallback for :func:`rmsd` for the degenerate structures where
+    the quaternion-based QCP algorithm does not converge. It solves the same
+    problem (the optimal rotation is the one that minimises the weighted sum
+    of squared distances) but is slower, which is why it is not the default.
+    """
+    ref = np.asarray(ref, dtype=np.float64)
+    conf = np.asarray(conf, dtype=np.float64)
+    N = ref.shape[0]
+    if weights is None:
+        weights = np.ones(N, dtype=np.float64)
+    else:
+        weights = np.asarray(weights, dtype=np.float64)
+
+    # M = sum_i w_i conf_i ref_i^T
+    M = (weights[:, np.newaxis] * conf).T @ ref
+    U, singular_values, Vt = np.linalg.svd(M)
+    # the optimal rotation is the proper rotation R = V diag(1, 1, d) U^T with
+    # d = sign(det(V U^T)), so tr(R M) = s_0 + s_1 + d * s_2
+    d = np.sign(np.linalg.det(Vt.T @ U.T))
+    max_trace = singular_values[0] + singular_values[1] + d * singular_values[2]
+
+    E0 = np.sum(weights * np.sum(conf**2, axis=1)) + np.sum(
+        weights * np.sum(ref**2, axis=1)
+    )
+    msd = max(E0 - 2.0 * max_trace, 0.0) / N
+    return np.sqrt(msd)
 
 
 def process_selection(select):
