@@ -265,6 +265,11 @@ def soft_cut_q(r, r0, beta=5.0, lambda_constant=1.8):
     xp = array_namespace(r, r0)
     r = xp.asarray(r)
     r0 = xp.asarray(r0)
+    # the standard doesn't define integer array * float scalar promotion
+    if not xp.isdtype(r.dtype, "real floating"):
+        r = xp.astype(r, xp.float64)
+    if not xp.isdtype(r0.dtype, "real floating"):
+        r0 = xp.astype(r0, xp.float64)
     result = 1 / (1 + xp.exp(beta * (r - lambda_constant * r0)))
 
     return xp.sum(result) / r0.size

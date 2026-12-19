@@ -7,6 +7,7 @@ from collections.abc import Generator
 
 
 import numpy as np
+import array_api_strict
 import pytest
 from array_api_compat import array_namespace
 from array_api_extra.testing import patch_lazy_xp_functions
@@ -42,7 +43,7 @@ with warnings.catch_warnings():
     _array_api_backends = pytest.mark.array_api_backends
 xp_available_backends = [
     pytest.param(np, id='numpy', marks=_array_api_backends),
-    pytest.param(np, id='array_api_strict', marks=_array_api_backends)
+    pytest.param(array_api_strict, id='array_api_strict', marks=_array_api_backends)
 ]
 
 xp_known_backends = {'numpy', 'array_api_strict', 'torch', 'cupy', 'jax.numpy',
