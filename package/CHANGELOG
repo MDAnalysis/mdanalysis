@@ -38,6 +38,8 @@ Fixes
    (issue #5541, Discussion #4792, see PR #5463 for details).
  * Fixed broken doctest examples in the `DCDFile`, `TRRFile`, and `XTCFile`
    docstrings (Issue #5575).
+ * Fixed vertical alignment of field-list entries in the API documentation
+   by adjusting the custom CSS (PR #5620).
 
 Enhancements
  * DSSP finds the hydrogens of all residues with one selection instead of
