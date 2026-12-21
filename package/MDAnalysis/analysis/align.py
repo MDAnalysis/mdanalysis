@@ -1647,6 +1647,12 @@ def get_matching_atoms(ag1, ag2, tol_mass=0.1, strict=False, match_atoms=True):
        :func:`get_matching_atoms` and now returns matching atomgroups
        (possibly with residues removed)
 
+    .. versionchanged:: 2.12.0
+       Residues with mismatching atom counts are now identified by
+       ``resindex`` instead of ``resid`` when deciding which residues to
+       discard, so residues in different segments/chains that happen to
+       share a ``resid`` are no longer confused with each other.
+
     """
 
     if ag1.n_atoms != ag2.n_atoms:
@@ -1717,13 +1723,19 @@ def get_matching_atoms(ag1, ag2, tol_mass=0.1, strict=False, match_atoms=True):
             def get_atoms_byres(g, match_mask=None):
                 # not pretty... but need to do things on a per-atom basis in
                 # order to preserve original selection
+                # NOTE: use resindices, not resids, to identify residues.
+                # resids are only unique within a segment, so matching by
+                # resid alone can mix up atoms from different segments/
+                # chains that happen to share a resid (e.g. multi-chain PDB
+                # structures). resindices are unique across the whole
+                # Universe.
                 if match_mask is None:
                     match_mask = np.logical_not(mismatch_mask)
                 ag = g.atoms
-                good = ag.residues.resids[match_mask]  # resid for each residue
-                resids = ag.resids  # resid for each atom
+                good = ag.residues.resindices[match_mask]  # resindex per residue
+                resindices = ag.resindices  # resindex for each atom
                 # boolean array for all matching atoms
-                ix_good = np.isin(resids, good)
+                ix_good = np.isin(resindices, good)
                 return ag[ix_good]
 
             _ag1 = get_atoms_byres(ag1)
