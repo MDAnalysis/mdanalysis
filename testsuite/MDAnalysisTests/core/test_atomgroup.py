@@ -1992,6 +1992,22 @@ class TestAtomGroup(object):
             assert not np.allclose(ag2.asphericity(), ref)
             assert len(w) == 1
 
+    def test_shape_parameter_compound(self, universe):
+        ag = universe.residues[:4].atoms
+        expected = np.array([res.atoms.shape_parameter() for res in ag.residues])
+        assert_almost_equal(ag.shape_parameter(compound="residues"), expected, 6)
+        ag3 = universe.residues[:3].atoms
+        expected3 = np.array([res.atoms.shape_parameter() for res in ag3.residues])
+        assert_almost_equal(ag3.shape_parameter(compound="residues"), expected3, 6)
+
+    def test_asphericity_compound(self, universe):
+        ag = universe.residues[:4].atoms
+        expected = np.array([res.atoms.asphericity() for res in ag.residues])
+        assert_almost_equal(ag.asphericity(compound="residues"), expected, 6)
+        ag3 = universe.residues[:3].atoms
+        expected3 = np.array([res.atoms.asphericity() for res in ag3.residues])
+        assert_almost_equal(ag3.asphericity(compound="residues"), expected3, 6)
+
     def test_positions(self, universe):
         ag = universe.select_atoms("bynum 12:42")
         pos = ag.positions + 3.14
