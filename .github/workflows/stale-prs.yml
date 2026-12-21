@@ -44,7 +44,7 @@ jobs:
               const number = pr.number;
               const author = pr.user.login;
               try {
-                // Skip PRs closed by a maintainer
+                // Skip PRs closed by a maintainer or contributor
                 const events = await github.paginate(github.rest.issues.listEvents, {
                   owner, repo, issue_number: number, per_page: 100,
                 });
@@ -61,7 +61,7 @@ jobs:
                 const requested = comments.some(c =>
                   c.created_at > cutoff &&
                   c.user.login === author &&
-                  c.body?.trim().toLowerCase() === '/reopen');
+                  c.body?.toLowerCase().includes('/reopen'));
                 if (!requested) continue;
 
                 if (dryRun) {
@@ -118,9 +118,8 @@ jobs:
             closed in 7 days unless there is new activity.
 
 
-            If you are still working on it, please **leave a comment** to remove
-            the stale label. Pushing commits alone keeps the PR open for another 7
-            days but doesn't remove the label. If you are waiting for a review,
+            If you are still working on it, please **leave a comment** or add new code to remove
+            the stale label. If you are waiting for a review,
             say so and a maintainer may follow up. Note that maintainers may still
             decide to close the PR if they feel it does not justify the review
             effort.

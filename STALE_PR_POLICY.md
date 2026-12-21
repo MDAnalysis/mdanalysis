@@ -23,9 +23,9 @@ This policy helps us focus attention on active pull requests and maintain a clea
 * 7 days after a PR is marked as stale, it will be automatically closed if there is no additional activity.  
 * Draft PRs and PRs marked by maintainers as *needs review*, *keep-open* and *historical* are exempt from the policy.
 
-## Re-opening and Removing the *stale* label
+## Re-opening and Removing the *stale* and *inactive* labels
 
-* The *stale* label can be removed by a new comment to the PR.
+* The *stale* and *inactive* labels can be removed by a new comment to the PR or the addition of new code.
 * If you are the author of a PR closed by this policy and wish to keep working on it, comment `/reopen` and it will be automatically reopened within 24 hours. Maintainers can also reopen any PR directly.
 
 
