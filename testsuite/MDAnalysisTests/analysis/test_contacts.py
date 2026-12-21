@@ -45,9 +45,9 @@ from MDAnalysisTests.datafiles import (
 @make_xp_test_case(contacts.soft_cut_q)
 def test_soft_cut_q(xp):
     # just check some of the extremal points
-    assert_close(contacts.soft_cut_q(xp.asarray([0]), xp.asarray([0])), xp.asarray(0.5))
-    assert_close(contacts.soft_cut_q(xp.asarray([100]), xp.asarray([0])), xp.asarray(0.), rtol=0, atol=1.5e-7)
-    assert_close(contacts.soft_cut_q(xp.asarray([-100]), xp.asarray([0])), xp.asarray(1.), rtol=0, atol=1.5e-7)
+    assert_close(contacts.soft_cut_q(xp.asarray([0]), xp.asarray([0])), xp.asarray(0.5, dtype=xp.float64))
+    assert_close(contacts.soft_cut_q(xp.asarray([100]), xp.asarray([0])), xp.asarray(0., dtype=xp.float64), rtol=0, atol=1.5e-7)
+    assert_close(contacts.soft_cut_q(xp.asarray([-100]), xp.asarray([0])), xp.asarray(1., dtype=xp.float64), rtol=0, atol=1.5e-7)
 
 
 def test_soft_cut_q_folded():
