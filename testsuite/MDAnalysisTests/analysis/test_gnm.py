@@ -29,7 +29,7 @@ import numpy as np
 import pytest
 from numpy.testing import assert_allclose
 
-from MDAnalysisTests.datafiles import GRO, XTC
+from MDAnalysisTests.datafiles import DCD, GRO, MMTF, PSF, XTC
 
 
 @pytest.fixture()
@@ -278,3 +278,25 @@ def test_gnm_odd_frames_per_worker(universe):
     gnm = mda.analysis.gnm.GNMAnalysis(universe)
     results = gnm.run(stop=9, backend="multiprocessing", n_workers=2).results
     assert results.eigenvectors.shape == (9, 214)
+
+
+def test_closeContactGNMAnalysis_non_contiguous_resindices():
+    u = mda.Universe(MMTF)
+    gnm = mda.analysis.gnm.closeContactGNMAnalysis(u)
+
+    gnm.run()
+
+    assert gnm.results.times.size > 0
+
+
+def test_closeContactGNMAnalysis_subset_resindices():
+    u = mda.Universe(PSF, DCD)
+    gnm = mda.analysis.gnm.closeContactGNMAnalysis(
+        u, select="resid 2:10 or resid 100", weights="size"
+    )
+
+    matrix = gnm.generate_kirchoff()
+
+    assert matrix.shape == (10, 10)
+    assert np.abs(matrix[0]).sum() > 0
+    assert_allclose(matrix[-1], np.zeros(10))
