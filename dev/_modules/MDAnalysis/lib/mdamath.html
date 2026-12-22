@@ -186,6 +186,7 @@
 <span class="sd">.. autofunction:: triclinic_box</span>
 <span class="sd">.. autofunction:: triclinic_vectors</span>
 <span class="sd">.. autofunction:: box_volume</span>
+<span class="sd">.. autofunction:: evec_sign</span>
 
 
 <span class="sd">Connectivity</span>
@@ -630,6 +631,73 @@
         <span class="n">tri_vecs</span> <span class="o">=</span> <span class="n">triclinic_vectors</span><span class="p">(</span><span class="n">dim</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
         <span class="n">volume</span> <span class="o">=</span> <span class="n">tri_vecs</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">tri_vecs</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="n">tri_vecs</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span>
     <span class="k">return</span> <span class="n">volume</span></div>
+
+
+
+<div class="viewcode-block" id="evec_sign">
+<a class="viewcode-back" href="../../../documentation_pages/lib/mdamath.html#MDAnalysis.lib.mdamath.evec_sign">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">evec_sign</span><span class="p">(</span><span class="n">eigvectors</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Enforce sign convention for `eigvectors`.</span>
+
+<span class="sd">    Adjusts the signs of the eigenvectors such that the largest magnitude</span>
+<span class="sd">    component in each vector is positive. When two components have the same</span>
+<span class="sd">    magnitude, the first occurrence is set as positive. Only operates on real</span>
+<span class="sd">    eigenvectors.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    eigvectors : ndarray</span>
+<span class="sd">        ``(n, k)`` array of ``k`` eigenvectors with dimension ``n``. The</span>
+<span class="sd">        eigenvectors must be real, otherwise an error will be raised. Assumes</span>
+<span class="sd">        one eigenvector per column.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    eigvectors_adjusted : ndarray</span>
+<span class="sd">        A numpy array with the same shape and dtype as the input of</span>
+<span class="sd">        sign-corrected eigenvectors.</span>
+
+<span class="sd">    Raises</span>
+<span class="sd">    ------</span>
+<span class="sd">    TypeError</span>
+<span class="sd">        If one or more of the eigenvectors are complex.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    The eigenvectors (stored as columns) are flipped so that the largest</span>
+<span class="sd">    magnitude component of each is positive:</span>
+
+<span class="sd">    &gt;&gt;&gt; import numpy as np</span>
+<span class="sd">    &gt;&gt;&gt; from MDAnalysis.lib.mdamath import evec_sign</span>
+<span class="sd">    &gt;&gt;&gt; evecs = np.array([[ 1.,  2.],</span>
+<span class="sd">    ...                   [ 3., -4.],</span>
+<span class="sd">    ...                   [-5.,  6.]])</span>
+<span class="sd">    &gt;&gt;&gt; evec_sign(evecs)</span>
+<span class="sd">    array([[-1.,  2.],</span>
+<span class="sd">           [-3., -4.],</span>
+<span class="sd">           [ 5.,  6.]])</span>
+
+<span class="sd">    When components are tied in magnitude, the first occurrence is</span>
+<span class="sd">    made positive:</span>
+
+<span class="sd">    &gt;&gt;&gt; evec_sign(np.array([[-0.5],</span>
+<span class="sd">    ...                     [ 0.5]]))</span>
+<span class="sd">    array([[ 0.5],</span>
+<span class="sd">           [-0.5]])</span>
+
+
+<span class="sd">    .. versionadded:: 2.12.0</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">iscomplexobj</span><span class="p">(</span><span class="n">eigvectors</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span>
+            <span class="s2">"The eigenvector sign convention is not supported for "</span>
+            <span class="s2">"complex vectors."</span>
+        <span class="p">)</span>
+    <span class="n">vec</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">copy</span><span class="p">(</span><span class="n">eigvectors</span><span class="p">)</span>
+    <span class="n">max_comp</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">argmax</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">vec</span><span class="p">),</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">keepdims</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">signs</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sign</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">take_along_axis</span><span class="p">(</span><span class="n">vec</span><span class="p">,</span> <span class="n">max_comp</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">))</span>
+    <span class="n">vec</span> <span class="o">*=</span> <span class="n">signs</span>
+    <span class="k">return</span> <span class="n">vec</span></div>
 
 </pre></div>
 

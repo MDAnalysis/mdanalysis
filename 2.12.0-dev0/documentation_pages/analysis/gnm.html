@@ -262,7 +262,8 @@ double counting. No checks are applied.</p></li>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="MDAnalysis.analysis.gnm.GNMAnalysis.results.eigenvectors">
 <span class="sig-prename descclassname"><span class="pre">results.</span></span><span class="sig-name descname"><span class="pre">eigenvectors</span></span><a class="headerlink" href="#MDAnalysis.analysis.gnm.GNMAnalysis.results.eigenvectors" title="Link to this definition"></a></dt>
-<dd><p>calculated eigenvectors</p>
+<dd><p>calculated eigenvectors. The eigenvectors follow the convention
+given by <a class="reference internal" href="../lib/mdamath.html#MDAnalysis.lib.mdamath.evec_sign" title="MDAnalysis.lib.mdamath.evec_sign"><code class="xref py py-func docutils literal notranslate"><span class="pre">evec_sign()</span></code></a>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)">numpy.ndarray</a></p>
@@ -299,8 +300,8 @@ from multiple workers.</p>
 <div class="versionchanged">
 <p><span class="versionmodified changed">Changed in version 2.12.0: </span>Changed matrix computation to use <code class="docutils literal notranslate"><span class="pre">self_capped_distance</span></code> for proper
 handling of periodic boundary conditions. Changed eigendecomposition to
-use <code class="docutils literal notranslate"><span class="pre">np.linalg.eigh</span></code> rather than <code class="docutils literal notranslate"><span class="pre">np.linalg.svd</span></code> which may impact
-the signs of eigenvectors.</p>
+use <code class="docutils literal notranslate"><span class="pre">np.linalg.eigh</span></code> rather than <code class="docutils literal notranslate"><span class="pre">np.linalg.svd</span></code>. The signs of
+<code class="docutils literal notranslate"><span class="pre">results.eigenvectors</span></code> now follow a deterministic convention.</p>
 </div>
 <dl class="py method">
 <dt class="sig sig-object py" id="MDAnalysis.analysis.gnm.GNMAnalysis.generate_kirchoff">

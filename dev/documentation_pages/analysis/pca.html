@@ -281,7 +281,8 @@ all principal components</p></li>
 <dd><p>Principal components of the feature space,
 representing the directions of maximum variance in the data.
 The column vector p_components[:, i] is the eigenvector
-corresponding to the variance[i].</p>
+corresponding to the variance[i]. The eigenvectors follow
+the convention given by <a class="reference internal" href="../lib/mdamath.html#MDAnalysis.lib.mdamath.evec_sign" title="MDAnalysis.lib.mdamath.evec_sign"><code class="xref py py-func docutils literal notranslate"><span class="pre">evec_sign()</span></code></a>.</p>
 <div class="versionadded">
 <p><span class="versionmodified added">Added in version 2.0.0.</span></p>
 </div>
@@ -397,6 +398,9 @@ described by #4425 and fixed by #4423). Previously, behaviour was to
 manually iterate through <code class="docutils literal notranslate"><span class="pre">self._trajectory</span></code>, which would
 incorrectly handle cases where the <code class="docutils literal notranslate"><span class="pre">frame</span></code> argument
 was passed.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Changed in version 2.12.0: </span>signs of <a class="reference internal" href="#MDAnalysis.analysis.pca.PCA.p_components" title="MDAnalysis.analysis.pca.PCA.p_components"><code class="xref py py-attr docutils literal notranslate"><span class="pre">p_components</span></code></a> now follow a deterministic sign convention</p>
 </div>
 <dl class="py method">
 <dt class="sig sig-object py" id="MDAnalysis.analysis.pca.PCA.cumulative_overlap">

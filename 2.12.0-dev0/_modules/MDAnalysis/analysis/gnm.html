@@ -227,7 +227,6 @@
 
 <span class="sd">.. versionchanged:: 0.16.0</span>
 <span class="sd">   removed unused function :func:`backup_file`</span>
-
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">itertools</span>
@@ -240,7 +239,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">..lib</span><span class="w"> </span><span class="kn">import</span> <span class="n">distances</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">..lib.util</span><span class="w"> </span><span class="kn">import</span> <span class="n">deprecate</span>
 
-
+<span class="kn">from</span><span class="w"> </span><span class="nn">MDAnalysis.lib</span><span class="w"> </span><span class="kn">import</span> <span class="n">mdamath</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">MDAnalysis.analysis.base</span><span class="w"> </span><span class="kn">import</span> <span class="n">Results</span>
 
 <span class="n">logger</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="s2">"MDAnalysis.analysis.GNM"</span><span class="p">)</span>
@@ -393,7 +392,8 @@
 <span class="sd">    results.eigenvalues : numpy.ndarray</span>
 <span class="sd">            calculated eigenvalues</span>
 <span class="sd">    results.eigenvectors : numpy.ndarray</span>
-<span class="sd">            calculated eigenvectors</span>
+<span class="sd">            calculated eigenvectors. The eigenvectors follow the convention</span>
+<span class="sd">            given by :func:`~MDAnalysis.lib.mdamath.evec_sign`.</span>
 
 <span class="sd">    See Also</span>
 <span class="sd">    --------</span>
@@ -425,8 +425,8 @@
 <span class="sd">    .. versionchanged:: 2.12.0</span>
 <span class="sd">       Changed matrix computation to use ``self_capped_distance`` for proper</span>
 <span class="sd">       handling of periodic boundary conditions. Changed eigendecomposition to</span>
-<span class="sd">       use ``np.linalg.eigh`` rather than ``np.linalg.svd`` which may impact</span>
-<span class="sd">       the signs of eigenvectors.</span>
+<span class="sd">       use ``np.linalg.eigh`` rather than ``np.linalg.svd``. The signs of</span>
+<span class="sd">       ``results.eigenvectors`` now follow a deterministic convention.</span>
 <span class="sd">    """</span>
 
     <span class="n">_analysis_algorithm_is_parallelizable</span> <span class="o">=</span> <span class="kc">True</span>
@@ -543,7 +543,7 @@
         <span class="c1"># Save the results somewhere useful in some useful format. Usefully.</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_generate_output</span><span class="p">(</span>
             <span class="n">evals</span><span class="p">,</span>
-            <span class="n">evecs</span><span class="p">,</span>
+            <span class="n">mdamath</span><span class="o">.</span><span class="n">evec_sign</span><span class="p">(</span><span class="n">evecs</span><span class="p">),</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">results</span><span class="p">,</span>
             <span class="n">ReportVector</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">ReportVector</span><span class="p">,</span>
             <span class="n">counter</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_ts</span><span class="o">.</span><span class="n">frame</span><span class="p">,</span>

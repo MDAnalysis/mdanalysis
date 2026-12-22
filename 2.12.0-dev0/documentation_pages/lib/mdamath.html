@@ -446,6 +446,58 @@ for invalid dimensions.</p>
 </div>
 </dd></dl>
 
+<dl class="py function">
+<dt class="sig sig-object py" id="MDAnalysis.lib.mdamath.evec_sign">
+<span class="sig-prename descclassname"><span class="pre">MDAnalysis.lib.mdamath.</span></span><span class="sig-name descname"><span class="pre">evec_sign</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">eigvectors</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.dtype.html#numpy.dtype" title="(in NumPy v2.5)"><span class="pre">dtype</span></a><span class="p"><span class="pre">[</span></span><span class="pre">_ScalarT</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.dtype.html#numpy.dtype" title="(in NumPy v2.5)"><span class="pre">dtype</span></a><span class="p"><span class="pre">[</span></span><span class="pre">_ScalarT</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../../_modules/MDAnalysis/lib/mdamath.html#evec_sign"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#MDAnalysis.lib.mdamath.evec_sign" title="Link to this definition"></a></dt>
+<dd><p>Enforce sign convention for <cite>eigvectors</cite>.</p>
+<p>Adjusts the signs of the eigenvectors such that the largest magnitude
+component in each vector is positive. When two components have the same
+magnitude, the first occurrence is set as positive. Only operates on real
+eigenvectors.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>eigvectors</strong> (<em>ndarray</em>) – <code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">k)</span></code> array of <code class="docutils literal notranslate"><span class="pre">k</span></code> eigenvectors with dimension <code class="docutils literal notranslate"><span class="pre">n</span></code>. The
+eigenvectors must be real, otherwise an error will be raised. Assumes
+one eigenvector per column.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>eigvectors_adjusted</strong> – A numpy array with the same shape and dtype as the input of
+sign-corrected eigenvectors.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>ndarray</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#TypeError" title="(in Python v3.15)"><strong>TypeError</strong></a> – If one or more of the eigenvectors are complex.</p>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<p>The eigenvectors (stored as columns) are flipped so that the largest
+magnitude component of each is positive:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">MDAnalysis.lib.mdamath</span><span class="w"> </span><span class="kn">import</span> <span class="n">evec_sign</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">evecs</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span> <span class="mf">1.</span><span class="p">,</span>  <span class="mf">2.</span><span class="p">],</span>
+<span class="gp">... </span>                  <span class="p">[</span> <span class="mf">3.</span><span class="p">,</span> <span class="o">-</span><span class="mf">4.</span><span class="p">],</span>
+<span class="gp">... </span>                  <span class="p">[</span><span class="o">-</span><span class="mf">5.</span><span class="p">,</span>  <span class="mf">6.</span><span class="p">]])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">evec_sign</span><span class="p">(</span><span class="n">evecs</span><span class="p">)</span>
+<span class="go">array([[-1.,  2.],</span>
+<span class="go">       [-3., -4.],</span>
+<span class="go">       [ 5.,  6.]])</span>
+</pre></div>
+</div>
+<p>When components are tied in magnitude, the first occurrence is
+made positive:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">evec_sign</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="o">-</span><span class="mf">0.5</span><span class="p">],</span>
+<span class="gp">... </span>                    <span class="p">[</span> <span class="mf">0.5</span><span class="p">]]))</span>
+<span class="go">array([[ 0.5],</span>
+<span class="go">       [-0.5]])</span>
+</pre></div>
+</div>
+<div class="versionadded">
+<p><span class="versionmodified added">Added in version 2.12.0.</span></p>
+</div>
+</dd></dl>
+
 </section>
 <section id="connectivity">
 <h2><span class="section-number">15.2.7.2. </span>Connectivity<a class="headerlink" href="#connectivity" title="Link to this heading"></a></h2>

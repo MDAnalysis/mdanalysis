@@ -2428,7 +2428,10 @@
 <span class="sd">        -------</span>
 <span class="sd">        axis_vectors : array</span>
 <span class="sd">            3 x 3 array with ``v[0]`` as first, ``v[1]`` as second, and</span>
-<span class="sd">            ``v[2]`` as third eigenvector.</span>
+<span class="sd">            ``v[2]`` as third eigenvector. The first and second eigenvectors</span>
+<span class="sd">            follow the convention given by</span>
+<span class="sd">            :func:`~MDAnalysis.lib.mdamath.evec_sign` with the sign of the</span>
+<span class="sd">            third chosen to form a right-handed coordinate system.</span>
 
 
 <span class="sd">        .. versionchanged:: 0.8</span>
@@ -2438,6 +2441,10 @@
 <span class="sd">        .. versionchanged:: 2.1.0</span>
 <span class="sd">           Renamed `pbc` kwarg to `wrap`. `pbc` is still accepted but</span>
 <span class="sd">           is deprecated and will be removed in version 3.0.</span>
+<span class="sd">        .. versionchanged:: 2.12.0</span>
+<span class="sd">           The first two axes now follow a deterministic convention given by</span>
+<span class="sd">           :func:`~MDAnalysis.lib.mdamath.evec_sign`. The third axis is</span>
+<span class="sd">           set by right-handedness.</span>
 <span class="sd">        """</span>
         <span class="n">atomgroup</span> <span class="o">=</span> <span class="n">group</span><span class="o">.</span><span class="n">atoms</span>
         <span class="n">e_val</span><span class="p">,</span> <span class="n">e_vec</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">eigh</span><span class="p">(</span><span class="n">atomgroup</span><span class="o">.</span><span class="n">moment_of_inertia</span><span class="p">(</span><span class="n">wrap</span><span class="o">=</span><span class="n">wrap</span><span class="p">))</span>
@@ -2446,10 +2453,11 @@
         <span class="n">indices</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">argsort</span><span class="p">(</span><span class="n">e_val</span><span class="p">)[::</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
         <span class="c1"># Make transposed in more logical form. See Issue 33.</span>
         <span class="n">e_vec</span> <span class="o">=</span> <span class="n">e_vec</span><span class="p">[:,</span> <span class="n">indices</span><span class="p">]</span><span class="o">.</span><span class="n">T</span>
-
+        <span class="c1"># Apply eigenvector sign convention to first two evecs</span>
+        <span class="n">e_vec</span><span class="p">[:</span><span class="mi">2</span><span class="p">]</span> <span class="o">=</span> <span class="n">mdamath</span><span class="o">.</span><span class="n">evec_sign</span><span class="p">(</span><span class="n">e_vec</span><span class="p">[:</span><span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">T</span><span class="p">)</span><span class="o">.</span><span class="n">T</span>
         <span class="c1"># Make sure the right hand convention is followed</span>
         <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">dot</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">cross</span><span class="p">(</span><span class="n">e_vec</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">e_vec</span><span class="p">[</span><span class="mi">1</span><span class="p">]),</span> <span class="n">e_vec</span><span class="p">[</span><span class="mi">2</span><span class="p">])</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
-            <span class="n">e_vec</span> <span class="o">*=</span> <span class="o">-</span><span class="mi">1</span>
+            <span class="n">e_vec</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">*=</span> <span class="o">-</span><span class="mi">1</span>
 
         <span class="k">return</span> <span class="n">e_vec</span></div>
 

@@ -1955,7 +1955,10 @@ calculation. [<code class="docutils literal notranslate"><span class="pre">False
 </dl>
 <dl class="simple">
 <dt>axis_vectors<span class="classifier">array</span></dt><dd><p>3 x 3 array with <code class="docutils literal notranslate"><span class="pre">v[0]</span></code> as first, <code class="docutils literal notranslate"><span class="pre">v[1]</span></code> as second, and
-<code class="docutils literal notranslate"><span class="pre">v[2]</span></code> as third eigenvector.</p>
+<code class="docutils literal notranslate"><span class="pre">v[2]</span></code> as third eigenvector. The first and second eigenvectors
+follow the convention given by
+<a class="reference internal" href="../lib/mdamath.html#MDAnalysis.lib.mdamath.evec_sign" title="MDAnalysis.lib.mdamath.evec_sign"><code class="xref py py-func docutils literal notranslate"><span class="pre">evec_sign()</span></code></a> with the sign of the
+third chosen to form a right-handed coordinate system.</p>
 </dd>
 </dl>
 <div class="versionchanged">
@@ -1967,6 +1970,11 @@ calculation. [<code class="docutils literal notranslate"><span class="pre">False
 <div class="versionchanged">
 <p><span class="versionmodified changed">Changed in version 2.1.0: </span>Renamed <cite>pbc</cite> kwarg to <cite>wrap</cite>. <cite>pbc</cite> is still accepted but
 is deprecated and will be removed in version 3.0.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Changed in version 2.12.0: </span>The first two axes now follow a deterministic convention given by
+<a class="reference internal" href="../lib/mdamath.html#MDAnalysis.lib.mdamath.evec_sign" title="MDAnalysis.lib.mdamath.evec_sign"><code class="xref py py-func docutils literal notranslate"><span class="pre">evec_sign()</span></code></a>. The third axis is
+set by right-handedness.</p>
 </div>
 </div></blockquote>
 <div class="admonition note">
@@ -4637,7 +4645,10 @@ calculation. [<code class="docutils literal notranslate"><span class="pre">False
 </dl>
 <dl class="simple">
 <dt>axis_vectors<span class="classifier">array</span></dt><dd><p>3 x 3 array with <code class="docutils literal notranslate"><span class="pre">v[0]</span></code> as first, <code class="docutils literal notranslate"><span class="pre">v[1]</span></code> as second, and
-<code class="docutils literal notranslate"><span class="pre">v[2]</span></code> as third eigenvector.</p>
+<code class="docutils literal notranslate"><span class="pre">v[2]</span></code> as third eigenvector. The first and second eigenvectors
+follow the convention given by
+<a class="reference internal" href="../lib/mdamath.html#MDAnalysis.lib.mdamath.evec_sign" title="MDAnalysis.lib.mdamath.evec_sign"><code class="xref py py-func docutils literal notranslate"><span class="pre">evec_sign()</span></code></a> with the sign of the
+third chosen to form a right-handed coordinate system.</p>
 </dd>
 </dl>
 <div class="versionchanged">
@@ -4649,6 +4660,11 @@ calculation. [<code class="docutils literal notranslate"><span class="pre">False
 <div class="versionchanged">
 <p><span class="versionmodified changed">Changed in version 2.1.0: </span>Renamed <cite>pbc</cite> kwarg to <cite>wrap</cite>. <cite>pbc</cite> is still accepted but
 is deprecated and will be removed in version 3.0.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Changed in version 2.12.0: </span>The first two axes now follow a deterministic convention given by
+<a class="reference internal" href="../lib/mdamath.html#MDAnalysis.lib.mdamath.evec_sign" title="MDAnalysis.lib.mdamath.evec_sign"><code class="xref py py-func docutils literal notranslate"><span class="pre">evec_sign()</span></code></a>. The third axis is
+set by right-handedness.</p>
 </div>
 </div></blockquote>
 <div class="admonition note">
@@ -6827,7 +6843,10 @@ calculation. [<code class="docutils literal notranslate"><span class="pre">False
 </dl>
 <dl class="simple">
 <dt>axis_vectors<span class="classifier">array</span></dt><dd><p>3 x 3 array with <code class="docutils literal notranslate"><span class="pre">v[0]</span></code> as first, <code class="docutils literal notranslate"><span class="pre">v[1]</span></code> as second, and
-<code class="docutils literal notranslate"><span class="pre">v[2]</span></code> as third eigenvector.</p>
+<code class="docutils literal notranslate"><span class="pre">v[2]</span></code> as third eigenvector. The first and second eigenvectors
+follow the convention given by
+<a class="reference internal" href="../lib/mdamath.html#MDAnalysis.lib.mdamath.evec_sign" title="MDAnalysis.lib.mdamath.evec_sign"><code class="xref py py-func docutils literal notranslate"><span class="pre">evec_sign()</span></code></a> with the sign of the
+third chosen to form a right-handed coordinate system.</p>
 </dd>
 </dl>
 <div class="versionchanged">
@@ -6839,6 +6858,11 @@ calculation. [<code class="docutils literal notranslate"><span class="pre">False
 <div class="versionchanged">
 <p><span class="versionmodified changed">Changed in version 2.1.0: </span>Renamed <cite>pbc</cite> kwarg to <cite>wrap</cite>. <cite>pbc</cite> is still accepted but
 is deprecated and will be removed in version 3.0.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Changed in version 2.12.0: </span>The first two axes now follow a deterministic convention given by
+<a class="reference internal" href="../lib/mdamath.html#MDAnalysis.lib.mdamath.evec_sign" title="MDAnalysis.lib.mdamath.evec_sign"><code class="xref py py-func docutils literal notranslate"><span class="pre">evec_sign()</span></code></a>. The third axis is
+set by right-handedness.</p>
 </div>
 </div></blockquote>
 <div class="admonition note">

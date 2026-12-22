@@ -267,6 +267,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">MDAnalysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">Universe</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">MDAnalysis.analysis.align</span><span class="w"> </span><span class="kn">import</span> <span class="n">_fit_to</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">MDAnalysis.lib.log</span><span class="w"> </span><span class="kn">import</span> <span class="n">ProgressBar</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">MDAnalysis.lib</span><span class="w"> </span><span class="kn">import</span> <span class="n">mdamath</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">..lib</span><span class="w"> </span><span class="kn">import</span> <span class="n">util</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">..due</span><span class="w"> </span><span class="kn">import</span> <span class="n">due</span><span class="p">,</span> <span class="n">Doi</span>
@@ -317,7 +318,8 @@
 <span class="sd">        Principal components of the feature space,</span>
 <span class="sd">        representing the directions of maximum variance in the data.</span>
 <span class="sd">        The column vector p_components[:, i] is the eigenvector</span>
-<span class="sd">        corresponding to the variance[i].</span>
+<span class="sd">        corresponding to the variance[i]. The eigenvectors follow</span>
+<span class="sd">        the convention given by :func:`~MDAnalysis.lib.mdamath.evec_sign`.</span>
 
 <span class="sd">        .. versionadded:: 2.0.0</span>
 
@@ -384,6 +386,8 @@
 <span class="sd">       manually iterate through ``self._trajectory``, which would</span>
 <span class="sd">       incorrectly handle cases where the ``frame`` argument</span>
 <span class="sd">       was passed.</span>
+<span class="sd">    .. versionchanged:: 2.12.0</span>
+<span class="sd">       signs of :attr:`p_components` now follow a deterministic sign convention</span>
 <span class="sd">    """</span>
 
     <span class="n">_analysis_algorithm_is_parallelizable</span> <span class="o">=</span> <span class="kc">False</span>
@@ -481,6 +485,7 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">cov</span> <span class="o">/=</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_frames</span> <span class="o">-</span> <span class="mi">1</span>
         <span class="n">e_vals</span><span class="p">,</span> <span class="n">e_vects</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">eigh</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">cov</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_variance</span> <span class="o">=</span> <span class="n">e_vals</span><span class="p">[::</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+        <span class="n">e_vects</span> <span class="o">=</span> <span class="n">mdamath</span><span class="o">.</span><span class="n">evec_sign</span><span class="p">(</span><span class="n">e_vects</span><span class="p">)</span>
         <span class="c1"># f-order helps performance of downstream matmuls</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_p_components</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asfortranarray</span><span class="p">(</span><span class="n">e_vects</span><span class="p">[:,</span> <span class="p">::</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_calculated</span> <span class="o">=</span> <span class="kc">True</span>
