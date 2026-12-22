@@ -221,6 +221,47 @@ class TestGetMatchingAtoms(object):
         with pytest.warns(SelectionWarning):
             align.get_matching_atoms(u.atoms, ref.atoms)
 
+    def test_match_resindex_not_resid_across_segments(self):
+        """Regression test for issue #5622.
+
+        Residues with mismatching atom counts must be identified by
+        resindex, not resid, when removing them. resids are only unique
+        within a segment, so matching by resid alone can discard residues
+        from the wrong segment/chain when resids repeat across segments.
+        """
+
+        def make_universe(atoms_per_res):
+            n_res = 6
+            n_atoms = sum(atoms_per_res)
+            u = mda.Universe.empty(
+                n_atoms,
+                n_residues=n_res,
+                n_segments=2,
+                atom_resindex=np.repeat(np.arange(n_res), atoms_per_res),
+                residue_segindex=[0, 0, 0, 1, 1, 1],
+                trajectory=True,
+            )
+            u.add_TopologyAttr("resid", [1, 2, 3, 1, 2, 3])
+            u.add_TopologyAttr("segid", ["A", "B"])
+            u.add_TopologyAttr("name", [f"X{i}" for i in range(n_atoms)])
+            u.add_TopologyAttr("mass", [12.0] * n_atoms)
+            u.atoms.positions = np.zeros((n_atoms, 3))
+            return u
+
+        # segment A's residue with resid 1 is missing one atom; segment B's
+        # residue with resid 1 (a different residue, same resid) is intact.
+        ref = make_universe([4, 4, 4, 4, 4, 4])
+        mobile = make_universe([3, 4, 4, 4, 4, 4])
+
+        with pytest.warns(SelectionWarning):
+            g1, g2 = align.get_matching_atoms(ref.atoms, mobile.atoms)
+
+        assert g1.n_atoms == g2.n_atoms
+        # all of segment B (3 residues x 4 atoms = 12 atoms, untouched)
+        # must survive -- only segment A's mismatching residue is dropped
+        assert (g1.segids == "B").sum() == 12
+        assert (g2.segids == "B").sum() == 12
+
 
 class TestAlign(object):
     @staticmethod
