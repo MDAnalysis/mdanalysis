@@ -15,11 +15,16 @@ The rules for this file:
 
 -------------------------------------------------------------------------------
 ??/??/?? IAlibay, sumitsaraswat362, BradyAJohnston, carlosvega, erikfransson,
-         orbeckst, jberg5, jpkrowe, javin1106, thebhavye, tanmaysainighy
+         orbeckst, jberg5, jpkrowe, javin1106, thebhavye, tanmaysainighy,
+         Khushi6767
 
  * 2.12.0
 
 Fixes
+ * `dssp.assign()`/`dssp.pydssp_numpy.get_hbond_map()` now raise `ValueError`
+   consistently for an invalid number of atom types per residue, instead of
+   raising `AssertionError` in normal Python but `ValueError` under
+   `python -O` (Issue #5625)
  * Fixed `DefaultGuesser.guess_atom_element` by adding a GD entry to
    `TABLE_ATOMELEMENTS` so atom names like `GD` and `GD3` are guessed as
    gadolinium (`GD`) instead of `G` (Issue #5578)

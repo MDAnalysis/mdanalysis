@@ -6,7 +6,10 @@ import MDAnalysis as mda
 import numpy as np
 import pytest
 from MDAnalysis.analysis.dssp import DSSP, assign, translate
-from MDAnalysis.analysis.dssp.pydssp_numpy import _get_hydrogen_atom_position
+from MDAnalysis.analysis.dssp.pydssp_numpy import (
+    _get_hydrogen_atom_position,
+    get_hbond_map,
+)
 
 from MDAnalysisTests.datafiles import DSSP_DIR
 from MDAnalysisTests.datafiles import TPR, XTC
@@ -207,3 +210,22 @@ def test_coords_with_hydrogens_match_per_residue_lookup():
         h.positions[0] if h else guessed[k] for k, h in enumerate(hydrogens)
     ]
     np.testing.assert_equal(coords[:, 4], expected)
+
+
+def test_get_hbond_map_invalid_atom_count_raises_value_error():
+    """Regression test for issue #5625.
+
+    get_hbond_map()/assign() validated the number of atom types per
+    residue with a bare assert, so an invalid shape raised AssertionError
+    in normal Python. Under python -O, the assert was silently skipped,
+    and the only remaining guard was an `else: raise ValueError(...)`
+    branch that the authors believed was unreachable (marked
+    `# pragma: no cover`), so the behaviour differed depending on how
+    Python was invoked instead of always raising ValueError.
+    """
+    # 3 atom types per residue is neither 4 (N,CA,C,O) nor 5 (N,CA,C,O,H)
+    bad_coord = np.zeros((10, 3, 3))
+    with pytest.raises(ValueError, match="Number of atoms should be 4"):
+        get_hbond_map(bad_coord)
+    with pytest.raises(ValueError, match="Number of atoms should be 4"):
+        assign(bad_coord)

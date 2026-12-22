@@ -184,20 +184,16 @@ def get_hbond_map(
        via `box` param.
     """
     n_residues, n_atom_types, _xyz = coord.shape
-    assert n_atom_types in (
-        4,
-        5,
-    ), "Number of atoms should be 4 (N,CA,C,O) or 5 (N,CA,C,O,H)"
-
-    if n_atom_types == 4:
-        h_1 = _get_hydrogen_atom_position(coord)
-    elif n_atom_types == 5:
-        h_1 = coord[1:, 4]
-        coord = coord[:, :4]
-    else:  # pragma: no cover
+    if n_atom_types not in (4, 5):
         raise ValueError(
             "Number of atoms should be 4 (N,CA,C,O) or 5 (N,CA,C,O,H)"
         )
+
+    if n_atom_types == 4:
+        h_1 = _get_hydrogen_atom_position(coord)
+    else:
+        h_1 = coord[1:, 4]
+        coord = coord[:, :4]
     # after this:
     # h.shape == (n_residues, 3)
     # coord.shape == (n_residues, 4, 3)
