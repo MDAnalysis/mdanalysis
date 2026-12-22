@@ -61,12 +61,7 @@ class TestCRDParser(ParserBase):
 
     def test_malformed_atom_line(self, tmpdir):
         filename = tmpdir.join("malformed.crd")
-        filename.write(
-            "* Test CRD file\n"
-            "*\n"
-            "1\n"
-            "malformed atom line\n"
-        )
+        filename.write("* Test CRD file\n" "*\n" "1\n" "malformed atom line\n")
 
         with pytest.raises(ValueError, match="line 4"):
             mda.Universe(str(filename))
