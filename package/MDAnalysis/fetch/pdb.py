@@ -139,6 +139,11 @@ def from_PDB(
 
     Examples
     --------
+    Import the ``MDAnalysis.fetch`` module:
+
+    >>> import MDAnalysis as mda
+    >>> import MDAnalysis.fetch
+
     Download a single PDB file:
 
     >>> mda.fetch.from_PDB("1AKE", file_format="cif")
