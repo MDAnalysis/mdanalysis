@@ -32,6 +32,16 @@ instance of :class:`~MDAnalysis.core.universe.Universe`.
 
 To use these functions, the optional dependency :mod:`pooch` is required.
 
+Note that :mod:`MDAnalysis.fetch` is not imported by ``import MDAnalysis``,
+so it has to be imported explicitly before its functions can be used::
+
+  >>> import MDAnalysis as mda
+  >>> import MDAnalysis.fetch
+
+Alternatively, import the desired function directly::
+
+  >>> from MDAnalysis.fetch import from_PDB
+
 """
 
 __all__ = ["from_PDB"]

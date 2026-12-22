@@ -9,6 +9,14 @@ the internet. All code in this module currently depends on the
 dependency :mod:`pooch` which is required in order to run this
 module. 
 
+The :mod:`MDAnalysis.fetch` module is not imported by ``import MDAnalysis``
+and has to be imported explicitly before use, for example::
+
+  import MDAnalysis as mda
+  import MDAnalysis.fetch
+
+  mda.fetch.from_PDB("1AKE")
+
 .. rubric:: Fetcher functions
 
 .. toctree::

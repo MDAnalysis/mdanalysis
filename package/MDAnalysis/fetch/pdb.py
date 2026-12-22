@@ -139,19 +139,26 @@ def from_PDB(
 
     Examples
     --------
+    The :mod:`MDAnalysis.fetch` module is not imported by
+    ``import MDAnalysis``, so it has to be imported explicitly:
+
+    >>> import MDAnalysis as mda
+    >>> import MDAnalysis.fetch
+
     Download a single PDB file:
 
     >>> mda.fetch.from_PDB("1AKE", file_format="cif")
     './MDAnalysis_pdbs/1AKE.cif'
 
-    Download multiple PDB files with a progress bar:
+    Download multiple PDB files with a progress bar (using the default
+    ``file_format="cif.gz"``):
 
     >>> mda.fetch.from_PDB(["1AKE", "4BWZ"], progressbar=True)
-    ['./MDAnalysis_pdbs/1AKE.pdb.gz', './MDAnalysis_pdbs/4BWZ.pdb.gz']
+    ['./MDAnalysis_pdbs/1AKE.cif.gz', './MDAnalysis_pdbs/4BWZ.cif.gz']
 
     Download a single PDB file and convert it to a universe:
 
-    >>> mda.Universe(mda.fetch.from_PDB("1AKE"), file_format="pdb.gz")
+    >>> mda.Universe(mda.fetch.from_PDB("1AKE", file_format="pdb.gz"))
     <Universe with 3816 atoms>
 
     Download multiple PDB files and convert each of them into a universe:
