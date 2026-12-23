@@ -76,7 +76,7 @@ class CRDReader(base.SingleFrameReaderBase):
                 try:
                     if extended:
                         coords_list.append(
-                            np.array(line[45:100].split()[0:3], dtype=float)
+                            np.array(line[40:100].split()[0:3], dtype=float)
                         )
                     else:
                         coords_list.append(

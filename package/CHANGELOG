@@ -20,6 +20,8 @@ The rules for this file:
  * 2.12.0
 
 Fixes
+ * Fixed incorrect coordinate parsing in the extended CHARMM CRD
+   reader when reading large or negative X coordinates (Issue #5634).
  * Fixed `DefaultGuesser.guess_atom_element` by adding a GD entry to
    `TABLE_ATOMELEMENTS` so atom names like `GD` and `GD3` are guessed as
    gadolinium (`GD`) instead of `G` (Issue #5578)
