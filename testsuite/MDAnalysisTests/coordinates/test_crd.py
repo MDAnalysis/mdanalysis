@@ -101,6 +101,16 @@ class TestCRDWriter(object):
             cog1, cog2, rtol=1e-6, atol=0
         ), "Same centroid expected for both CRD formats"
 
+    def test_write_EXT_read_large_coordinates(self, u, outfile):
+        # Check that large and negative coordinates are read correctly.
+        expected = [-5000.0, 10000.0, 12345.0]
+        u.atoms[0].position = expected
+
+        u.atoms.write(outfile, extended=True)
+        u2 = mda.Universe(outfile)
+
+        assert_allclose(u2.atoms.positions[0], expected, rtol=0, atol=1e-6)
+
 
 class TestCRDWriterMissingAttrs(object):
     # All required attributes with the default value
