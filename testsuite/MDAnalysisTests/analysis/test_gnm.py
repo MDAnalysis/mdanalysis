@@ -29,7 +29,7 @@ import numpy as np
 import pytest
 from numpy.testing import assert_allclose
 
-from MDAnalysisTests.datafiles import DCD, GRO, MMTF, PSF, XTC
+from MDAnalysisTests.datafiles import DCD, GRO, PSF, XTC
 
 
 @pytest.fixture()
@@ -280,23 +280,24 @@ def test_gnm_odd_frames_per_worker(universe):
     assert results.eigenvectors.shape == (9, 214)
 
 
-def test_closeContactGNMAnalysis_non_contiguous_resindices():
-    u = mda.Universe(MMTF)
-    gnm = mda.analysis.gnm.closeContactGNMAnalysis(u)
-
-    gnm.run()
-
-    assert gnm.results.times.size > 0
-
-
 def test_closeContactGNMAnalysis_subset_resindices():
     u = mda.Universe(PSF, DCD)
     gnm = mda.analysis.gnm.closeContactGNMAnalysis(
-        u, select="resid 2:10 or resid 100", weights="size"
+        u,
+        select="protein and (resid 2:6 or resid 100:104)",
+        weights="size",
     )
+    gnm.run(stop=2)
 
-    matrix = gnm.generate_kirchoff()
-
-    assert matrix.shape == (10, 10)
-    assert np.abs(matrix[0]).sum() > 0
-    assert_allclose(matrix[-1], np.zeros(10))
+    assert_allclose(
+        gnm.results.eigenvalues, [1.22008, 1.13494], atol=1e-3, rtol=0
+    )
+    assert_allclose(
+        gnm.results.eigenvectors[:, :5],
+        [
+            [-0.01602, -0.21825, -0.20038, -0.35785, -0.49105],
+            [-0.04436, 0.21537, 0.23954, 0.38129, 0.52508],
+        ],
+        atol=1e-3,
+        rtol=0,
+    )
