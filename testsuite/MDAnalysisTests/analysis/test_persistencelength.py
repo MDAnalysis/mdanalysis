@@ -24,6 +24,7 @@ import pytest
 
 import MDAnalysis as mda
 from MDAnalysis.analysis import polymer
+from MDAnalysis.coordinates.memory import MemoryReader
 from MDAnalysis.exceptions import NoDataError
 from MDAnalysis.core.topologyattrs import Bonds
 
@@ -208,3 +209,27 @@ class TestPersistenceLengthSlicedRun(object):
     def test_zero_frames_raises(self, chains):
         with pytest.raises(ValueError, match="analyzed zero frames"):
             polymer.PersistenceLength(chains).run(start=2, stop=2)
+
+
+def test_lb_averaged_over_frames(client_PersistenceLength):
+    angles = 0.15 * np.arange(9)
+    unit_vecs = np.column_stack([np.cos(angles), np.sin(angles), np.zeros(9)])
+    unit_coords = np.vstack([np.zeros((1, 3)), np.cumsum(unit_vecs, axis=0)])
+    lengths = np.array([1.0, 2.0, 3.0, 4.0, 5.0])
+    coords = lengths[:, None, None] * unit_coords[None, :, :]
+
+    u = mda.Universe.empty(10)
+    u.load_new(coords, format=MemoryReader)
+
+    full = polymer.PersistenceLength([u.atoms]).run(**client_PersistenceLength)
+    sliced = polymer.PersistenceLength([u.atoms]).run(
+        start=2, **client_PersistenceLength
+    )
+
+    assert_allclose(full.results.lb, lengths.mean())
+    assert_allclose(sliced.results.lb, lengths[2:].mean())
+    assert_allclose(
+        sliced.results.lp / full.results.lp,
+        sliced.results.lb / full.results.lb,
+        rtol=1e-5,
+    )

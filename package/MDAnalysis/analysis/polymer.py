@@ -269,6 +269,7 @@ class PersistenceLength(AnalysisBase):
         self.results.raw_bond_autocorr = np.zeros(
             self.chainlength - 1, dtype=np.float32
         )
+        self.results.raw_bond_length = 0.0
 
     def _single_frame(self):
         # could optimise this by writing a "self dot array"
@@ -287,11 +288,16 @@ class PersistenceLength(AnalysisBase):
                 self.results.raw_bond_autocorr[
                     : (self.chainlength - 1) - i
                 ] += inner_pr[i, i:]
+            pos = chain.positions
+            self.results.raw_bond_length += calc_bonds(
+                pos[:-1], pos[1:]
+            ).mean()
 
     def _get_aggregator(self):
         return ResultsGroup(
             lookup={
                 "raw_bond_autocorr": ResultsGroup.ndarray_sum,
+                "raw_bond_length": sum,
             }
         )
 
@@ -341,12 +347,9 @@ class PersistenceLength(AnalysisBase):
 
     def _calc_bond_length(self):
         """calculate average bond length"""
-        bs = []
-        for ag in self._atomgroups:
-            pos = ag.positions
-            b = calc_bonds(pos[:-1], pos[1:]).mean()
-            bs.append(b)
-        self.results.lb = np.mean(bs)
+        self.results.lb = self.results.raw_bond_length / (
+            len(self._atomgroups) * self.n_frames
+        )
 
     def _perform_fit(self):
         """Fit the results to an exponential decay"""
