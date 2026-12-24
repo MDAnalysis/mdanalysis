@@ -141,56 +141,82 @@
            <div itemprop="articleBody">
              
   <h1>Source code for MDAnalysis.coordinates.IMD</h1><div class="highlight"><pre>
-<span></span><span class="sd">"""</span>
+<span></span><span class="c1"># -*- Mode: python; tab-width: 4; indent-tabs-mode:nil; coding:utf-8 -*-</span>
+<span class="c1"># vim: tabstop=4 expandtab shiftwidth=4 softtabstop=4</span>
+
+<span class="c1"># MDAnalysis --- https://www.mdanalysis.org</span>
+<span class="c1"># Copyright (c) 2006-2017 The MDAnalysis Development Team and contributors</span>
+<span class="c1"># (see the file AUTHORS for the full list of names)</span>
+<span class="c1">#</span>
+<span class="c1"># Released under the Lesser GNU Public Licence, v2.1 or any higher version</span>
+<span class="c1">#</span>
+<span class="c1"># Please cite your use of MDAnalysis in published work:</span>
+<span class="c1">#</span>
+<span class="c1"># R. J. Gowers, M. Linke, J. Barnoud, T. J. E. Reddy, M. N. Melo, S. L. Seyler,</span>
+<span class="c1"># D. L. Dotson, J. Domanski, S. Buchoux, I. M. Kenney, and O. Beckstein.</span>
+<span class="c1"># MDAnalysis: A Python package for the rapid analysis of molecular dynamics</span>
+<span class="c1"># simulations. In S. Benthall and S. Rostrup editors, Proceedings of the 15th</span>
+<span class="c1"># Python in Science Conference, pages 102-109, Austin, TX, 2016. SciPy.</span>
+<span class="c1"># doi: 10.25080/majora-629e541a-00e</span>
+<span class="c1">#</span>
+<span class="c1"># N. Michaud-Agrawal, E. J. Denning, T. B. Woolf, and O. Beckstein.</span>
+<span class="c1"># MDAnalysis: A Toolkit for the Analysis of Molecular Dynamics Simulations.</span>
+<span class="c1"># J. Comput. Chem. 32 (2011), 2319--2327, doi:10.1002/jcc.21787</span>
+<span class="c1">#</span>
+<span class="sd">"""</span>
 <span class="sd">IMDReader --- :mod:`MDAnalysis.coordinates.IMD`</span>
-<span class="sd">^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^</span>
+<span class="sd">===============================================</span>
 
 <span class="sd">This module provides support for reading molecular dynamics simulation data via the</span>
-<span class="sd">`Interactive Molecular Dynamics (IMD) protocol v3 &lt;https://imdclient.readthedocs.io/en/latest/protocol_v3.html&gt;`_.</span>
+<span class="sd">`Interactive Molecular Dynamics (IMD) protocol v3 &lt;IMDv3_&gt;`_ and the `imdclient`_ package :footcite:p:`Thirumalaiswamy2026`.</span>
 <span class="sd">The IMD protocol allows two-way communicating molecular simulation data through a socket.</span>
-<span class="sd">Via IMD, a simulation engine sends data to a receiver (in this case, the IMDClient) and the receiver can send forces and specific control</span>
+<span class="sd">Via IMD, a simulation engine sends data to a receiver (in this case, the :class:`~imdclient.IMDClient.IMDClient`) and the receiver can send forces and specific control</span>
 <span class="sd">requests (such as pausing, resuming, or terminating the simulation) back to the simulation engine.</span>
 
 <span class="sd">.. note::</span>
-<span class="sd">   This reader only supports IMDv3, which is implemented in GROMACS, LAMMPS, and NAMD at varying</span>
+<span class="sd">   This reader only supports `IMDv3`_, which is implemented in GROMACS, LAMMPS, and NAMD at varying</span>
 <span class="sd">   stages of development. See the `imdclient simulation engine docs`_ for more.</span>
 <span class="sd">   While IMDv2 is widely available in simulation engines, it was designed primarily for visualization</span>
 <span class="sd">   and gaps are allowed in the stream (i.e., an inconsistent number of integrator time steps between transmitted coordinate arrays is allowed)</span>
 
 <span class="sd">The :class:`IMDReader` connects to a simulation via a socket and receives coordinate,</span>
 <span class="sd">velocity, force, and energy data as the simulation progresses. This allows for real-time</span>
-<span class="sd">monitoring and analysis of ongoing simulations. It uses the `imdclient package &lt;https://github.com/Becksteinlab/imdclient&gt;`_</span>
+<span class="sd">monitoring and analysis of ongoing simulations. It uses the `imdclient package &lt;imdclient_&gt;`_</span>
 <span class="sd">(dependency) to implement the IMDv3 protocol and manage the socket connection and data parsing.</span>
 
 <span class="sd">.. seealso::</span>
 <span class="sd">   :class:`IMDReader`</span>
 <span class="sd">      Technical details and parameter options for the reader class</span>
 
-<span class="sd">   `imdclient documentation &lt;https://imdclient.readthedocs.io/&gt;`_</span>
-<span class="sd">      Complete documentation for the IMDClient package</span>
+<span class="sd">   `imdclient documentation &lt;https://imdclient.readthedocs.io/&gt;`__</span>
+<span class="sd">      Complete documentation for the *imdclient* package</span>
 
-<span class="sd">   `IMDClient GitHub repository &lt;https://github.com/Becksteinlab/imdclient&gt;`_</span>
+<span class="sd">   `imdclient GitHub repository &lt;https://github.com/Becksteinlab/imdclient&gt;`__</span>
 <span class="sd">      Source code and development resources</span>
 
+<span class="sd">.. _`IMDv3`: https://imdclient.readthedocs.io/en/latest/protocol_v3.html</span>
+<span class="sd">.. _`imdclient`: https://github.com/Becksteinlab/imdclient</span>
 <span class="sd">.. _`imdclient simulation engine docs`: https://imdclient.readthedocs.io/en/latest/usage.html</span>
 
 <span class="sd">Usage Example</span>
 <span class="sd">-------------</span>
 
-<span class="sd">As an example of reading a stream, after configuring GROMACS to run a simulation with IMDv3 enabled</span>
+<span class="sd">.. _GROMACS: https://www.gromacs.org/</span>
+
+<span class="sd">As an example of reading a stream, after configuring GROMACS_ to run a simulation with IMDv3 enabled</span>
 <span class="sd">(see the `imdclient simulation engine docs`_ for</span>
 <span class="sd">up-to-date resources on configuring each simulation engine), use the following commands:</span>
 
 <span class="sd">.. code-block:: bash</span>
 
-<span class="sd">    gmx mdrun -v -nt 4 -imdwait -imdport 8889</span>
+<span class="sd">    gmx mdrun -v -nt 4 -imdwait -imdport 8888</span>
 
 <span class="sd">The :class:`~MDAnalysis.coordinates.IMD.IMDReader` can then connect to the running simulation and stream data in real time:</span>
 
 <span class="sd">.. code-block:: python</span>
 
 <span class="sd">    import MDAnalysis as mda</span>
-<span class="sd">    u = mda.Universe("topol.tpr", "imd://localhost:8889", buffer_size=10*1024*1024)</span>
+<span class="sd">    u = mda.Universe("topol.tpr", "imd://localhost:8888", buffer_size=10*1024*1024)</span>
 
 <span class="sd">    print("    time [         position         ] [         velocity         ] [           force          ] [            box           ]")</span>
 <span class="sd">    sel = u.select_atoms("all")  # Select all atoms; adjust selection as needed</span>
@@ -209,7 +235,7 @@
 <span class="sd">       import MDAnalysis as mda</span>
 
 <span class="sd">       try:</span>
-<span class="sd">           u = mda.Universe("topol.tpr", "imd://localhost:8889")</span>
+<span class="sd">           u = mda.Universe("topol.tpr", "imd://localhost:8888")</span>
 <span class="sd">       except Exception as e:</span>
 <span class="sd">           print(f"Error during connection: {e}")</span>
 <span class="sd">       else:</span>
@@ -271,18 +297,25 @@
 <span class="sd">   :members:</span>
 <span class="sd">   :inherited-members:</span>
 
+<span class="sd">References</span>
+<span class="sd">----------</span>
+
+<span class="sd">If you use streaming analysis with :class:`IMDReader` in a publication, please</span>
+<span class="sd">cite :footcite:p:`Thirumalaiswamy2026`.</span>
+
+<span class="sd">.. footbibliography::</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">MDAnalysis.coordinates</span><span class="w"> </span><span class="kn">import</span> <span class="n">core</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">MDAnalysis.lib.util</span><span class="w"> </span><span class="kn">import</span> <span class="n">store_init_arguments</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">MDAnalysis.coordinates.base</span><span class="w"> </span><span class="kn">import</span> <span class="n">StreamReaderBase</span>
-
-
 <span class="kn">from</span><span class="w"> </span><span class="nn">packaging.version</span><span class="w"> </span><span class="kn">import</span> <span class="n">Version</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">.</span><span class="w"> </span><span class="kn">import</span> <span class="n">core</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.base</span><span class="w"> </span><span class="kn">import</span> <span class="n">StreamReaderBase</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">..due</span><span class="w"> </span><span class="kn">import</span> <span class="n">due</span><span class="p">,</span> <span class="n">Doi</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">MDAnalysis.lib.util</span><span class="w"> </span><span class="kn">import</span> <span class="n">store_init_arguments</span>
 
 <span class="n">MIN_IMDCLIENT_VERSION</span> <span class="o">=</span> <span class="n">Version</span><span class="p">(</span><span class="s2">"0.2.2"</span><span class="p">)</span>
 
@@ -377,6 +410,11 @@
 
     <span class="nb">format</span> <span class="o">=</span> <span class="s2">"IMD"</span>
 
+    <span class="nd">@due</span><span class="o">.</span><span class="n">dcite</span><span class="p">(</span>
+        <span class="n">Doi</span><span class="p">(</span><span class="s2">"10.1021/acs.jctc.6c01055"</span><span class="p">),</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"Streaming analysis of trajectories with imdclient and IMDReader"</span><span class="p">,</span>
+        <span class="n">path</span><span class="o">=</span><span class="vm">__name__</span><span class="p">,</span>
+    <span class="p">)</span>
     <span class="nd">@store_init_arguments</span>
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>

@@ -193,13 +193,13 @@
   <section id="imdreader-mdanalysis-coordinates-imd">
 <span id="module-MDAnalysis.coordinates.IMD"></span><h1><span class="section-number">7.10. </span>IMDReader — <a class="reference internal" href="#module-MDAnalysis.coordinates.IMD" title="MDAnalysis.coordinates.IMD"><code class="xref py py-mod docutils literal notranslate"><span class="pre">MDAnalysis.coordinates.IMD</span></code></a><a class="headerlink" href="#imdreader-mdanalysis-coordinates-imd" title="Link to this heading"></a></h1>
 <p>This module provides support for reading molecular dynamics simulation data via the
-<a class="reference external" href="https://imdclient.readthedocs.io/en/latest/protocol_v3.html">Interactive Molecular Dynamics (IMD) protocol v3</a>.
+<a class="reference external" href="https://imdclient.readthedocs.io/en/latest/protocol_v3.html">Interactive Molecular Dynamics (IMD) protocol v3</a> and the <a class="reference external" href="https://github.com/Becksteinlab/imdclient">imdclient</a> package <a class="footnote-reference brackets" href="#footcite-thirumalaiswamy2026" id="id1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>.
 The IMD protocol allows two-way communicating molecular simulation data through a socket.
-Via IMD, a simulation engine sends data to a receiver (in this case, the IMDClient) and the receiver can send forces and specific control
+Via IMD, a simulation engine sends data to a receiver (in this case, the <a class="reference external" href="https://imdclient.readthedocs.io/en/stable/api.html#imdclient.IMDClient.IMDClient" title="(in IMDClient v0.3)"><code class="xref py py-class docutils literal notranslate"><span class="pre">IMDClient</span></code></a>) and the receiver can send forces and specific control
 requests (such as pausing, resuming, or terminating the simulation) back to the simulation engine.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>This reader only supports IMDv3, which is implemented in GROMACS, LAMMPS, and NAMD at varying
+<p>This reader only supports <a class="reference external" href="https://imdclient.readthedocs.io/en/latest/protocol_v3.html">IMDv3</a>, which is implemented in GROMACS, LAMMPS, and NAMD at varying
 stages of development. See the <a class="reference external" href="https://imdclient.readthedocs.io/en/latest/usage.html">imdclient simulation engine docs</a> for more.
 While IMDv2 is widely available in simulation engines, it was designed primarily for visualization
 and gaps are allowed in the stream (i.e., an inconsistent number of integrator time steps between transmitted coordinate arrays is allowed)</p>
@@ -213,23 +213,23 @@ monitoring and analysis of ongoing simulations. It uses the <a class="reference 
 <dl class="simple">
 <dt><a class="reference internal" href="#MDAnalysis.coordinates.IMD.IMDReader" title="MDAnalysis.coordinates.IMD.IMDReader"><code class="xref py py-class docutils literal notranslate"><span class="pre">IMDReader</span></code></a></dt><dd><p>Technical details and parameter options for the reader class</p>
 </dd>
-<dt><a class="reference external" href="https://imdclient.readthedocs.io/">imdclient documentation</a></dt><dd><p>Complete documentation for the IMDClient package</p>
+<dt><a class="reference external" href="https://imdclient.readthedocs.io/">imdclient documentation</a></dt><dd><p>Complete documentation for the <em>imdclient</em> package</p>
 </dd>
-<dt><a class="reference external" href="https://github.com/Becksteinlab/imdclient">IMDClient GitHub repository</a></dt><dd><p>Source code and development resources</p>
+<dt><a class="reference external" href="https://github.com/Becksteinlab/imdclient">imdclient GitHub repository</a></dt><dd><p>Source code and development resources</p>
 </dd>
 </dl>
 </div>
 <section id="usage-example">
 <h2><span class="section-number">7.10.1. </span>Usage Example<a class="headerlink" href="#usage-example" title="Link to this heading"></a></h2>
-<p>As an example of reading a stream, after configuring GROMACS to run a simulation with IMDv3 enabled
+<p>As an example of reading a stream, after configuring <a class="reference external" href="https://www.gromacs.org/">GROMACS</a> to run a simulation with IMDv3 enabled
 (see the <a class="reference external" href="https://imdclient.readthedocs.io/en/latest/usage.html">imdclient simulation engine docs</a> for
 up-to-date resources on configuring each simulation engine), use the following commands:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>gmx<span class="w"> </span>mdrun<span class="w"> </span>-v<span class="w"> </span>-nt<span class="w"> </span><span class="m">4</span><span class="w"> </span>-imdwait<span class="w"> </span>-imdport<span class="w"> </span><span class="m">8889</span>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>gmx<span class="w"> </span>mdrun<span class="w"> </span>-v<span class="w"> </span>-nt<span class="w"> </span><span class="m">4</span><span class="w"> </span>-imdwait<span class="w"> </span>-imdport<span class="w"> </span><span class="m">8888</span>
 </pre></div>
 </div>
 <p>The <a class="reference internal" href="#MDAnalysis.coordinates.IMD.IMDReader" title="MDAnalysis.coordinates.IMD.IMDReader"><code class="xref py py-class docutils literal notranslate"><span class="pre">IMDReader</span></code></a> can then connect to the running simulation and stream data in real time:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">MDAnalysis</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mda</span>
-<span class="n">u</span> <span class="o">=</span> <span class="n">mda</span><span class="o">.</span><span class="n">Universe</span><span class="p">(</span><span class="s2">"topol.tpr"</span><span class="p">,</span> <span class="s2">"imd://localhost:8889"</span><span class="p">,</span> <span class="n">buffer_size</span><span class="o">=</span><span class="mi">10</span><span class="o">*</span><span class="mi">1024</span><span class="o">*</span><span class="mi">1024</span><span class="p">)</span>
+<span class="n">u</span> <span class="o">=</span> <span class="n">mda</span><span class="o">.</span><span class="n">Universe</span><span class="p">(</span><span class="s2">"topol.tpr"</span><span class="p">,</span> <span class="s2">"imd://localhost:8888"</span><span class="p">,</span> <span class="n">buffer_size</span><span class="o">=</span><span class="mi">10</span><span class="o">*</span><span class="mi">1024</span><span class="o">*</span><span class="mi">1024</span><span class="p">)</span>
 
 <span class="nb">print</span><span class="p">(</span><span class="s2">"    time [         position         ] [         velocity         ] [           force          ] [            box           ]"</span><span class="p">)</span>
 <span class="n">sel</span> <span class="o">=</span> <span class="n">u</span><span class="o">.</span><span class="n">select_atoms</span><span class="p">(</span><span class="s2">"all"</span><span class="p">)</span>  <span class="c1"># Select all atoms; adjust selection as needed</span>
@@ -246,7 +246,7 @@ socket connections open, potentially preventing new connections to the same stre
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">MDAnalysis</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mda</span>
 
 <span class="k">try</span><span class="p">:</span>
-    <span class="n">u</span> <span class="o">=</span> <span class="n">mda</span><span class="o">.</span><span class="n">Universe</span><span class="p">(</span><span class="s2">"topol.tpr"</span><span class="p">,</span> <span class="s2">"imd://localhost:8889"</span><span class="p">)</span>
+    <span class="n">u</span> <span class="o">=</span> <span class="n">mda</span><span class="o">.</span><span class="n">Universe</span><span class="p">(</span><span class="s2">"topol.tpr"</span><span class="p">,</span> <span class="s2">"imd://localhost:8888"</span><span class="p">)</span>
 <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Error during connection: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 <span class="k">else</span><span class="p">:</span>
@@ -1058,6 +1058,18 @@ be considered to have a length of a single time step <cite>dt</cite> and a
 
 </dd></dl>
 
+<p class="rubric">References</p>
+<p>If you use streaming analysis with <a class="reference internal" href="#MDAnalysis.coordinates.IMD.IMDReader" title="MDAnalysis.coordinates.IMD.IMDReader"><code class="xref py py-class docutils literal notranslate"><span class="pre">IMDReader</span></code></a> in a publication, please
+cite <a class="footnote-reference brackets" href="#footcite-thirumalaiswamy2026" id="id2" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>.</p>
+<div class="docutils container" id="id3">
+<aside class="footnote-list brackets">
+<aside class="footnote brackets" id="footcite-thirumalaiswamy2026" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></span>
+<span class="backrefs">(<a role="doc-backlink" href="#id1">1</a>,<a role="doc-backlink" href="#id2">2</a>)</span>
+<p>Amruthesh Thirumalaiswamy, Lawson J. Woods, Heekun Cho, Hugo MacDermott-Opeskin, Jennifer Clark, Irfan Alibay, Yuxuan Zhuang, Oliver Beckstein, and Matthias Heyden. Streaming molecular dynamics simulation data for on-the-fly processing and analysis. <em>Journal of Chemical Theory and Computation</em>, 22(18):9260–9273, 2026. <a class="reference external" href="https://doi.org/10.1021/acs.jctc.6c01055">doi:10.1021/acs.jctc.6c01055</a>.</p>
+</aside>
+</aside>
+</div>
 </section>
 </section>
 
