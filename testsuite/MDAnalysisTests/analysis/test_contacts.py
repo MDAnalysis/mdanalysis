@@ -25,9 +25,11 @@ import warnings
 import MDAnalysis as mda
 import numpy as np
 import pytest
+from MDAnalysis.lib.util import make_xp_test_case
 from MDAnalysis.analysis import contacts
 from MDAnalysis.analysis.distances import distance_array
 from numpy.testing import assert_allclose, assert_array_equal, assert_equal
+from array_api_extra.testing import assert_close
 
 from MDAnalysisTests.datafiles import (
     DCD,
@@ -40,11 +42,12 @@ from MDAnalysisTests.datafiles import (
 )
 
 
-def test_soft_cut_q():
+@make_xp_test_case(contacts.soft_cut_q)
+def test_soft_cut_q(xp):
     # just check some of the extremal points
-    assert contacts.soft_cut_q([0], [0]) == 0.5
-    assert_allclose(contacts.soft_cut_q([100], [0]), 0, rtol=0, atol=1.5e-7)
-    assert_allclose(contacts.soft_cut_q([-100], [0]), 1, rtol=0, atol=1.5e-7)
+    assert_close(contacts.soft_cut_q(xp.asarray([0]), xp.asarray([0])), xp.asarray(0.5, dtype=xp.float64))
+    assert_close(contacts.soft_cut_q(xp.asarray([100]), xp.asarray([0])), xp.asarray(0., dtype=xp.float64), rtol=0, atol=1.5e-7)
+    assert_close(contacts.soft_cut_q(xp.asarray([-100]), xp.asarray([0])), xp.asarray(1., dtype=xp.float64), rtol=0, atol=1.5e-7)
 
 
 def test_soft_cut_q_folded():
