@@ -29,7 +29,7 @@ import numpy as np
 import pytest
 from numpy.testing import assert_allclose
 
-from MDAnalysisTests.datafiles import GRO, XTC
+from MDAnalysisTests.datafiles import DCD, GRO, PSF, XTC
 
 
 @pytest.fixture()
@@ -278,3 +278,26 @@ def test_gnm_odd_frames_per_worker(universe):
     gnm = mda.analysis.gnm.GNMAnalysis(universe)
     results = gnm.run(stop=9, backend="multiprocessing", n_workers=2).results
     assert results.eigenvectors.shape == (9, 214)
+
+
+def test_closeContactGNMAnalysis_subset_resindices():
+    u = mda.Universe(PSF, DCD)
+    gnm = mda.analysis.gnm.closeContactGNMAnalysis(
+        u,
+        select="protein and (resid 2:6 or resid 100:104)",
+        weights="size",
+    )
+    gnm.run(stop=2)
+
+    assert_allclose(
+        gnm.results.eigenvalues, [1.22008, 1.13494], atol=1e-3, rtol=0
+    )
+    assert_allclose(
+        gnm.results.eigenvectors[:, :5],
+        [
+            [-0.01602, -0.21825, -0.20038, -0.35785, -0.49105],
+            [-0.04436, 0.21537, 0.23954, 0.38129, 0.52508],
+        ],
+        atol=1e-3,
+        rtol=0,
+    )
