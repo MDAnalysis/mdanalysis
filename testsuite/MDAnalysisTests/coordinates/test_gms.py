@@ -20,94 +20,89 @@
 # MDAnalysis: A Toolkit for the Analysis of Molecular Dynamics Simulations.
 # J. Comput. Chem. 32 (2011), 2319--2327, doi:10.1002/jcc.21787
 #
-import pytest
+import pickle
 
-import numpy as np
-from numpy.testing import assert_equal, assert_almost_equal
+import pytest
+from numpy.testing import assert_almost_equal, assert_equal
 
 import MDAnalysis as mda
 from MDAnalysis.coordinates.GMS import GMSReader
-from MDAnalysisTests.datafiles import GMS_ASYMOPT, GMS_ASYMSURF, GMS_SYMOPT
+from MDAnalysisTests.coordinates.base import (
+    BaseReference,
+    MultiframeReaderTest,
+)
+from MDAnalysisTests.datafiles import (
+    COORDINATES_GMS,
+    GMS_ASYMOPT,
+    GMS_ASYMSURF,
+    GMS_SYMOPT,
+)
 
 
-class _GMSBase(object):
-    @pytest.fixture()
-    def u(self):
-        return mda.Universe(self.filename)
+class GMSReference(BaseReference):
+    def __init__(self):
+        super().__init__()
+        self.trajectory = COORDINATES_GMS
+        self.topology = COORDINATES_GMS
+        self.reader = GMSReader
+        self.dimensions = None
+        self.volume = 0
 
-    def test_n_frames(self, u):
-        assert_equal(
-            u.trajectory.n_frames,
-            self.n_frames,
-            err_msg="Wrong number of frames read from {}".format(self.flavour),
-        )
 
-    def test_random_access(self, u):
-        u = u
-        pos1 = u.atoms[-1].position
+class TestGMSReader(MultiframeReaderTest):
+    @pytest.fixture
+    def ref(self):
+        return GMSReference()
 
-        u.trajectory.next()
-        u.trajectory.next()
+    # GAMESS output is read-only.
+    def test_get_writer_1(self, reader, tmp_path):
+        with pytest.raises(NotImplementedError):
+            reader.Writer(tmp_path / "out.gms")
 
-        pos3 = u.atoms[-1].position
+    def test_get_writer_2(self, reader, tmp_path):
+        with pytest.raises(NotImplementedError):
+            reader.Writer(tmp_path / "out.gms", n_atoms=100)
 
-        u.trajectory[0]
-        assert_equal(u.atoms[-1].position, pos1)
 
-        u.trajectory[2]
-        assert_equal(u.atoms[-1].position, pos3)
+@pytest.mark.parametrize(
+    "filename, n_frames, distance_change",
+    [
+        pytest.param(GMS_ASYMOPT, 21, -0.0484664, id="C1-optimize-gzip"),
+        pytest.param(GMS_SYMOPT, 8, 0.227637, id="D4h-optimize"),
+        pytest.param(GMS_ASYMSURF, 10, -0.499996, id="C1-surface"),
+    ],
+)
+def test_gamess_output(filename, n_frames, distance_change):
+    """Check the change in distance between atoms 1 and 4 after five steps."""
+    u = mda.Universe(filename)
+    with u.trajectory as reader:
+        assert len(reader) == n_frames
+        assert reader.dt == 1.0
 
-    @staticmethod
-    def _calcFD(u):
-        u.trajectory.rewind()
-        pp = u.trajectory.ts._pos[0] - u.trajectory.ts._pos[3]
-        z1 = np.sqrt(sum(pp**2))
-        for i in range(5):
-            u.trajectory.next()
-        pp = u.trajectory.ts._pos[0] - u.trajectory.ts._pos[3]
-        z2 = np.sqrt(sum(pp**2))
-        return z1 - z2
-
-    def test_rewind(self, u):
-        u.trajectory.rewind()
-        assert_equal(u.trajectory.ts.frame, 0, "rewinding to frame 0")
-
-    def test_next(self, u):
-        u.trajectory.rewind()
-        u.trajectory.next()
-        assert_equal(u.trajectory.ts.frame, 1, "loading frame 1")
-
-    def test_dt(self, u):
+        pair = u.atoms[[0, 3]].bond
+        initial_distance = pair.length()
+        for _ in range(5):
+            next(reader)
         assert_almost_equal(
-            u.trajectory.dt, 1.0, 4, err_msg="wrong timestep dt"
-        )
-
-    def test_step5distances(self, u):
-        assert_almost_equal(
-            self._calcFD(u),
-            self.step5d,
-            decimal=5,
-            err_msg="Wrong 1-4 atom distance change after "
-            "5 steps for {}".format(self.flavour),
+            initial_distance - pair.length(), distance_change, decimal=5
         )
 
 
-class TestGMSReader(_GMSBase):
-    n_frames = 21
-    flavour = "GAMESS C1 optimization"
-    step5d = -0.0484664
-    filename = GMS_ASYMOPT
+@pytest.mark.parametrize("filename", [GMS_ASYMOPT, GMS_SYMOPT, GMS_ASYMSURF])
+def test_random_access(filename):
+    with GMSReader(filename) as reader:
+        first = reader.ts.positions.copy()
+        assert next(reader).frame == 1
+        third = next(reader).positions.copy()
+
+        assert_equal(reader[0].positions, first)
+        assert_equal(reader[2].positions, third)
+        reader.rewind()
+        assert reader.frame == 0
 
 
-class TestGMSReaderSO(_GMSBase):
-    n_frames = 8
-    flavour = "GAMESS D4H optimization"
-    step5d = 0.227637
-    filename = GMS_SYMOPT
-
-
-class TestGMSReaderASS(_GMSBase):
-    n_frames = 10
-    flavour = "GAMESS C1 surface"
-    step5d = -0.499996
-    filename = GMS_ASYMSURF
+def test_pickle_after_seek_gzip():
+    with GMSReader(GMS_ASYMOPT) as reader:
+        reader[2]
+        with pickle.loads(pickle.dumps(reader)) as restored:
+            assert_equal(next(restored).positions, reader[3].positions)

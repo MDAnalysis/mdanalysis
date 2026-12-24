@@ -49,3 +49,13 @@ Written with MDAnalysis using the 'create_h5md_data.py' script
 ## Validation
 Manually examined contents of the datasets in test.h5md with h5py and compared
 with MDAnalysis.
+
+test.gms
+--------
+## Creation
+This synthetic GAMESS optimization output uses the five frames from
+`test.xyz`. The initial atom table gives the first frame in bohr.
+
+## Validation
+Compare each `NSERCH` block with the corresponding frame in `test.xyz`.
+The last three columns give the coordinates in angstroms.
