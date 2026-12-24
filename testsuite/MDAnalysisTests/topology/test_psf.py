@@ -178,3 +178,24 @@ def test_psf_inscode():
     """Issue #2053 and #4189"""
     u = mda.Universe(PSF_inscode)
     assert_equal(u.residues.resids[:3], [1, 1, 1])
+
+
+@pytest.mark.parametrize(
+    ("contents", "message"),
+    [
+        pytest.param("NOTAPSF\n", "not valid PSF file", id="invalid-header"),
+        pytest.param(
+            "PSF\n\n1 !FOO\n", "not a valid PSF file", id="missing-ntitle"
+        ),
+        pytest.param(
+            "PSF\n\n0 !NTITLE\n\n1 !NBOND\n",
+            "Expected section NATOM",
+            id="unexpected-section",
+        ),
+    ],
+)
+def test_psf_invalid_file(tmp_path, contents, message):
+    psf = tmp_path / "invalid.psf"
+    psf.write_text(contents)
+    with pytest.raises(ValueError, match=message):
+        mda.Universe(str(psf))
