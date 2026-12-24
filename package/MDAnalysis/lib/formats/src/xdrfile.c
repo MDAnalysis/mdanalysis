@@ -776,7 +776,8 @@ static const int magicints[] =
 
 #define FIRSTIDX 9
 /* note that magicints[FIRSTIDX-1] == 0 */
-#define LASTIDX (sizeof(magicints) / sizeof(*magicints))
+/* index of the last entry, not the number of entries */
+#define LASTIDX (sizeof(magicints) / sizeof(*magicints) - 1)
 
 /* Compressed coordinate routines - modified from the original
  * implementation by Frans v. Hoesel to make them threadsafe.

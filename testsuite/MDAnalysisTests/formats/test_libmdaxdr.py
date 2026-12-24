@@ -25,6 +25,7 @@ import pickle
 import numpy as np
 
 from numpy.testing import (
+    assert_allclose,
     assert_almost_equal,
     assert_array_almost_equal,
     assert_array_equal,
@@ -388,6 +389,26 @@ def test_write_prec(tmpdir, xtc):
     assert len(xtc) == 1
     frame = xtc.read()
     assert frame.prec == 100.0
+
+
+@pytest.mark.parametrize("prec", (1e3, 1e5, 1e6, 1e7))
+def test_write_far_apart_particles(tmpdir, prec):
+    # The coordinates are packed with a table of 73 sizes, 0 to 72. The last
+    # ones are for particles far from each other, written with many decimals.
+    rng = np.random.default_rng(0)
+    xyz = (10 * rng.random((20, 20, 3))).astype(np.float32)
+    box = 10 * np.eye(3, dtype=np.float32)
+    outname = str(tmpdir.join("foo.xtc"))
+    with XTCFile(outname, "w") as f_out:
+        for i, x in enumerate(xyz):
+            f_out.write(x, box, i, i, prec)
+    # number of the size at the start of the first frame
+    with open(outname, "rb") as f_raw:
+        f_raw.seek(84)
+        assert int.from_bytes(f_raw.read(4), "big") <= 72
+    with XTCFile(outname) as f_in:
+        for x, frame in zip(xyz, f_in, strict=True):
+            assert_allclose(frame.x, x, rtol=0, atol=1 / prec + 1e-6)
 
 
 def test_different_box_xtc(tmpdir, xtc):
