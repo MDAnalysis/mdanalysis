@@ -6,7 +6,14 @@ import numpy as np
 import pytest
 from MDAnalysis.coordinates.MMCIF import HAS_GEMMI
 
-from MDAnalysisTests.datafiles import MMCIF as MMCIF_FOLDER
+from MDAnalysisTests.datafiles import (
+    MMCIF_1YJP_CIF,
+    MMCIF_1YJP_CIF_GZ,
+    MMCIF_7ETN_CIF_GZ,
+    MMCIF_CUSTOM_CIF_GZ,
+    MMCIF_DIR,
+    MMCIF_MULTIMODEL_WARNING_CIF_GZ,
+)
 
 
 @pytest.mark.skipif(not HAS_GEMMI, reason="gemmi not installed")
@@ -14,7 +21,7 @@ from MDAnalysisTests.datafiles import MMCIF as MMCIF_FOLDER
     "mmcif_filename",
     [
         f
-        for f in glob.glob(f"{MMCIF_FOLDER}/*.cif.gz")
+        for f in glob.glob(f"{MMCIF_DIR}/*.cif.gz")
         if "invalid" not in f
         and "warning" not in f
         and Path(f).with_suffix("").with_suffix(".pdb.gz").exists()
@@ -35,7 +42,7 @@ def test_legacy_pdb_vs_mmcif(mmcif_filename):
     "mmcif_filename",
     [
         f
-        for f in glob.glob(f"{MMCIF_FOLDER}/*.cif*")
+        for f in glob.glob(f"{MMCIF_DIR}/*.cif*")
         if "invalid" not in f and "warning" not in f
     ],
 )
@@ -50,7 +57,7 @@ def test_works_with_explicit_format(mmcif_filename):
     "mmcif_filename",
     [
         f
-        for f in glob.glob(f"{MMCIF_FOLDER}/*.cif*")
+        for f in glob.glob(f"{MMCIF_DIR}/*.cif*")
         if "invalid" not in f and "warning" not in f
     ],
 )
@@ -64,9 +71,9 @@ def test_works_without_explicit_format(mmcif_filename):
 @pytest.mark.parametrize(
     "mmcif_filename,natoms_protein,natoms_total",
     [
-        (f"{MMCIF_FOLDER}/1YJP.cif", 59, 66),
-        (f"{MMCIF_FOLDER}/1YJP.cif.gz", 59, 66),
-        (f"{MMCIF_FOLDER}/7ETN.cif.gz", 150, 150),
+        (MMCIF_1YJP_CIF, 59, 66),
+        (MMCIF_1YJP_CIF_GZ, 59, 66),
+        (MMCIF_7ETN_CIF_GZ, 150, 150),
     ],
 )
 def test_n_atoms(mmcif_filename, natoms_protein, natoms_total):
@@ -80,11 +87,11 @@ def test_n_atoms(mmcif_filename, natoms_protein, natoms_total):
     "mmcif_filename,cell",
     [
         (
-            f"{MMCIF_FOLDER}/1YJP.cif.gz",
+            MMCIF_1YJP_CIF_GZ,
             np.array([21.937, 4.866, 23.477, 90.00, 107.08, 90.00]),
         ),
         (
-            f"{MMCIF_FOLDER}/7ETN.cif.gz",
+            MMCIF_7ETN_CIF_GZ,
             np.array([5.264, 24.967, 20.736, 90.00, 94.85, 90.00]),
         ),
     ],
@@ -96,7 +103,7 @@ def test_cell(mmcif_filename, cell):
 def test_no_gemmi_raises(monkeypatch):
     monkeypatch.setattr(mda.coordinates.MMCIF, "HAS_GEMMI", False)
     with pytest.raises(ImportError, match="please install gemmi"):
-        mda.coordinates.MMCIF.MMCIFReader(f"{MMCIF_FOLDER}/1YJP.cif")
+        mda.coordinates.MMCIF.MMCIFReader(MMCIF_1YJP_CIF)
 
 
 @pytest.mark.skipif(not HAS_GEMMI, reason="gemmi not installed")
@@ -105,9 +112,7 @@ def test_multimodel_warning_msg():
         UserWarning,
         match=r"File .+ has .+ models, but only the first one will be read",
     ):
-        mda.coordinates.MMCIF.MMCIFReader(
-            f"{MMCIF_FOLDER}/multimodel_warning.cif.gz"
-        )
+        mda.coordinates.MMCIF.MMCIFReader(MMCIF_MULTIMODEL_WARNING_CIF_GZ)
 
 
 @pytest.mark.skipif(not HAS_GEMMI, reason="gemmi not installed")
@@ -121,7 +126,7 @@ def test_cryst1_record_placeholder():
     ):
         assert (
             mda.coordinates.MMCIF.MMCIFReader(
-                f"{MMCIF_FOLDER}/custom.cif.gz"
+                MMCIF_CUSTOM_CIF_GZ
             ).ts.dimensions
             is None
         )
