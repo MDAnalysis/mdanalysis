@@ -1,53 +1,79 @@
+# -*- Mode: python; tab-width: 4; indent-tabs-mode:nil; coding:utf-8 -*-
+# vim: tabstop=4 expandtab shiftwidth=4 softtabstop=4
+
+# MDAnalysis --- https://www.mdanalysis.org
+# Copyright (c) 2006-2017 The MDAnalysis Development Team and contributors
+# (see the file AUTHORS for the full list of names)
+#
+# Released under the Lesser GNU Public Licence, v2.1 or any higher version
+#
+# Please cite your use of MDAnalysis in published work:
+#
+# R. J. Gowers, M. Linke, J. Barnoud, T. J. E. Reddy, M. N. Melo, S. L. Seyler,
+# D. L. Dotson, J. Domanski, S. Buchoux, I. M. Kenney, and O. Beckstein.
+# MDAnalysis: A Python package for the rapid analysis of molecular dynamics
+# simulations. In S. Benthall and S. Rostrup editors, Proceedings of the 15th
+# Python in Science Conference, pages 102-109, Austin, TX, 2016. SciPy.
+# doi: 10.25080/majora-629e541a-00e
+#
+# N. Michaud-Agrawal, E. J. Denning, T. B. Woolf, and O. Beckstein.
+# MDAnalysis: A Toolkit for the Analysis of Molecular Dynamics Simulations.
+# J. Comput. Chem. 32 (2011), 2319--2327, doi:10.1002/jcc.21787
+#
 """
 IMDReader --- :mod:`MDAnalysis.coordinates.IMD`
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+===============================================
 
 This module provides support for reading molecular dynamics simulation data via the
-`Interactive Molecular Dynamics (IMD) protocol v3 <https://imdclient.readthedocs.io/en/latest/protocol_v3.html>`_.
+`Interactive Molecular Dynamics (IMD) protocol v3 <IMDv3_>`_ and the `imdclient`_ package :footcite:p:`Thirumalaiswamy2026`.
 The IMD protocol allows two-way communicating molecular simulation data through a socket.
-Via IMD, a simulation engine sends data to a receiver (in this case, the IMDClient) and the receiver can send forces and specific control
+Via IMD, a simulation engine sends data to a receiver (in this case, the :class:`~imdclient.IMDClient.IMDClient`) and the receiver can send forces and specific control
 requests (such as pausing, resuming, or terminating the simulation) back to the simulation engine.
 
 .. note::
-   This reader only supports IMDv3, which is implemented in GROMACS, LAMMPS, and NAMD at varying
+   This reader only supports `IMDv3`_, which is implemented in GROMACS, LAMMPS, and NAMD at varying
    stages of development. See the `imdclient simulation engine docs`_ for more.
    While IMDv2 is widely available in simulation engines, it was designed primarily for visualization
    and gaps are allowed in the stream (i.e., an inconsistent number of integrator time steps between transmitted coordinate arrays is allowed)
 
 The :class:`IMDReader` connects to a simulation via a socket and receives coordinate,
 velocity, force, and energy data as the simulation progresses. This allows for real-time
-monitoring and analysis of ongoing simulations. It uses the `imdclient package <https://github.com/Becksteinlab/imdclient>`_
+monitoring and analysis of ongoing simulations. It uses the `imdclient package <imdclient_>`_
 (dependency) to implement the IMDv3 protocol and manage the socket connection and data parsing.
 
 .. seealso::
    :class:`IMDReader`
       Technical details and parameter options for the reader class
 
-   `imdclient documentation <https://imdclient.readthedocs.io/>`_
-      Complete documentation for the IMDClient package
+   `imdclient documentation <https://imdclient.readthedocs.io/>`__
+      Complete documentation for the *imdclient* package
 
-   `IMDClient GitHub repository <https://github.com/Becksteinlab/imdclient>`_
+   `imdclient GitHub repository <https://github.com/Becksteinlab/imdclient>`__
       Source code and development resources
 
+.. _`IMDv3`: https://imdclient.readthedocs.io/en/latest/protocol_v3.html
+.. _`imdclient`: https://github.com/Becksteinlab/imdclient
 .. _`imdclient simulation engine docs`: https://imdclient.readthedocs.io/en/latest/usage.html
 
 Usage Example
 -------------
 
-As an example of reading a stream, after configuring GROMACS to run a simulation with IMDv3 enabled
+.. _GROMACS: https://www.gromacs.org/
+
+As an example of reading a stream, after configuring GROMACS_ to run a simulation with IMDv3 enabled
 (see the `imdclient simulation engine docs`_ for
 up-to-date resources on configuring each simulation engine), use the following commands:
 
 .. code-block:: bash
 
-    gmx mdrun -v -nt 4 -imdwait -imdport 8889
+    gmx mdrun -v -nt 4 -imdwait -imdport 8888
 
 The :class:`~MDAnalysis.coordinates.IMD.IMDReader` can then connect to the running simulation and stream data in real time:
 
 .. code-block:: python
 
     import MDAnalysis as mda
-    u = mda.Universe("topol.tpr", "imd://localhost:8889", buffer_size=10*1024*1024)
+    u = mda.Universe("topol.tpr", "imd://localhost:8888", buffer_size=10*1024*1024)
 
     print("    time [         position         ] [         velocity         ] [           force          ] [            box           ]")
     sel = u.select_atoms("all")  # Select all atoms; adjust selection as needed
@@ -66,7 +92,7 @@ The :class:`~MDAnalysis.coordinates.IMD.IMDReader` can then connect to the runni
        import MDAnalysis as mda
 
        try:
-           u = mda.Universe("topol.tpr", "imd://localhost:8889")
+           u = mda.Universe("topol.tpr", "imd://localhost:8888")
        except Exception as e:
            print(f"Error during connection: {e}")
        else:
@@ -128,18 +154,25 @@ Classes
    :members:
    :inherited-members:
 
+References
+----------
+
+If you use streaming analysis with :class:`IMDReader` in a publication, please
+cite :footcite:p:`Thirumalaiswamy2026`.
+
+.. footbibliography::
 """
 
 import numpy as np
 import logging
 import warnings
 
-from MDAnalysis.coordinates import core
-from MDAnalysis.lib.util import store_init_arguments
-from MDAnalysis.coordinates.base import StreamReaderBase
-
-
 from packaging.version import Version
+
+from . import core
+from .base import StreamReaderBase
+from ..due import due, Doi
+from MDAnalysis.lib.util import store_init_arguments
 
 MIN_IMDCLIENT_VERSION = Version("0.2.2")
 
@@ -232,6 +265,11 @@ class IMDReader(StreamReaderBase):
 
     format = "IMD"
 
+    @due.dcite(
+        Doi("10.1021/acs.jctc.6c01055"),
+        description="Streaming analysis of trajectories with imdclient and IMDReader",
+        path=__name__,
+    )
     @store_init_arguments
     def __init__(
         self,

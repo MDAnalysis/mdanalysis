@@ -16,7 +16,7 @@ The rules for this file:
 -------------------------------------------------------------------------------
 ??/??/?? IAlibay, sumitsaraswat362, BradyAJohnston, carlosvega, erikfransson,
          orbeckst, jberg5, jpkrowe, javin1106, thebhavye, tanmaysainighy,
-         Pooravop
+         srikarjy, amruthesht, Pooravop
 
  * 2.12.0
 
@@ -25,13 +25,17 @@ Fixes
    `TABLE_ATOMELEMENTS` so atom names like `GD` and `GD3` are guessed as
    gadolinium (`GD`) instead of `G` (Issue #5578)
  * `GNMAnalysis` and `closeContactGNMAnalysis` now use `self_capped_distance`
-   instead of analysis-specific functions to perform the contact search. 
-   This is faster and means it correctly handles structures broken over 
+   instead of analysis-specific functions to perform the contact search.
+   This is faster and means it correctly handles structures broken over
    periodic boundaries. Eigendecomposition now uses `eigh` instead of
    `svd` (Issue #5579, PR #5580)
  * PCA now uses `eigh`, which fixes complex-valued `variance` and `p_components`
    on numpy 2.5 and later (issue #5351). It also lowers memory use and
    speeds up `run()` and `transform()`. Eigenvector signs may differ.
+ * `PersistenceLength._conclude()` now normalizes `results.bond_autocorrelation`
+   using the number of frames actually analyzed instead of the total trajectory
+   frame count, fixing incorrect results when `run()` is called with `start`/
+   `stop`/`step` (Issue #5453).
  * reduced resident memory (RSS) of the NCDF (Amber) file reader when used with
    `mmap=True` (default for files on disk): on Linux, it no longer grows the RSS
    towards the size of the whole trajectory file. Not changed on macOS (where
@@ -57,6 +61,8 @@ Enhancements
    (Issue #5362, PR #5482)
  * Added support for version 140 `.tpr` files produced by GROMACS 2027
    (Issue #5581)
+ * Added new helper function `lib.mdamath.evec_sign` to enforce a deterministic
+   convention for eigenvector signs. (Issue #5568, PR #5570)
 
 Changes
  * `MDAnalysisTests.datafiles.DSSP` renamed to `DSSP_DIR` to make clear it
@@ -69,6 +75,11 @@ Changes
    is annotated as ``bool`` (PR #5531)
  * Codebase is now formatted with black version `26` (previously `24`)
    (Issue #5553, PR #5564)
+ * PCA and GNM eigenvectors now follow a deterministic convention for their
+   signs whereby the largest-magnitude component of each eigenvector is
+   positive. `AtomGroup.principal_axes()` applies this convention to the
+   first two axes, with the third chosen to give a right-handed set.
+   (Issue #5568, PR #5570)
 
 Deprecations
  * Deprecate `generate_grid`, `neighbour_generator` and `order_list` inside
