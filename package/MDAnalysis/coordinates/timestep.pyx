@@ -492,13 +492,15 @@ cdef class Timestep:
         The unitcell for a given system can be queried as either three
         vectors lengths followed by their respective angle, or as three
         triclinic vectors.
-
+          >>> import MDAnalysis as mda
+          >>> ts = mda.coordinates.base.Timestep(10)
+          >>> ts.dimensions = [13., 14., 15., 90., 90., 90.]
           >>> ts.dimensions
-          array([ 13.,  14.,  15.,  90.,  90.,  90.], dtype=float32)
+          array([13., 14., 15., 90., 90., 90.], dtype=float32)
           >>> ts.triclinic_dimensions
-          array([[ 13.,   0.,   0.],
-                 [  0.,  14.,   0.],
-                 [  0.,   0.,  15.]], dtype=float32)
+          array([[13.,  0.,  0.],
+                 [ 0., 14.,  0.],
+                 [ 0.,  0., 15.]], dtype=float32)
 
         Setting the attribute also works::
 
