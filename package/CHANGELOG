@@ -16,7 +16,7 @@ The rules for this file:
 -------------------------------------------------------------------------------
 ??/??/?? IAlibay, sumitsaraswat362, BradyAJohnston, carlosvega, erikfransson,
          orbeckst, jberg5, jpkrowe, javin1106, thebhavye, tanmaysainighy,
-         srikarjy, amruthesht
+         srikarjy, amruthesht, jaanya0502-glitch
 
  * 2.12.0
 
@@ -65,6 +65,8 @@ Enhancements
    convention for eigenvector signs. (Issue #5568, PR #5570)
 
 Changes
+ * `MDAnalysisTests.datafiles.MMCIF` replaced by per-file variables and
+   `MMCIF_DIR` for the directory (Issue #5475)
  * `MDAnalysisTests.datafiles.DSSP` renamed to `DSSP_DIR` to make clear it
    is a directory and not a single file (Issue #5475)
  * Type hints now use PEP 604 syntax (``X | None``, ``A | B``) instead of

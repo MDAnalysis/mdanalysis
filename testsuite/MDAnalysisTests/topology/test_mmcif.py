@@ -7,23 +7,38 @@ from numpy.testing import assert_equal
 from MDAnalysis.lib import util
 from MDAnalysis.coordinates.MMCIF import HAS_GEMMI
 
-from MDAnalysisTests.datafiles import MMCIF as MMCIF_FOLDER
+from MDAnalysisTests.datafiles import (
+    MMCIF_1BD2_CIF_GZ,
+    MMCIF_1BD2_PDB_GZ,
+    MMCIF_1BD2_SHORT_CIF_GZ,
+    MMCIF_1BD2_SHORT_PDB_GZ,
+    MMCIF_1YJP_CIF,
+    MMCIF_1YJP_CIF_GZ,
+    MMCIF_1YJP_INVALID_CIF_GZ,
+    MMCIF_3KPR_CIF_GZ,
+    MMCIF_3KPR_PDB_GZ,
+    MMCIF_3PWP_CIF_GZ,
+    MMCIF_3PWP_PDB_GZ,
+    MMCIF_5PTI_CIF_GZ,
+    MMCIF_7ETN_CIF_GZ,
+    MMCIF_MULTIMODEL_WARNING_CIF_GZ,
+)
 
 
 @pytest.mark.skipif(not HAS_GEMMI, reason="gemmi not installed")
 @pytest.mark.parametrize(
-    "basename",
+    "cif, pdb",
     [
-        f"{MMCIF_FOLDER}/1BD2_short",
-        f"{MMCIF_FOLDER}/1BD2",
-        f"{MMCIF_FOLDER}/3PWP",
-        f"{MMCIF_FOLDER}/3KPR",
+        (MMCIF_1BD2_SHORT_CIF_GZ, MMCIF_1BD2_SHORT_PDB_GZ),
+        (MMCIF_1BD2_CIF_GZ, MMCIF_1BD2_PDB_GZ),
+        (MMCIF_3PWP_CIF_GZ, MMCIF_3PWP_PDB_GZ),
+        (MMCIF_3KPR_CIF_GZ, MMCIF_3KPR_PDB_GZ),
     ],
 )
 @pytest.mark.filterwarnings("ignore::UserWarning")
-def test_legacy_pdb_vs_mmcif(basename):
-    u_cif = mda.Universe(f"{basename}.cif.gz")
-    u_pdb = mda.Universe(f"{basename}.pdb.gz")
+def test_legacy_pdb_vs_mmcif(cif, pdb):
+    u_cif = mda.Universe(cif)
+    u_pdb = mda.Universe(pdb)
     assert len(u_pdb.atoms) == len(u_cif.atoms)
     assert len(u_pdb.select_atoms("segid *")) == len(
         u_cif.select_atoms("segid *")
@@ -59,9 +74,9 @@ def test_legacy_pdb_vs_mmcif(basename):
 @pytest.mark.parametrize(
     "mmcif_filename,n_chains",
     [
-        (f"{MMCIF_FOLDER}/1YJP.cif", 1),
-        (f"{MMCIF_FOLDER}/1YJP.cif.gz", 1),
-        (f"{MMCIF_FOLDER}/7ETN.cif.gz", 2),
+        (MMCIF_1YJP_CIF, 1),
+        (MMCIF_1YJP_CIF_GZ, 1),
+        (MMCIF_7ETN_CIF_GZ, 2),
     ],
 )
 def test_chains(mmcif_filename, n_chains):
@@ -74,14 +89,14 @@ def test_chains(mmcif_filename, n_chains):
     "mmcif_filename,sequence",
     [
         (
-            f"{MMCIF_FOLDER}/1YJP.cif",
+            MMCIF_1YJP_CIF,
             ["GLY", "ASN", "ASN", "GLN", "GLN", "ASN", "TYR"],
         ),
         (
-            f"{MMCIF_FOLDER}/1YJP.cif.gz",
+            MMCIF_1YJP_CIF_GZ,
             ["GLY", "ASN", "ASN", "GLN", "GLN", "ASN", "TYR"],
         ),
-        (f"{MMCIF_FOLDER}/7ETN.cif.gz", ["PRO", "PHE", "LEU", "ILE"]),
+        (MMCIF_7ETN_CIF_GZ, ["PRO", "PHE", "LEU", "ILE"]),
     ],
 )
 def test_sequence(mmcif_filename, sequence):
@@ -97,7 +112,7 @@ def test_sequence(mmcif_filename, sequence):
 def test_types_from_elements():
     # as in PDBParser, atom types come from the element column, and
     # elements are validated against known symbols
-    u = mda.Universe(f"{MMCIF_FOLDER}/1YJP.cif")
+    u = mda.Universe(MMCIF_1YJP_CIF)
     assert_equal(u.atoms.types, u.atoms.elements)
     assert set(u.atoms.elements) == {"C", "N", "O"}
 
@@ -107,7 +122,7 @@ def test_unknown_elements():
     # 5PTI is a joint X-ray/neutron structure: 229 deuterium (D) atoms and
     # one unknown (X) atom, neither of which MDAnalysis knows as an element
     with pytest.warns(UserWarning, match="Unknown element") as record:
-        u = mda.Universe(f"{MMCIF_FOLDER}/5PTI.cif.gz")
+        u = mda.Universe(MMCIF_5PTI_CIF_GZ)
     assert {str(w.message).split()[2] for w in record} >= {"D", "X"}
 
     unknown = u.atoms[u.atoms.elements == ""]
@@ -124,7 +139,7 @@ def test_unknown_elements():
 def test_altlocs():
     # gemmi stores absent altlocs as "\0", which must not leak into the
     # topology (it ends up in written PDB files otherwise)
-    u = mda.Universe(f"{MMCIF_FOLDER}/3PWP.cif.gz")
+    u = mda.Universe(MMCIF_3PWP_CIF_GZ)
     assert not any("\x00" in altloc for altloc in u.atoms.altLocs)
     with_altloc = u.atoms[[altloc != "" for altloc in u.atoms.altLocs]]
     assert len(with_altloc) == 12
@@ -135,13 +150,13 @@ def test_altlocs():
 def test_no_gemmi_raises(monkeypatch):
     monkeypatch.setattr(mda.topology.MMCIFParser, "HAS_GEMMI", False)
     with pytest.raises(ImportError, match="please install gemmi"):
-        mda.topology.MMCIFParser.MMCIFParser(f"{MMCIF_FOLDER}/1YJP.cif")
+        mda.topology.MMCIFParser.MMCIFParser(MMCIF_1YJP_CIF)
 
 
 @pytest.mark.skipif(not HAS_GEMMI, reason="gemmi not installed")
 def test_wrong_format():
     with pytest.raises(ValueError):
-        mda.Universe(f"{MMCIF_FOLDER}/1YJP_invalid.cif.gz")
+        mda.Universe(MMCIF_1YJP_INVALID_CIF_GZ)
 
 
 @pytest.mark.skipif(not HAS_GEMMI, reason="gemmi not installed")
@@ -173,7 +188,7 @@ def test_multimodel_warning_msg():
         ),
     ):
         mda.topology.MMCIFParser.MMCIFParser(
-            f"{MMCIF_FOLDER}/multimodel_warning.cif.gz"
+            MMCIF_MULTIMODEL_WARNING_CIF_GZ
         ).parse()
 
 
@@ -181,37 +196,33 @@ def test_multimodel_warning_msg():
 @pytest.mark.parametrize(
     "filename,fmt",
     [
-        (f"{MMCIF_FOLDER}/1BD2_short.cif.gz", None),
-        (Path(f"{MMCIF_FOLDER}/1BD2_short.cif.gz"), None),
+        (MMCIF_1BD2_SHORT_CIF_GZ, None),
+        (Path(MMCIF_1BD2_SHORT_CIF_GZ), None),
         (
-            StringIO(util.anyopen(f"{MMCIF_FOLDER}/1BD2_short.cif.gz").read()),
+            StringIO(util.anyopen(MMCIF_1BD2_SHORT_CIF_GZ).read()),
             "CIF",
         ),
-        (gzip.open(f"{MMCIF_FOLDER}/1BD2_short.cif.gz"), "CIF"),
+        (gzip.open(MMCIF_1BD2_SHORT_CIF_GZ), "CIF"),
         (
             util.NamedStream(
-                StringIO(
-                    util.anyopen(f"{MMCIF_FOLDER}/1BD2_short.cif.gz").read()
-                ),
+                StringIO(util.anyopen(MMCIF_1BD2_SHORT_CIF_GZ).read()),
                 "some_name.cif",
             ),
             "CIF",
         ),
-        (f"{MMCIF_FOLDER}/1BD2_short.pdb.gz", None),
-        (Path(f"{MMCIF_FOLDER}/1BD2_short.pdb.gz"), None),
+        (MMCIF_1BD2_SHORT_PDB_GZ, None),
+        (Path(MMCIF_1BD2_SHORT_PDB_GZ), None),
         (
-            StringIO(util.anyopen(f"{MMCIF_FOLDER}/1BD2_short.pdb.gz").read()),
+            StringIO(util.anyopen(MMCIF_1BD2_SHORT_PDB_GZ).read()),
             "CIF",
         ),
         (
-            util.anyopen(f"{MMCIF_FOLDER}/1BD2_short.pdb.gz"),
+            util.anyopen(MMCIF_1BD2_SHORT_PDB_GZ),
             "CIF",
         ),
         (
             util.NamedStream(
-                StringIO(
-                    util.anyopen(f"{MMCIF_FOLDER}/1BD2_short.pdb.gz").read()
-                ),
+                StringIO(util.anyopen(MMCIF_1BD2_SHORT_PDB_GZ).read()),
                 "some_name.pdb",
             ),
             "CIF",
