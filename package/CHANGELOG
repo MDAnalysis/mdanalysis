@@ -21,6 +21,9 @@ The rules for this file:
  * 2.12.0
 
 Fixes
+ * `EinsteinMSD` now raises a `ValueError` when fewer than two frames are
+   selected for the analysis, instead of failing with an `IndexError`
+   (Issue #5643)
  * Fixed `DefaultGuesser.guess_atom_element` by adding a GD entry to
    `TABLE_ATOMELEMENTS` so atom names like `GD` and `GD3` are guessed as
    gadolinium (`GD`) instead of `G` (Issue #5578)
