@@ -2165,11 +2165,11 @@ class GroupBase(_MutableBase):
            :options: +NORMALIZE_WHITESPACE
 
             >>> ag.groupby('masses')
-            {32.06: <AtomGroup with 7 atoms>,
-             1.008: <AtomGroup with 1685 atoms>,
-             12.011: <AtomGroup with 1040 atoms>,
-             14.007: <AtomGroup with 289 atoms>,
-             15.999: <AtomGroup with 320 atoms>}
+            {np.float64(32.06): <AtomGroup with 7 atoms>,
+             np.float64(1.008): <AtomGroup with 1685 atoms>,
+             np.float64(12.011): <AtomGroup with 1040 atoms>,
+             np.float64(14.007): <AtomGroup with 289 atoms>,
+             np.float64(15.999): <AtomGroup with 320 atoms>}
 
         To group atoms with the same residue name and mass together:
 
@@ -2178,11 +2178,11 @@ class GroupBase(_MutableBase):
 
             >>> group_dict = ag.groupby(['resnames', 'masses'])
             >>> dict(sorted(group_dict.items()))
-            {('ALA', 1.008): <AtomGroup with 95 atoms>,
-             ('ALA', 12.011): <AtomGroup with 57 atoms>,
-             ('ALA', 14.007): <AtomGroup with 19 atoms>,
-             ('ALA', 15.999): <AtomGroup with 19 atoms>,
-             ('ARG', 1.008): <AtomGroup with 169 atoms>,
+            {('ALA', np.float64(1.008)): <AtomGroup with 95 atoms>,
+             ('ALA', np.float64(12.011)): <AtomGroup with 57 atoms>,
+             ('ALA', np.float64(14.007)): <AtomGroup with 19 atoms>,
+             ('ALA', np.float64(15.999)): <AtomGroup with 19 atoms>,
+             ('ARG', np.float64(1.008)): <AtomGroup with 169 atoms>,
              ...
 
         .. doctest:: GroupBase.groupby
