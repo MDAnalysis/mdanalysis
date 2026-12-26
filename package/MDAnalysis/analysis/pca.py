@@ -694,10 +694,10 @@ class PCA(AnalysisBase):
 
         .. testsetup::
 
-            >>> import MDAnalysis as mda
-            >>> import MDAnalysis.analysis.pca as pca
-            >>> from MDAnalysis.tests.datafiles import PSF, DCD
-            >>> u = mda.Universe(PSF, DCD)
+                import MDAnalysis as mda
+                import MDAnalysis.analysis.pca as pca
+                from MDAnalysis.tests.datafiles import PSF, DCD
+                u = mda.Universe(PSF, DCD)
 
 
         You can compare the RMSIP between different intervals of the same trajectory.
@@ -876,10 +876,10 @@ def rmsip(a, b, n_components=None):
 
     .. testsetup::
 
-        >>> import MDAnalysis as mda
-        >>> import MDAnalysis.analysis.pca as pca
-        >>> from MDAnalysis.tests.datafiles import PSF, DCD
-        >>> u = mda.Universe(PSF, DCD)
+            import MDAnalysis as mda
+            import MDAnalysis.analysis.pca as pca
+            from MDAnalysis.tests.datafiles import PSF, DCD
+            u = mda.Universe(PSF, DCD)
 
 
     You can compare the RMSIP between different intervals of the same trajectory.
