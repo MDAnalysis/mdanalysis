@@ -346,6 +346,12 @@ class EinsteinMSD(AnalysisBase):
     n_particles : int
         Number of particles MSD was calculated over.
 
+    Raises
+    ------
+    ValueError
+        If fewer than two frames are selected for the analysis, since an MSD
+        cannot be computed from a single frame.
+
 
     .. versionadded:: 2.0.0
     .. versionchanged:: 2.10.0
@@ -427,6 +433,11 @@ class EinsteinMSD(AnalysisBase):
         ]
 
     def _conclude(self):
+        if self.n_frames < 2:
+            raise ValueError(
+                "EinsteinMSD requires at least two frames to compute an MSD, "
+                f"but only {self.n_frames} frame(s) were selected."
+            )
         delta_time = np.diff(self.times)
 
         if self.non_linear or (

@@ -1863,3 +1863,28 @@ class TestMSDNonLinear:
             res2.results.msds_by_particle,
             rtol=1e-5,
         )
+
+
+class TestMSDTooFewFrames:
+    @pytest.mark.parametrize("fft", [True, False])
+    def test_single_frame_raises(self, u, fft):
+        msd = MSD(u, select="name CA", fft=fft)
+        with pytest.raises(ValueError, match="at least two frames"):
+            msd.run(stop=1)
+
+    @pytest.mark.parametrize("fft", [True, False])
+    def test_single_frame_via_frames_raises(self, u, fft):
+        msd = MSD(u, select="name CA", fft=fft)
+        with pytest.raises(ValueError, match="at least two frames"):
+            msd.run(frames=[0])
+
+    def test_single_frame_non_linear_raises(self, u_nonlinear):
+        msd = MSD(u_nonlinear, select="all", non_linear=True)
+        with pytest.raises(ValueError, match="at least two frames"):
+            msd.run(stop=1)
+
+    def test_two_frames_still_work(self, u):
+        msd = MSD(u, select="name CA", fft=False)
+        msd.run(stop=2)
+        assert msd.n_frames == 2
+        assert len(msd.results.timeseries) == 2
