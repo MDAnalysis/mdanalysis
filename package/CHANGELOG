@@ -16,11 +16,15 @@ The rules for this file:
 -------------------------------------------------------------------------------
 ??/??/?? IAlibay, sumitsaraswat362, BradyAJohnston, carlosvega, erikfransson,
          orbeckst, jberg5, jpkrowe, javin1106, thebhavye, tanmaysainighy,
-         srikarjy, amruthesht
+         srikarjy, amruthesht, ZackaryLoevseth
 
  * 2.12.0
 
 Fixes
+ * Fixed incorrect positions in XTC files that were written with a precision
+   of 6 or 7 decimals when consecutive particles are far apart (Issue #5632)
+ * Writing an XTC frame raises an `IOError` if positions are NaN or too large
+   for the precision, instead of writing incorrect ones (Issue #5632, PR #5639)
  * Fixed `DefaultGuesser.guess_atom_element` by adding a GD entry to
    `TABLE_ATOMELEMENTS` so atom names like `GD` and `GD3` are guessed as
    gadolinium (`GD`) instead of `G` (Issue #5578)

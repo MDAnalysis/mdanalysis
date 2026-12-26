@@ -886,10 +886,20 @@ cdef class XTCFile(_XDRFile):
         will be multiplied by precision and then converted to an integer. This
         means a precision of 1000 yields an accuracy of 3 decimal places.
 
+        The integer has 32 bits, so the coordinates and the width of the system
+        have to be smaller than ``2**31 / precision``. This is 214 nm for a
+        precision of 1e7 and 21 nm for a precision of 1e8.
+
         Raises
         ------
         IOError
+            For example if coordinates are NaN or too large for the precision.
+            The frame is not saved then, and the next one takes its place.
 
+
+        .. versionchanged:: 2.12.0
+           Raise an IOError if coordinates are NaN or too large for the
+           precision, instead of writing incorrect ones.
         """
         if self.mode != 'w':
             raise IOError('File opened in mode: {}. Writing only allow '
@@ -918,6 +928,10 @@ cdef class XTCFile(_XDRFile):
         return_code = write_xtc(self.xfp, self.n_atoms, step, time,
                                        <matrix>&box_view[0, 0],
                                        <rvec*>&xyz_view[0, 0], precision)
+        if return_code == ECOMPRESSION:
+            raise IOError('XTC write error = compression. Coordinates may be '
+                          'NaN or too large for a precision of {:g}, or the '
+                          'disk is full.'.format(precision))
         if return_code != EOK:
             raise IOError('XTC write error = {}'.format(
                 error_message[return_code]))

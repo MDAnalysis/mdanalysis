@@ -25,6 +25,7 @@ import pickle
 import numpy as np
 
 from numpy.testing import (
+    assert_allclose,
     assert_almost_equal,
     assert_array_almost_equal,
     assert_array_equal,
@@ -388,6 +389,49 @@ def test_write_prec(tmpdir, xtc):
     assert len(xtc) == 1
     frame = xtc.read()
     assert frame.prec == 100.0
+
+
+@pytest.mark.parametrize("prec", (1e3, 1e5, 1e6, 1e7))
+def test_write_far_apart_particles(tmpdir, prec):
+    # The coordinates are packed with a table of 73 sizes, 0 to 72. The last
+    # ones are for particles far from each other, written with many decimals.
+    rng = np.random.default_rng(0)
+    xyz = (10 * rng.random((20, 20, 3))).astype(np.float32)
+    box = 10 * np.eye(3, dtype=np.float32)
+    outname = str(tmpdir.join("foo.xtc"))
+    with XTCFile(outname, "w") as f_out:
+        for i, x in enumerate(xyz):
+            f_out.write(x, box, i, i, prec)
+    # number of the size at the start of the first frame
+    with open(outname, "rb") as f_raw:
+        f_raw.seek(84)
+        assert int.from_bytes(f_raw.read(4), "big") <= 72
+    with XTCFile(outname) as f_in:
+        for x, frame in zip(xyz, f_in, strict=True):
+            assert_allclose(frame.x, x, rtol=0, atol=1 / prec + 1e-6)
+
+
+@pytest.mark.parametrize("a, b", ((0, 3), (-2, 2), (0, np.nan)))
+def test_write_does_not_fit(tmpdir, a, b):
+    # The coordinates are saved as 32-bit integers (up to 2.1e9). With this
+    # precision 3 is too large, and -2 and 2 are too far apart.
+    prec = 1e9
+    x = np.random.default_rng(0).random((10, 3)).astype(np.float32)
+    x_bad = x.copy()
+    x_bad[[3, 7], 2] = a, b
+    box = np.eye(3, dtype=np.float32)
+    outname = str(tmpdir.join("foo.xtc"))
+    with XTCFile(outname, "w") as f_out:
+        f_out.write(x, box, 0, 0, prec)
+        with pytest.raises(IOError, match="NaN or too large"):
+            f_out.write(x_bad, box, 1, 1, prec)
+        f_out.write(x, box, 2, 2, prec)
+    # the frame that doesn't fit is not in the file, the other two are
+    with XTCFile(outname) as f_in:
+        assert len(f_in) == 2
+        for step, frame in zip((0, 2), f_in, strict=True):
+            assert frame.step == step
+            assert_allclose(frame.x, x, rtol=0, atol=1e-6)
 
 
 def test_different_box_xtc(tmpdir, xtc):
