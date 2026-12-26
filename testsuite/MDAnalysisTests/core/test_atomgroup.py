@@ -28,6 +28,7 @@ import pickle
 import numpy as np
 
 from numpy.testing import (
+    assert_allclose,
     assert_almost_equal,
     assert_equal,
     assert_array_almost_equal,
@@ -1978,6 +1979,22 @@ class TestAtomGroup(object):
         with pytest.warns(DuplicateWarning) as w:
             assert not np.allclose(ag2.asphericity(), ref)
             assert len(w) == 1
+
+    def test_shape_parameter_compound(self, universe):
+        ag = universe.residues[:4].atoms
+        expected = np.array([res.atoms.shape_parameter() for res in ag.residues])
+        assert_allclose(ag.shape_parameter(compound="residues"), expected, rtol=1e-6, atol=1e-6)
+        ag3 = universe.residues[:3].atoms
+        expected3 = np.array([res.atoms.shape_parameter() for res in ag3.residues])
+        assert_allclose(ag3.shape_parameter(compound="residues"), expected3, rtol=1e-6, atol=1e-6)
+
+    def test_asphericity_compound(self, universe):
+        ag = universe.residues[:4].atoms
+        expected = np.array([res.atoms.asphericity() for res in ag.residues])
+        assert_allclose(ag.asphericity(compound="residues"), expected, rtol=1e-6, atol=1e-6)
+        ag3 = universe.residues[:3].atoms
+        expected3 = np.array([res.atoms.asphericity() for res in ag3.residues])
+        assert_allclose(ag3.asphericity(compound="residues"), expected3, rtol=1e-6, atol=1e-6)
 
     def test_positions(self, universe):
         ag = universe.select_atoms("bynum 12:42")
