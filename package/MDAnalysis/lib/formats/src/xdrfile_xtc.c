@@ -117,12 +117,16 @@ int write_xtc(XDRFILE *xd, int natoms, int step, float time, matrix box,
 /* Write a frame to xtc file */
 {
   int result;
+  int64_t start = xdr_tell(xd);
 
   if ((result = xtc_header(xd, &natoms, &step, &time, FALSE)) != exdrOK)
     return result;
 
-  if ((result = xtc_coord(xd, &natoms, box, x, &prec, 0)) != exdrOK)
+  if ((result = xtc_coord(xd, &natoms, box, x, &prec, 0)) != exdrOK) {
+    /* the next frame replaces the unfinished one */
+    xdr_seek(xd, start, SEEK_SET);
     return result;
+  }
 
   return exdrOK;
 }

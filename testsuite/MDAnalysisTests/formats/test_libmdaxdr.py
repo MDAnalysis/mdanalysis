@@ -411,6 +411,29 @@ def test_write_far_apart_particles(tmpdir, prec):
             assert_allclose(frame.x, x, rtol=0, atol=1 / prec + 1e-6)
 
 
+@pytest.mark.parametrize("a, b", ((0, 3), (-2, 2), (0, np.nan)))
+def test_write_does_not_fit(tmpdir, a, b):
+    # The coordinates are saved as 32-bit integers (up to 2.1e9). With this
+    # precision 3 is too large, and -2 and 2 are too far apart.
+    prec = 1e9
+    x = np.random.default_rng(0).random((10, 3)).astype(np.float32)
+    x_bad = x.copy()
+    x_bad[[3, 7], 2] = a, b
+    box = np.eye(3, dtype=np.float32)
+    outname = str(tmpdir.join("foo.xtc"))
+    with XTCFile(outname, "w") as f_out:
+        f_out.write(x, box, 0, 0, prec)
+        with pytest.raises(IOError, match="NaN or too large"):
+            f_out.write(x_bad, box, 1, 1, prec)
+        f_out.write(x, box, 2, 2, prec)
+    # the frame that doesn't fit is not in the file, the other two are
+    with XTCFile(outname) as f_in:
+        assert len(f_in) == 2
+        for step, frame in zip((0, 2), f_in, strict=True):
+            assert frame.step == step
+            assert_allclose(frame.x, x, rtol=0, atol=1e-6)
+
+
 def test_different_box_xtc(tmpdir, xtc):
     """test if we can write different box-sizes for different frames."""
     orig_box = None
