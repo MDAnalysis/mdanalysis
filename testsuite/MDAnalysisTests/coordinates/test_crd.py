@@ -118,7 +118,6 @@ class TestCRDWriter(object):
         u.add_TopologyAttr("segids", ["A"])
         u.add_TopologyAttr("tempfactors", [0.0, 0.0])
 
-
         expected = np.array(
             [
                 [-5000.0, 10000.0, -99999.1234],
