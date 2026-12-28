@@ -295,6 +295,12 @@ class PCA(AnalysisBase):
             )
         n_dim = self._n_atoms * 3
         self.cov = np.zeros((n_dim, n_dim))
+        # Buffer frames in bounded chunks so covariance uses BLAS GEMM
+        # instead of allocating an (n_dim, n_dim) outer product per frame.
+        chunk_bytes = 32 * 1024 * 1024
+        self._chunk_size = max(1, min(self.n_frames, chunk_bytes // max(1, n_dim * 8)))
+        self._chunk_buf = np.empty((self._chunk_size, n_dim), dtype=np.float64)
+        self._chunk_idx = 0
         self._ref_atom_positions = self._reference.positions
         self._ref_cog = self._reference.center_of_geometry()
         self._ref_atom_positions -= self._ref_cog
@@ -333,10 +339,18 @@ class PCA(AnalysisBase):
             x = mobile_atoms.positions.ravel()
         else:
             x = self._atoms.positions.ravel()
-        x -= self._xmean
-        self.cov += np.dot(x[:, np.newaxis], x[:, np.newaxis].T)
+        np.subtract(x, self._xmean, out=self._chunk_buf[self._chunk_idx])
+        self._chunk_idx += 1
+        if self._chunk_idx == self._chunk_size:
+            self.cov += self._chunk_buf.T @ self._chunk_buf
+            self._chunk_idx = 0
 
     def _conclude(self):
+        if self._chunk_idx > 0:
+            buf = self._chunk_buf[: self._chunk_idx]
+            self.cov += buf.T @ buf
+            self._chunk_idx = 0
+        self._chunk_buf = None
         self.cov /= self.n_frames - 1
         e_vals, e_vects = np.linalg.eigh(self.cov)
         self._variance = e_vals[::-1]
