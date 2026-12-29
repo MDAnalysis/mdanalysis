@@ -1111,8 +1111,8 @@ class TestPDBReaderBig(RefAdK):
         assert_allclose(
             universe.coord.volume,
             self.ref_volume,
-            rtol=0,
-            atol=1.5,
+            rtol=1e-6,
+            atol=1,
             err_msg="wrong volume for unitcell (rhombic dodecahedron)",
         )
 
