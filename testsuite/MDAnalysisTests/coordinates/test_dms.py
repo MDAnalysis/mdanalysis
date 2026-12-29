@@ -20,11 +20,14 @@
 # MDAnalysis: A Toolkit for the Analysis of Molecular Dynamics Simulations.
 # J. Comput. Chem. 32 (2011), 2319--2327, doi:10.1002/jcc.21787
 #
+import shutil
+import sqlite3
+
 import MDAnalysis as mda
 import numpy as np
 import pytest
 
-from numpy.testing import assert_equal
+from numpy.testing import assert_allclose, assert_equal
 
 from MDAnalysis.lib.mdamath import triclinic_vectors
 
@@ -93,3 +96,21 @@ class TestDMSReader(object):
     def test_frame_index_1_raises_IndexError(self, universe):
         with pytest.raises(IndexError):
             universe.trajectory[1]
+
+    def test_box_and_velocities(self, tmp_path):
+        # the bundled DMS file has no box and no velocities, so add both
+        path = tmp_path / "box_vel.dms"
+        shutil.copy(DMS, path)
+        con = sqlite3.connect(path)
+        with con:
+            # ids of the three box vectors start at 1
+            con.execute("UPDATE global_cell SET x=10 WHERE id=1")
+            con.execute("UPDATE global_cell SET y=20 WHERE id=2")
+            con.execute("UPDATE global_cell SET z=30 WHERE id=3")
+            con.execute("UPDATE particle SET vx=1, vy=2, vz=3")
+        con.close()
+
+        ts = mda.Universe(path).trajectory.ts
+
+        assert_allclose(ts.dimensions, [10, 20, 30, 90, 90, 90])
+        assert_allclose(ts.velocities[0], [1, 2, 3])
