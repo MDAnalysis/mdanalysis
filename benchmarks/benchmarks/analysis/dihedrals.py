@@ -5,8 +5,9 @@ The dihedral analysis tools are run over a trajectory so that the
 timings cover the per-frame cost of the analysis, which is what
 users of Ramachandran, Janin and Dihedral pay.
 
-calc_dihedrals() does not allow selecting a backend, so everything here
-runs on the default single backend.
+calc_dihedrals() takes a ``backend`` argument ("serial", "OpenMP" or
+"distopia"), but Ramachandran, Janin and Dihedral call it without one, so
+the analysis classes only ever run the default serial backend.
 """
 
 import MDAnalysis as mda
