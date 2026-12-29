@@ -428,3 +428,13 @@ def test_class_is_parallelizable(classname, is_parallelizable):
 )
 def test_supported_backends(classname, backends):
     assert classname.get_supported_backends() == backends
+
+
+@pytest.mark.parametrize("stop", [8, 9])
+def test_pca_chunked_cov(u, monkeypatch, stop):
+    ref = PCA(u, select=SELECTION).run(stop=stop)
+    # 10 atoms -> n_dim=30 -> 240 bytes/frame; 960 bytes forces chunk_size=4
+    monkeypatch.setattr(PCA, "_CHUNK_BYTES", 960)
+    chunked = PCA(u, select=SELECTION).run(stop=stop)
+    assert chunked._chunk_size == 4
+    assert_allclose(chunked.cov, ref.cov, rtol=1e-6, atol=1e-6)

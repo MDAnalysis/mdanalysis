@@ -246,6 +246,7 @@ class PCA(AnalysisBase):
     """
 
     _analysis_algorithm_is_parallelizable = False
+    _CHUNK_BYTES = 32 * 1024 * 1024
 
     def __init__(
         self,
@@ -297,8 +298,9 @@ class PCA(AnalysisBase):
         self.cov = np.zeros((n_dim, n_dim))
         # Buffer frames in bounded chunks so covariance uses BLAS GEMM
         # instead of allocating an (n_dim, n_dim) outer product per frame.
-        chunk_bytes = 32 * 1024 * 1024
-        self._chunk_size = max(1, min(self.n_frames, chunk_bytes // max(1, n_dim * 8)))
+        self._chunk_size = max(
+            1, min(self.n_frames, self._CHUNK_BYTES // max(1, n_dim * 8))
+        )
         self._chunk_buf = np.empty((self._chunk_size, n_dim), dtype=np.float64)
         self._chunk_idx = 0
         self._ref_atom_positions = self._reference.positions
