@@ -16,11 +16,14 @@ The rules for this file:
 -------------------------------------------------------------------------------
 ??/??/?? IAlibay, sumitsaraswat362, BradyAJohnston, carlosvega, erikfransson,
          orbeckst, jberg5, jpkrowe, javin1106, thebhavye, tanmaysainighy,
-         srikarjy, amruthesht
+         srikarjy, amruthesht, neeraj477
 
  * 2.12.0
 
 Fixes
+ * Iterating over a TRR or XTC trajectory with a damaged or incomplete frame
+   now raises an `IOError` instead of silently ending the iteration at that
+   frame (Issue #2267)
  * Fixed `DefaultGuesser.guess_atom_element` by adding a GD entry to
    `TABLE_ATOMELEMENTS` so atom names like `GD` and `GD3` are guessed as
    gadolinium (`GD`) instead of `G` (Issue #5578)
