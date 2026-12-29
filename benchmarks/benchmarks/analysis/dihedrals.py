@@ -5,9 +5,8 @@ The dihedral analysis tools are run over a trajectory so that the
 timings cover the per-frame cost of the analysis, which is what
 users of Ramachandran, Janin and Dihedral pay.
 
-The low-level ``MDAnalysis.lib.distances.calc_dihedrals()`` function that
-these classes call is benchmarked separately in
-``benchmarks/lib/distances.py``.
+calc_dihedrals() does not allow selecting a backend, so everything here
+runs on the default single backend.
 """
 
 import MDAnalysis as mda
