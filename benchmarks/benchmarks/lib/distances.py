@@ -9,7 +9,10 @@ except ImportError:
     pass
 
 
-# Ideal backbone geometry (Engh & Huber) in Å and degrees.
+# Ideal backbone geometry in Å and degrees from
+# R. A. Engh and R. Huber. Accurate bond and angle parameters for X-ray
+# protein structure refinement. Acta Crystallographica Section A 47 (1991),
+# 392--400, doi:10.1107/S0108767391001071
 BOND_N_CA = 1.458
 BOND_CA_C = 1.525
 BOND_C_N = 1.329
