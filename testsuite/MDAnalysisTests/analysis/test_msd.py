@@ -1863,3 +1863,39 @@ class TestMSDNonLinear:
             res2.results.msds_by_particle,
             rtol=1e-5,
         )
+
+    def test_non_linear_float_lag_grouping(self):
+        # Regression test for #5604: single-precision timestamps make the
+        # same physical lag compare unequal (0.3 - 0.1 != 0.2 - 0.0), which
+        # used to store it under separate keys of different magnitudes.
+        coords = np.arange(7 * 3, dtype=np.float32).reshape(7, 1, 3)
+        u = mda.Universe.empty(1, trajectory=True)
+        u.load_new(coords, dt=0.1)
+        msd = MSD(u, non_linear=True).run()
+
+        delta_t = msd.results.delta_t_values
+        assert_equal(len(delta_t), 7)
+        assert_allclose(
+            delta_t, [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6], atol=1e-6
+        )
+        assert_equal(msd.results.timeseries.shape, delta_t.shape)
+        assert_equal(msd.results.msds_by_particle.shape, (len(delta_t), 1))
+
+    def test_non_linear_keeps_distinct_lags_at_large_times(self):
+        # Lags near 1000 ps differ by 0.001 ps, which is 16 single-precision
+        # steps at that magnitude: they must stay separate.  Rounding the lag
+        # to six significant digits merged them into 1000.0.  MemoryReader
+        # recomputes times from dt, so the timestamps are set directly.
+        coords = np.arange(3 * 3, dtype=np.float32).reshape(3, 1, 3)
+        u = mda.Universe.empty(1, trajectory=True)
+        u.load_new(coords, dt=0.001)
+        msd = MSD(u, non_linear=True)
+        msd._position_array = coords.astype(np.float64)
+        msd.n_frames = len(coords)
+        msd.times = np.array([0.0, 1000.001, 1000.002], dtype=np.float32)
+
+        msd._conclude_non_linear()
+        delta_t = msd.results.delta_t_values
+
+        assert_equal(len(delta_t), 4)
+        assert_allclose(np.diff(delta_t[-2:]), [0.001], atol=1e-4)

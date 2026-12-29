@@ -491,22 +491,41 @@ class EinsteinMSD(AnalysisBase):
         n_frames = self.n_frames
         n_atoms = self.n_particles
         positions = self._position_array.astype(np.float64)
+
+        # ``Timestep.time`` is single precision, so the difference of two
+        # timestamps carries a rounding error that grows with their magnitude:
+        # 0.3 - 0.1 is not 0.2 - 0.0 even though both are the same lag.  Two
+        # lags that agree to within two single-precision steps at the largest
+        # timestamp -- the finest lag the trajectory can resolve -- are the
+        # same lag, and the first lag of such a group is used as its key.
+        times = np.asarray(self.times)
+        span = float(np.abs(times).max()) if times.size else 0.0
+        tolerance = 2.0 * float(np.spacing(np.float32(span)))
+
+        pairs = [
+            (i, j) for i in range(n_frames) for j in range(i + 1, n_frames)
+        ]
+        lags = np.array([times[j] - times[i] for i, j in pairs])
+        keys = np.empty(len(pairs), dtype=np.float64)
+        group_lag = -np.inf
+        for position, index in enumerate(np.argsort(lags, kind="stable")):
+            lag = lags[index]
+            if lag - group_lag > tolerance:
+                group_lag = lag
+            keys[index] = group_lag
+
         # Dictionary to collect MSDs: {Δt: [msd1, msd2, ...]}
         msd_dict = collections.defaultdict(list)
         msds_by_particle_dict = collections.defaultdict(list)
 
-        # TODO: optimize the code
-        # Looping over all the frames as if the referenced gets shifted frame to frame
-        for i in range(n_frames):
-            for j in range(i + 1, n_frames):
-                delta_t = self.times[j] - self.times[i]
-                # Compute displacement and squared displacement
-                disp = positions[j] - positions[i]
-                squared_disp = np.sum(disp**2, axis=1)
-                msd = np.mean(squared_disp)
-                # Store MSD under corresponding Δt
-                msd_dict[delta_t].append(msd)
-                msds_by_particle_dict[delta_t].append(squared_disp)
+        for index, (i, j) in enumerate(pairs):
+            # Compute displacement and squared displacement
+            disp = positions[j] - positions[i]
+            squared_disp = np.sum(disp**2, axis=1)
+            msd = np.mean(squared_disp)
+            # Store MSD under the lag shared by its group
+            msd_dict[keys[index]].append(msd)
+            msds_by_particle_dict[keys[index]].append(squared_disp)
 
         msd_dict[0] = [0]
         msds_by_particle_dict[0.0] = [np.zeros(n_atoms)]
