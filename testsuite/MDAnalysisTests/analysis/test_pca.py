@@ -331,6 +331,14 @@ def test_covariance_norm(pca_aligned, u):
     )
 
 
+def test_pcs_sign_convention(pca):
+    max_comp = np.argmax(
+        np.abs(pca.results.p_components), axis=0, keepdims=True
+    )
+    max_vals = np.take_along_axis(pca.results.p_components, max_comp, axis=0)
+    assert np.all(max_vals > 0)
+
+
 def test_pca_rmsip_self(pca):
     assert_allclose(pca.rmsip(pca), 1.0, rtol=0, atol=1.5e-7)
 
