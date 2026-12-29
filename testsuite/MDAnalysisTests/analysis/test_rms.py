@@ -210,7 +210,7 @@ class TestRMSD(object):
             correct_values,
             rtol=0,
             atol=1.5e-4,
-            err_msg="error: rmsd profile should match" + "test values",
+            err_msg="error: rmsd profile should match test values",
         )
 
     def test_rmsd_frames(self, universe, correct_values, client_RMSD):
@@ -221,7 +221,7 @@ class TestRMSD(object):
             correct_values,
             rtol=0,
             atol=1.5e-4,
-            err_msg="error: rmsd profile should match" + "test values",
+            err_msg="error: rmsd profile should match test values",
         )
 
     def test_rmsd_unicode_selection(
@@ -234,7 +234,7 @@ class TestRMSD(object):
             correct_values,
             rtol=0,
             atol=1.5e-4,
-            err_msg="error: rmsd profile should match" + "test values",
+            err_msg="error: rmsd profile should match test values",
         )
 
     def test_rmsd_atomgroup_selections(self, universe, client_RMSD):
@@ -258,7 +258,7 @@ class TestRMSD(object):
             single_frame,
             rtol=0,
             atol=1.5e-4,
-            err_msg="error: rmsd profile should match" + "test values",
+            err_msg="error: rmsd profile should match test values",
         )
 
     def test_mass_weighted(self, universe, correct_values, client_RMSD):
@@ -273,7 +273,7 @@ class TestRMSD(object):
             correct_values,
             rtol=0,
             atol=1.5e-4,
-            err_msg="error: rmsd profile should match" "test values",
+            err_msg="error: rmsd profile should match test values",
         )
 
     def test_custom_weighted(self, universe, correct_values_mass, client_RMSD):
@@ -286,7 +286,7 @@ class TestRMSD(object):
             correct_values_mass,
             rtol=0,
             atol=1.5e-4,
-            err_msg="error: rmsd profile should match" "test values",
+            err_msg="error: rmsd profile should match test values",
         )
 
     def test_weights_mass_is_mass_weighted(self, universe, client_RMSD):
@@ -301,8 +301,8 @@ class TestRMSD(object):
             RMSD_cust.results.rmsd,
             rtol=0,
             atol=1.5e-4,
-            err_msg="error: rmsd profiles should match for 'mass' "
-            "and universe.atoms.masses",
+            err_msg="error: rmsd profiles should match for 'mass' and"
+            " universe.atoms.masses",
         )
 
     def test_custom_weighted_list(
@@ -317,7 +317,7 @@ class TestRMSD(object):
             correct_values_mass,
             rtol=0,
             atol=1.5e-4,
-            err_msg="error: rmsd profile should match" + "test values",
+            err_msg="error: rmsd profile should match test values",
         )
 
     def test_custom_groupselection_weights_applied_1D_array(
@@ -336,8 +336,8 @@ class TestRMSD(object):
             RMSD.results.rmsd.T[4],
             rtol=0,
             atol=1.5e-4,
-            err_msg="error: rmsd profile should match "
-            "for applied weight array and selected resid",
+            err_msg="error: rmsd profile should match for applied"
+            " weight array and selected resid",
         )
 
     def test_custom_groupselection_weights_applied_mass(
@@ -356,8 +356,8 @@ class TestRMSD(object):
             RMSD.results.rmsd.T[4],
             rtol=0,
             atol=1.5e-4,
-            err_msg="error: rmsd profile should match "
-            "between applied mass and universe.atoms.masses",
+            err_msg="error: rmsd profile should match between applied"
+            " mass and universe.atoms.masses",
         )
 
     def test_rmsd_scalar_weights_raises_ValueError(self, universe):
@@ -415,7 +415,7 @@ class TestRMSD(object):
             correct_values_group,
             rtol=0,
             atol=1.5e-4,
-            err_msg="error: rmsd profile should match" "test values",
+            err_msg="error: rmsd profile should match test values",
         )
 
     def test_rmsd_backbone_and_group_selection(
@@ -468,8 +468,8 @@ class TestRMSD(object):
             correct_values_mass_add_ten,
             rtol=0,
             atol=1.5e-4,
-            err_msg="error: rmsd profile should match "
-            "between true values and calculated values",
+            err_msg="error: rmsd profile should match between true"
+            " values and calculated values",
         )
 
     def test_group_selections_unequal_len(self, universe):
@@ -515,8 +515,8 @@ class TestRMSD(object):
             correct_values,
             rtol=0,
             atol=1.5e-4,
-            err_msg="error: rmsd profile should match "
-            "between true values and calculated values",
+            err_msg="error: rmsd profile should match between true"
+            " values and calculated values",
         )
 
     def test_rmsd_misuse_selec_raises_TypeError(self, universe):
@@ -542,7 +542,7 @@ class TestRMSF(object):
             test_rmsfs,
             rtol=0,
             atol=1.5e-5,
-            err_msg="error: rmsf profile should match test " "values",
+            err_msg="error: rmsf profile should match test values",
         )
 
     def test_rmsf_single_frame(self, universe, client_RMSF):
