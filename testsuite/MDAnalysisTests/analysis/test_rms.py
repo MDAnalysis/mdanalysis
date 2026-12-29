@@ -82,15 +82,15 @@ class Testrmsd(object):
 
     def test_no_center(self, a, b):
         rmsd = rms.rmsd(a, b, center=False)
-        assert_allclose(rmsd, 1.0, rtol=0, atol=1.5e-7)
+        assert rmsd == pytest.approx(1.0, abs=1.5e-7)
 
     def test_center(self, a, b):
         rmsd = rms.rmsd(a, b, center=True)
-        assert_allclose(rmsd, 0.0, rtol=0, atol=1.5e-7)
+        assert rmsd == pytest.approx(0.0, abs=1.5e-7)
 
     def test_list(self, a, b):
         rmsd = rms.rmsd(a.tolist(), b.tolist(), center=False)
-        assert_allclose(rmsd, 1.0, rtol=0, atol=1.5e-7)
+        assert rmsd == pytest.approx(1.0, abs=1.5e-7)
 
     @pytest.mark.parametrize("dtype", [np.float32, np.float64])
     def test_superposition(self, a, b, u, dtype):
@@ -102,7 +102,7 @@ class Testrmsd(object):
         a, b = a.astype(dtype), b.astype(dtype)
 
         rmsd = rms.rmsd(a, b, superposition=True)
-        assert_allclose(rmsd, 6.820321761927005, rtol=0, atol=1.5e-7)
+        assert rmsd == pytest.approx(6.820321761927005, abs=1.5e-7)
 
     def test_weights(self, a, b):
         weights = np.zeros(len(a))
@@ -165,7 +165,7 @@ class Testrmsd(object):
         B = p_last.positions
         rmsd = rms.rmsd(A, B)
         rmsd_superposition = rms.rmsd(A, B, center=True, superposition=True)
-        assert_allclose(rmsd, rmsd_superposition, rtol=0, atol=1.5e-6)
+        assert rmsd == pytest.approx(rmsd_superposition, abs=1.5e-6)
 
 
 class TestRMSD(object):

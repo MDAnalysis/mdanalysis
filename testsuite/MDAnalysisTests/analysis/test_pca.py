@@ -293,7 +293,7 @@ def test_cosine_content():
     pca_random = PCA(rand).run()
     dot = pca_random.transform(rand.atoms)
     content = cosine_content(dot, 0)
-    assert_allclose(content, 0.99, rtol=0, atol=1.5e-1)
+    assert content == pytest.approx(0.99, abs=1.5e-1)
 
 
 def test_mean_shape(pca_aligned, u):
@@ -340,7 +340,7 @@ def test_pcs_sign_convention(pca):
 
 
 def test_pca_rmsip_self(pca):
-    assert_allclose(pca.rmsip(pca), 1.0, rtol=0, atol=1.5e-7)
+    assert pca.rmsip(pca) == pytest.approx(1.0, abs=1.5e-7)
 
 
 def test_rmsip_ortho(pca):
@@ -348,7 +348,7 @@ def test_rmsip_ortho(pca):
         pca.results.p_components[:, :10].T,
         pca.results.p_components[:, 10:20].T,
     )
-    assert_allclose(value, 0.0, rtol=0, atol=1.5e-7)
+    assert value == pytest.approx(0.0, abs=1.5e-7)
 
 
 def test_pytest_too_many_components(pca):
@@ -362,18 +362,18 @@ def test_asymmetric_rmsip(pca):
     b = pca.rmsip(pca, n_components=(4, 10))
 
     assert abs(a - b) > 0.1, "RMSIP should be asymmetric"
-    assert_allclose(b, 1.0, rtol=0, atol=1.5e-7)
+    assert b == pytest.approx(1.0, abs=1.5e-7)
 
 
 def test_pca_cumulative_overlap_self(pca):
     value = pca.cumulative_overlap(pca, i=1)
-    assert_allclose(value, 1.0, rtol=0, atol=1.5e-7)
+    assert value == pytest.approx(1.0, abs=1.5e-7)
 
 
 def test_cumulative_overlap_ortho(pca):
     pcs = pca.results.p_components
     value = cumulative_overlap(pcs[:, 11].T, pcs.T, n_components=10)
-    assert_allclose(value, 0.0, rtol=0, atol=1.5e-7)
+    assert value == pytest.approx(0.0, abs=1.5e-7)
 
 
 @pytest.mark.parametrize("method", ["rmsip", "cumulative_overlap"])
