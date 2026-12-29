@@ -1126,38 +1126,26 @@ class TestDihedralSelections(object):
 
     def test_dihedral_phi(self, PSFDCD):
         phisel = PSFDCD.segments[0].residues[9].phi_selection()
-        assert_allclose(
-            phisel.dihedral.value(),
-            -168.57384,
-            rtol=0,
-            atol=1.5 * 10 ** (-self.dih_prec),
+        assert phisel.dihedral.value() == pytest.approx(
+            -168.57384, abs=1.5 * 10 ** (-self.dih_prec)
         )
 
     def test_dihedral_psi(self, PSFDCD):
         psisel = PSFDCD.segments[0].residues[9].psi_selection()
-        assert_allclose(
-            psisel.dihedral.value(),
-            -30.064838,
-            rtol=0,
-            atol=1.5 * 10 ** (-self.dih_prec),
+        assert psisel.dihedral.value() == pytest.approx(
+            -30.064838, abs=1.5 * 10 ** (-self.dih_prec)
         )
 
     def test_dihedral_omega(self, PSFDCD):
         osel = PSFDCD.segments[0].residues[7].omega_selection()
-        assert_allclose(
-            osel.dihedral.value(),
-            -179.93439,
-            rtol=0,
-            atol=1.5 * 10 ** (-self.dih_prec),
+        assert osel.dihedral.value() == pytest.approx(
+            -179.93439, abs=1.5 * 10 ** (-self.dih_prec)
         )
 
     def test_dihedral_chi1(self, PSFDCD):
         sel = PSFDCD.segments[0].residues[12].chi1_selection()  # LYS
-        assert_allclose(
-            sel.dihedral.value(),
-            -58.428127,
-            rtol=0,
-            atol=1.5 * 10 ** (-self.dih_prec),
+        assert sel.dihedral.value() == pytest.approx(
+            -58.428127, abs=1.5 * 10 ** (-self.dih_prec)
         )
 
     def test_phi_nodep(self, GRO):
@@ -1969,14 +1957,9 @@ class TestAtomGroup(object):
             "atom 4AKE 21 N",
             "atom 4AKE 21 HN",
         )
-        assert_allclose(
-            peptbond.improper.value(),
-            168.52952575683594,
-            rtol=0,
-            atol=1.5 * 10 ** (-self.dih_prec),
-            err_msg="Peptide bond improper dihedral for M21 "
-            "calculated wrongly.",
-        )
+        assert peptbond.improper.value() == pytest.approx(
+            168.52952575683594, abs=1.5 * 10 ** (-self.dih_prec)
+        ), "Peptide bond improper dihedral for M21 calculated wrongly."
 
     def test_dihedral_equals_improper(self, universe):
         u = universe
@@ -1996,25 +1979,17 @@ class TestAtomGroup(object):
         sel2 = universe.select_atoms("segid 4AKE and resid 98").select_atoms(
             "name OE1", "name OE2"
         )
-        assert_allclose(
-            sel2.bond.value(),
-            2.1210737228393555,
-            rtol=0,
-            atol=1.5e-3,
-            err_msg="distance of Glu98 OE1--OE2 wrong",
-        )
+        assert sel2.bond.value() == pytest.approx(
+            2.1210737228393555, abs=1.5e-3
+        ), "distance of Glu98 OE1--OE2 wrong"
 
     def test_bond_pbc(self, universe):
         sel2 = universe.select_atoms("segid 4AKE and resid 98").select_atoms(
             "name OE1", "name OE2"
         )
-        assert_allclose(
-            sel2.bond.value(pbc=True),
-            2.1210737228393555,
-            rtol=0,
-            atol=1.5e-3,
-            err_msg="distance of Glu98 OE1--OE2 wrong",
-        )
+        assert sel2.bond.value(pbc=True) == pytest.approx(
+            2.1210737228393555, abs=1.5e-3
+        ), "distance of Glu98 OE1--OE2 wrong"
 
     def test_bond_ValueError(self, universe):
         ag = universe.atoms[:4]
@@ -2025,13 +2000,9 @@ class TestAtomGroup(object):
         sel3 = universe.select_atoms("segid 4AKE and resid 98").select_atoms(
             "name OE1", "name CD", "name OE2"
         )
-        assert_allclose(
-            sel3.angle.value(),
-            117.46187591552734,
-            rtol=0,
-            atol=1.5e-3,
-            err_msg="angle of Glu98 OE1-CD-OE2 wrong",
-        )
+        assert sel3.angle.value() == pytest.approx(
+            117.46187591552734, abs=1.5e-3
+        ), "angle of Glu98 OE1-CD-OE2 wrong"
 
     def test_angle_ValueError(self, universe):
         ag = universe.atoms[:2]
@@ -2040,7 +2011,7 @@ class TestAtomGroup(object):
 
     def test_shape_parameter(self, universe):
         s = universe.select_atoms("segid 4AKE").shape_parameter()
-        assert_allclose(s, 0.00240753939086033, rtol=0, atol=1.5e-6)
+        assert s == pytest.approx(0.00240753939086033, abs=1.5e-6)
 
     def test_shape_parameter_duplicates(self, universe):
         ag = universe.select_atoms("segid 4AKE")
@@ -2052,7 +2023,7 @@ class TestAtomGroup(object):
 
     def test_asphericity(self, universe):
         a = universe.select_atoms("segid 4AKE").asphericity()
-        assert_allclose(a, 0.020227504542775828, rtol=0, atol=1.5e-6)
+        assert a == pytest.approx(0.020227504542775828, abs=1.5e-6)
 
     def test_asphericity_duplicates(self, universe):
         ag = universe.select_atoms("segid 4AKE")

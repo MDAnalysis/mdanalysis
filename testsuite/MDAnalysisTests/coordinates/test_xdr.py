@@ -204,46 +204,30 @@ class _GromacsReader(object):
         )
 
     def test_dt(self, universe):
-        assert_allclose(
-            universe.trajectory.dt,
-            100.0,
-            rtol=0,
-            atol=1.5e-4,
-            err_msg="wrong timestep dt",
-        )
+        assert universe.trajectory.dt == pytest.approx(
+            100.0, abs=1.5e-4
+        ), "wrong timestep dt"
 
     def test_dt_when_dt_set(self, universe_with_dt_set):
-        assert_allclose(
-            universe_with_dt_set.trajectory.dt,
-            2500.0,
-            rtol=0,
-            atol=1.5e-4,
-            err_msg="wrong timestep dt when dt set",
-        )
+        assert universe_with_dt_set.trajectory.dt == pytest.approx(
+            2500.0, abs=1.5e-4
+        ), "wrong timestep dt when dt set"
 
     def test_totaltime(self, universe):
         # test_totaltime(): need to reduce precision because dt is only precise
         # to ~4 decimals and accumulating the inaccuracy leads to even lower
         # precision in the totaltime (consequence of fixing Issue 64)
-        assert_allclose(
-            universe.trajectory.totaltime,
-            900.0,
-            rtol=0,
-            atol=1.5e-3,
-            err_msg="wrong total length of trajectory",
-        )
+        assert universe.trajectory.totaltime == pytest.approx(
+            900.0, abs=1.5e-3
+        ), "wrong total length of trajectory"
 
     def test_totaltime_when_dt_set(self, universe_with_dt_set):
         # test_totaltime(): need to reduce precision because dt is only precise
         # to ~4 decimals and accumulating the inaccuracy leads to even lower
         # precision in the totaltime (consequence of fixing Issue 64)
-        assert_allclose(
-            universe_with_dt_set.trajectory.totaltime,
-            22500.0,
-            rtol=0,
-            atol=1.5e-3,
-            err_msg="wrong total length of trajectory when dt set",
-        )
+        assert universe_with_dt_set.trajectory.totaltime == pytest.approx(
+            22500.0, abs=1.5e-3
+        ), "wrong total length of trajectory when dt set"
 
     def test_frame(self, universe):
         universe.trajectory[4]  # index is 0-based and frames are 0-based
@@ -251,23 +235,15 @@ class _GromacsReader(object):
 
     def test_time(self, universe):
         universe.trajectory[4]
-        assert_allclose(
-            universe.trajectory.time,
-            400.0,
-            rtol=0,
-            atol=1.5e-3,
-            err_msg="wrong time of frame",
-        )
+        assert universe.trajectory.time == pytest.approx(
+            400.0, abs=1.5e-3
+        ), "wrong time of frame"
 
     def test_time_when_dt_set(self, universe_with_dt_set):
         universe_with_dt_set.trajectory[4]
-        assert_allclose(
-            universe_with_dt_set.trajectory.time,
-            10000.0,
-            rtol=0,
-            atol=1.5e-3,
-            err_msg="wrong time of frame when dt set",
-        )
+        assert universe_with_dt_set.trajectory.time == pytest.approx(
+            10000.0, abs=1.5e-3
+        ), "wrong time of frame when dt set"
 
     def test_get_Writer(self, universe, tmpdir):
         ext = os.path.splitext(self.filename)[1]
@@ -299,16 +275,9 @@ class _GromacsReader(object):
         )
         if dt:
             # test total trajectory length
-            assert_allclose(
-                u.trajectory.totaltime,
-                dt,
-                rtol=0,
-                atol=1.5e-3,
-                err_msg=(
-                    "wrong total length of trajectory upon setting dt "
-                    "explicitly"
-                ),
-            )
+            assert u.trajectory.totaltime == pytest.approx(
+                dt, abs=1.5e-3
+            ), "wrong total length of trajectory upon setting dt explicitly"
 
     def test_EOFraisesStopIteration(self, universe):
         def go_beyond_EOF():

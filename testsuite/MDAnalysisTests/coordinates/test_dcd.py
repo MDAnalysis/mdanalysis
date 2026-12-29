@@ -101,7 +101,7 @@ class TestDCDReader(MultiframeReaderTest):
 
     def test_set_time(self):
         u = mda.Universe(PSF, DCD)
-        assert_allclose(u.trajectory.time, 1.0, rtol=0, atol=1.5e-5)
+        assert u.trajectory.time == pytest.approx(1.0, abs=1.5e-5)
 
 
 @pytest.mark.parametrize("fstart", (0, 1, 2, 37, None))
@@ -291,21 +291,14 @@ def test_reader_set_dt():
     u = mda.Universe(PSF, DCD, dt=dt)
     dcdheader = u.trajectory._file.header
     fstart = dcdheader["istart"] / dcdheader["nsavc"]
-    assert_allclose(
-        u.trajectory[frame].time,
-        (frame + fstart) * dt,
-        rtol=0,
-        atol=1.5e-7,
-        err_msg="setting time step dt={0} failed: "
-        "actually used dt={1}".format(dt, u.trajectory._ts_kwargs["dt"]),
+    assert u.trajectory[frame].time == pytest.approx(
+        (frame + fstart) * dt, abs=1.5e-7
+    ), "setting time step dt={0} failed: " "actually used dt={1}".format(
+        dt, u.trajectory._ts_kwargs["dt"]
     )
-    assert_allclose(
-        u.trajectory.dt,
-        dt,
-        rtol=0,
-        atol=1.5e-7,
-        err_msg="trajectory.dt does not match set dt",
-    )
+    assert u.trajectory.dt == pytest.approx(
+        dt, abs=1.5e-7
+    ), "trajectory.dt does not match set dt"
 
 
 def test_writer_dt(tmpdir):
@@ -324,13 +317,9 @@ def test_writer_dt(tmpdir):
     # check that we actually changed dt
     assert not uw.trajectory.dt == pytest.approx(t.dt)
 
-    assert_allclose(
-        uw.trajectory.totaltime,
-        (uw.trajectory.n_frames - 1) * dt,
-        rtol=0,
-        atol=1.5e-4,
-        err_msg="Total time mismatch for DCD",
-    )
+    assert uw.trajectory.totaltime == pytest.approx(
+        (uw.trajectory.n_frames - 1) * dt, abs=1.5e-4
+    ), "Total time mismatch for DCD"
     times = np.array([uw.trajectory.time for ts in uw.trajectory])
     frames = np.arange(1, uw.trajectory.n_frames + 1)  # traj starts at 1*dt
     assert_allclose(

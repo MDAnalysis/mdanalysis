@@ -144,7 +144,7 @@ class TestCommonAPI(object):
         assert_allclose(frame.x, new_frame.x, rtol=0, atol=1.5e-7)
         assert_allclose(frame.box, new_frame.box, rtol=0, atol=1.5e-7)
         assert frame.step == new_frame.step
-        assert_allclose(frame.time, new_frame.time, rtol=0, atol=1.5e-7)
+        assert frame.time == pytest.approx(new_frame.time, abs=1.5e-7)
 
     def test_pickle(self, reader):
         mid = len(reader) // 2
@@ -303,7 +303,7 @@ def test_forces_trr(trr):
 
 def test_lmbda_trr(trr):
     for i, frame in enumerate(trr):
-        assert_allclose(frame.lmbda, 0.01 * i, rtol=0, atol=1.5e-7)
+        assert frame.lmbda == pytest.approx(0.01 * i, abs=1.5e-7)
 
 
 @pytest.fixture

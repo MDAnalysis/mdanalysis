@@ -73,14 +73,11 @@ class _NCDFReaderTest(_TRJReaderTest):
 
     def test_dt(self, universe):
         ref = 0.0
-        assert_allclose(
-            ref, universe.trajectory.dt, rtol=0, atol=1.5 * 10 ** (-self.prec)
+        assert universe.trajectory.dt == pytest.approx(
+            ref, abs=1.5 * 10 ** (-self.prec)
         )
-        assert_allclose(
-            ref,
-            universe.trajectory.ts.dt,
-            rtol=0,
-            atol=1.5 * 10 ** (-self.prec),
+        assert universe.trajectory.ts.dt == pytest.approx(
+            ref, abs=1.5 * 10 ** (-self.prec)
         )
 
     def test_get_writer(self, universe):
@@ -233,24 +230,24 @@ class TestNCDFReader2(object):
     def test_time_1(self, u):
         """Check time on first frame"""
         ref = 35.02
-        assert_allclose(
-            ref, u.trajectory[0].time, rtol=0, atol=1.5 * 10 ** (-self.prec)
+        assert u.trajectory[0].time == pytest.approx(
+            ref, abs=1.5 * 10 ** (-self.prec)
         )
 
     def test_time_2(self, u):
         """Check time on second frame"""
         ref = 35.04
-        assert_allclose(
-            ref, u.trajectory[1].time, rtol=0, atol=1.5 * 10 ** (-self.prec)
+        assert u.trajectory[1].time == pytest.approx(
+            ref, abs=1.5 * 10 ** (-self.prec)
         )
 
     def test_dt(self, u):
         ref = 0.02
-        assert_allclose(
-            ref, u.trajectory.dt, rtol=0, atol=1.5 * 10 ** (-self.prec)
+        assert u.trajectory.dt == pytest.approx(
+            ref, abs=1.5 * 10 ** (-self.prec)
         )
-        assert_allclose(
-            ref, u.trajectory.ts.dt, rtol=0, atol=1.5 * 10 ** (-self.prec)
+        assert u.trajectory.ts.dt == pytest.approx(
+            ref, abs=1.5 * 10 ** (-self.prec)
         )
 
     def test_box(self, u):
@@ -384,14 +381,11 @@ class TestNCDFReader3(object):
 
     def test_dt(self, universe):
         ref = 1.0
-        assert_allclose(
-            ref, universe.trajectory.dt, rtol=0, atol=1.5 * 10 ** (-self.prec)
+        assert universe.trajectory.dt == pytest.approx(
+            ref, abs=1.5 * 10 ** (-self.prec)
         )
-        assert_allclose(
-            ref,
-            universe.trajectory.ts.dt,
-            rtol=0,
-            atol=1.5 * 10 ** (-self.prec),
+        assert universe.trajectory.ts.dt == pytest.approx(
+            ref, abs=1.5 * 10 ** (-self.prec)
         )
 
     @pytest.mark.parametrize("index,expected", ((0, 0), (8, 1)))
@@ -910,14 +904,9 @@ class _NCDFWriterTest(object):
                 % (orig_ts.frame, written_ts.frame),
             )
             # not a good test because in the example trajectory all times are 0
-            assert_allclose(
-                orig_ts.time,
-                written_ts.time,
-                rtol=0,
-                atol=1.5 * 10 ** (-self.prec),
-                err_msg="Time for step {0} are not the "
-                "same.".format(orig_ts.frame),
-            )
+            assert orig_ts.time == pytest.approx(
+                written_ts.time, abs=1.5 * 10 ** (-self.prec)
+            ), "Time for step {0} are not the same.".format(orig_ts.frame)
             assert_allclose(
                 written_ts.dimensions,
                 orig_ts.dimensions,
@@ -1003,14 +992,9 @@ class _NCDFWriterTest(object):
                     orig_ts.frame, written_ts.frame
                 ),
             )
-            assert_allclose(
-                orig_ts.time,
-                written_ts.time,
-                rtol=0,
-                atol=1.5 * 10 ** (-self.prec),
-                err_msg="Time for step {0} are not the "
-                "same.".format(orig_ts.frame),
-            )
+            assert orig_ts.time == pytest.approx(
+                written_ts.time, abs=1.5 * 10 ** (-self.prec)
+            ), "Time for step {0} are not the same.".format(orig_ts.frame)
             assert_allclose(
                 written_ts.dimensions,
                 orig_ts.dimensions,
@@ -1042,14 +1026,9 @@ class _NCDFWriterTest(object):
                 "frame %d (orig) vs %d (written)"
                 % (orig_ts.frame, written_ts.frame),
             )
-            assert_allclose(
-                orig_ts.time,
-                written_ts.time,
-                rtol=0,
-                atol=1.5 * 10 ** (-self.prec),
-                err_msg="Time for step {0} are not the "
-                "same.".format(orig_ts.frame),
-            )
+            assert orig_ts.time == pytest.approx(
+                written_ts.time, abs=1.5 * 10 ** (-self.prec)
+            ), "Time for step {0} are not the same.".format(orig_ts.frame)
             assert_allclose(
                 written_ts.dimensions,
                 orig_ts.dimensions,
@@ -1321,7 +1300,7 @@ class TestNCDFWriterScaleFactors:
 
         # check that the individual components were saved/read properly
         for ts1, ts3 in zip(universe.trajectory, universe3.trajectory):
-            assert_allclose(ts1.time, ts3.time, rtol=0, atol=1.5e-7)
+            assert ts1.time == pytest.approx(ts3.time, abs=1.5e-7)
             assert_allclose(
                 ts1.dimensions, ts3.dimensions, rtol=0, atol=1.5e-7
             )

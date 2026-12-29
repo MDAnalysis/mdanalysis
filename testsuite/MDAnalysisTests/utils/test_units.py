@@ -79,13 +79,9 @@ class TestConversion(object):
     @staticmethod
     def _assert_convert_as_expected(value, u1, u2, ref):
         val = units.convert(value, u1, u2)
-        assert_allclose(
-            val,
-            ref,
-            rtol=0,
-            atol=1.5e-7,
-            err_msg="Conversion {0} --> {1} failed".format(u1, u2),
-        )
+        assert val == pytest.approx(
+            ref, abs=1.5e-7
+        ), "Conversion {0} --> {1} failed".format(u1, u2)
 
     nm = 12.34567
     A = nm * 10.0
