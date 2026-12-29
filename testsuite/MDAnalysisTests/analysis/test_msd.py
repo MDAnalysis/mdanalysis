@@ -181,7 +181,7 @@ class TestMSDSimple(object):
         msd_rw.run()
         norm = np.linalg.norm(msd_rw.results.timeseries)
         val = 3932.39927487146
-        assert_allclose(norm, val, rtol=0, atol=1.5e-5)
+        assert norm == pytest.approx(val, abs=1.5e-5)
 
 
 @pytest.mark.skipif(
@@ -291,7 +291,7 @@ class TestMSDFFT(object):
         msd_rw.run()
         norm = np.linalg.norm(msd_rw.results.timeseries)
         val = 3932.39927487146
-        assert_allclose(norm, val, rtol=0, atol=1.5e-5)
+        assert norm == pytest.approx(val, abs=1.5e-5)
 
 
 class TestMSDNonLinear:

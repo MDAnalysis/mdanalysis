@@ -627,4 +627,4 @@ def test_vector_of_best_fit():
 
     vector = hel.vector_of_best_fit(data)
     cos = np.dot(vector, unit)
-    assert_allclose(abs(cos), 1.0, rtol=0, atol=1.5e-5)
+    assert abs(cos) == pytest.approx(1.0, abs=1.5e-5)

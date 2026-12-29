@@ -271,8 +271,8 @@ class TestHydrogenBondAnalysisIdeal(object):
         assert_equal(donor_index, 0)
         assert_equal(hydrogen_index, 2)
         assert_equal(acceptor_index, 3)
-        assert_allclose(da_dst, 2.5, rtol=0, atol=1.5e-7)
-        assert_allclose(angle, 180, rtol=0, atol=1.5e-7)
+        assert da_dst == pytest.approx(2.5, abs=1.5e-7)
+        assert angle == pytest.approx(180, abs=1.5e-7)
 
     def test_count_by_time(self, hydrogen_bonds):
         ref_times = np.array([0, 1, 2])  # u.trajectory.dt is 1
