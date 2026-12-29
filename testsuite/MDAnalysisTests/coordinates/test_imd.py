@@ -514,19 +514,13 @@ class TestStreamIteration:
 
 
 @pytest.mark.skipif(not HAS_IMDCLIENT, reason="IMDClient not installed")
-def test_n_atoms_not_specified(universe, imdsinfo):
-    server = InThreadIMDServer(universe.trajectory)
-    server.set_imdsessioninfo(imdsinfo)
-    server.handshake_sequence("localhost", first_frame=True)
-    # no EOF needed- client should fail before parsing frames
+def test_n_atoms_not_specified():
+    # IMDReader raises before connecting, so no server is required
     with pytest.raises(
         ValueError,
         match="IMDReader: n_atoms must be specified",
     ):
-        IMDReader(
-            f"imd://localhost:{server.port}",
-        )
-    server.cleanup()
+        IMDReader("imd://localhost:12345")
 
 
 @pytest.mark.skipif(not HAS_IMDCLIENT, reason="IMDClient not installed")
@@ -591,7 +585,7 @@ def test_wrong_imd_protocol_version(universe, imdsinfo):
 
     server = InThreadIMDServer(universe.trajectory)
     server.set_imdsessioninfo(imdsinfo)
-    server.handshake_sequence("localhost", first_frame=True)
+    server.handshake_sequence("localhost", first_frame=False)
     # no EOF needed- client should fail before parsing frames
     with pytest.raises(
         ValueError,

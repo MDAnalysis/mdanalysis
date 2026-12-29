@@ -84,7 +84,6 @@ directly needed to perform the analysis.
 
 .. versionchanged:: 0.16.0
    removed unused function :func:`backup_file`
-
 """
 
 import itertools
@@ -97,7 +96,7 @@ from .base import AnalysisBase, ResultsGroup
 from ..lib import distances
 from ..lib.util import deprecate
 
-
+from MDAnalysis.lib import mdamath
 from MDAnalysis.analysis.base import Results
 
 logger = logging.getLogger("MDAnalysis.analysis.GNM")
@@ -248,7 +247,8 @@ class GNMAnalysis(AnalysisBase):
     results.eigenvalues : numpy.ndarray
             calculated eigenvalues
     results.eigenvectors : numpy.ndarray
-            calculated eigenvectors
+            calculated eigenvectors. The eigenvectors follow the convention
+            given by :func:`~MDAnalysis.lib.mdamath.evec_sign`.
 
     See Also
     --------
@@ -280,8 +280,8 @@ class GNMAnalysis(AnalysisBase):
     .. versionchanged:: 2.12.0
        Changed matrix computation to use ``self_capped_distance`` for proper
        handling of periodic boundary conditions. Changed eigendecomposition to
-       use ``np.linalg.eigh`` rather than ``np.linalg.svd`` which may impact
-       the signs of eigenvectors.
+       use ``np.linalg.eigh`` rather than ``np.linalg.svd``. The signs of
+       ``results.eigenvectors`` now follow a deterministic convention.
     """
 
     _analysis_algorithm_is_parallelizable = True
@@ -392,7 +392,7 @@ class GNMAnalysis(AnalysisBase):
         # Save the results somewhere useful in some useful format. Usefully.
         self._generate_output(
             evals,
-            evecs,
+            mdamath.evec_sign(evecs),
             self.results,
             ReportVector=self.ReportVector,
             counter=self._ts.frame,
