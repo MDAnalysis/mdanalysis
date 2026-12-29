@@ -140,7 +140,7 @@ class TestTotals(object):
         return getattr(u, request.param)
 
     def test_total_charge(self, group):
-        assert_allclose(group.total_charge(), -4.0, rtol=0, atol=1.5e-4)
+        assert group.total_charge() == pytest.approx(-4.0, abs=1.5e-4)
 
     @pytest.mark.parametrize(
         "name, compound",
@@ -165,11 +165,11 @@ class TestTotals(object):
         group2 = group + group[0]
         ref = group.total_charge() + group[0].charge
         with pytest.warns(DuplicateWarning) as w:
-            assert_allclose(group2.total_charge(), ref, rtol=0, atol=1.5e-7)
+            assert group2.total_charge() == pytest.approx(ref, abs=1.5e-7)
             assert len(w) == 1
 
     def test_total_mass(self, group):
-        assert_allclose(group.total_mass(), 23582.043, rtol=0, atol=1.5e-7)
+        assert group.total_mass() == pytest.approx(23582.043, abs=1.5e-7)
 
     @pytest.mark.parametrize(
         "name, compound",
@@ -194,7 +194,7 @@ class TestTotals(object):
         group2 = group + group[0]
         ref = group.total_mass() + group2[0].mass
         with pytest.warns(DuplicateWarning) as w:
-            assert_allclose(group2.total_mass(), ref, rtol=0, atol=1.5e-7)
+            assert group2.total_mass() == pytest.approx(ref, abs=1.5e-7)
             assert len(w) == 1
 
 

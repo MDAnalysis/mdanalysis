@@ -149,11 +149,8 @@ class TestTopologyObjects(object):
             b.partner(a3)
 
     def test_bondlength(self, b):
-        assert_allclose(
-            b.length(),
-            1.7661301556941993,
-            rtol=0,
-            atol=1.5 * 10 ** (-self.precision),
+        assert b.length() == pytest.approx(
+            1.7661301556941993, abs=1.5 * 10 ** (-self.precision)
         )
 
     def test_bondrepr(self, b):
@@ -163,17 +160,11 @@ class TestTopologyObjects(object):
     def test_angle(self, PSFDCD):
         angle = PSFDCD.atoms[210].angles[0]
 
-        assert_allclose(
-            angle.angle(),
-            107.20893,
-            rtol=0,
-            atol=1.5 * 10 ** (-self.precision),
+        assert angle.angle() == pytest.approx(
+            107.20893, abs=1.5 * 10 ** (-self.precision)
         )
-        assert_allclose(
-            angle.value(),
-            107.20893,
-            rtol=0,
-            atol=1.5 * 10 ** (-self.precision),
+        assert angle.value() == pytest.approx(
+            107.20893, abs=1.5 * 10 ** (-self.precision)
         )
 
     def test_angle_repr(self, PSFDCD):
@@ -189,25 +180,19 @@ class TestTopologyObjects(object):
 
         angle.atoms.positions = coords
 
-        assert_allclose(
-            angle.value(), 180.0, rtol=0, atol=1.5 * 10 ** (-self.precision)
+        assert angle.value() == pytest.approx(
+            180.0, abs=1.5 * 10 ** (-self.precision)
         )
 
     # Dihedral class check
     def test_dihedral(self, PSFDCD):
         dihedral = PSFDCD.atoms[14].dihedrals[0]
 
-        assert_allclose(
-            dihedral.dihedral(),
-            18.317778,
-            rtol=0,
-            atol=1.5 * 10 ** (-self.precision),
+        assert dihedral.dihedral() == pytest.approx(
+            18.317778, abs=1.5 * 10 ** (-self.precision)
         )
-        assert_allclose(
-            dihedral.value(),
-            18.317778,
-            rtol=0,
-            atol=1.5 * 10 ** (-self.precision),
+        assert dihedral.value() == pytest.approx(
+            18.317778, abs=1.5 * 10 ** (-self.precision)
         )
 
     def test_dihedral_repr(self, PSFDCD):
@@ -222,14 +207,11 @@ class TestTopologyObjects(object):
     def test_improper(self, PSFDCD):
         imp = PSFDCD.atoms[4].impropers[0]
 
-        assert_allclose(
-            imp.improper(),
-            -3.8370631,
-            rtol=0,
-            atol=1.5 * 10 ** (-self.precision),
+        assert imp.improper() == pytest.approx(
+            -3.8370631, abs=1.5 * 10 ** (-self.precision)
         )
-        assert_allclose(
-            imp.value(), -3.8370631, rtol=0, atol=1.5 * 10 ** (-self.precision)
+        assert imp.value() == pytest.approx(
+            -3.8370631, abs=1.5 * 10 ** (-self.precision)
         )
 
     def test_improper_repr(self, PSFDCD):
@@ -255,11 +237,8 @@ class TestTopologyObjects(object):
         assert ub.partner(PSFDCD.atoms[10]) == PSFDCD.atoms[30]
 
     def test_ureybradley_distance(self, b):
-        assert_allclose(
-            b.atoms.ureybradley.distance(),
-            b.length(),
-            rtol=0,
-            atol=1.5 * 10 ** (-self.precision),
+        assert b.atoms.ureybradley.distance() == pytest.approx(
+            b.length(), abs=1.5 * 10 ** (-self.precision)
         )
 
     def test_cmap_repr(self, PSFDCD):
@@ -858,7 +837,7 @@ def test_bond_length_pbc():
     # move an atom a box width in all dimensions
     u.atoms[0].position += u.dimensions[:3]
 
-    assert_allclose(ref, u.bonds[0].length(pbc=True), rtol=0, atol=1.5e-6)
+    assert ref == pytest.approx(u.bonds[0].length(pbc=True), abs=1.5e-6)
 
 
 def test_cross_universe_eq():

@@ -543,13 +543,9 @@ class TestDistanceArray(object):
         ref = mindist(a, b, box[:3])
         val = distances.distance_array(a, b, box=box, backend=backend)[0, 0]
 
-        assert_allclose(
-            val,
-            ref,
-            rtol=0,
-            atol=1.5e-6,
-            err_msg="Issue 151 not correct (PBC in distance array)",
-        )
+        assert val == pytest.approx(
+            ref, abs=1.5e-6
+        ), "Issue 151 not correct (PBC in distance array)"
 
 
 def test_distance_array_overflow_exception():
@@ -615,20 +611,12 @@ class TestDistanceArrayDCD_TRIC(object):
         assert_equal(
             d.shape, (3341, 3341), "wrong shape (should be" "(Natoms,Natoms))"
         )
-        assert_allclose(
-            d.min(),
-            0.11981228170520701,
-            rtol=0,
-            atol=1.5 * 10 ** (-self.prec),
-            err_msg="wrong minimum distance value",
-        )
-        assert_allclose(
-            d.max(),
-            53.572192429459619,
-            rtol=0,
-            atol=1.5 * 10 ** (-self.prec),
-            err_msg="wrong maximum distance value",
-        )
+        assert d.min() == pytest.approx(
+            0.11981228170520701, abs=1.5 * 10 ** (-self.prec)
+        ), "wrong minimum distance value"
+        assert d.max() == pytest.approx(
+            53.572192429459619, abs=1.5 * 10 ** (-self.prec)
+        ), "wrong maximum distance value"
 
     def test_outarray(self, DCD_Universe, backend):
         U = DCD_Universe
@@ -645,20 +633,12 @@ class TestDistanceArrayDCD_TRIC(object):
             (natoms, natoms),
             "wrong shape, should be" " (Natoms,Natoms) entries",
         )
-        assert_allclose(
-            d.min(),
-            0.11981228170520701,
-            rtol=0,
-            atol=1.5 * 10 ** (-self.prec),
-            err_msg="wrong minimum distance value",
-        )
-        assert_allclose(
-            d.max(),
-            53.572192429459619,
-            rtol=0,
-            atol=1.5 * 10 ** (-self.prec),
-            err_msg="wrong maximum distance value",
-        )
+        assert d.min() == pytest.approx(
+            0.11981228170520701, abs=1.5 * 10 ** (-self.prec)
+        ), "wrong minimum distance value"
+        assert d.max() == pytest.approx(
+            53.572192429459619, abs=1.5 * 10 ** (-self.prec)
+        ), "wrong maximum distance value"
 
     def test_periodic(self, DCD_Universe, backend):
         # boring with the current dcd as that has no PBC
@@ -676,20 +656,12 @@ class TestDistanceArrayDCD_TRIC(object):
             (3341, 3341),
             "should be square matrix with" " Natoms entries",
         )
-        assert_allclose(
-            d.min(),
-            0.11981228170520701,
-            rtol=0,
-            atol=1.5 * 10 ** (-self.prec),
-            err_msg="wrong minimum distance value with PBC",
-        )
-        assert_allclose(
-            d.max(),
-            53.572192429459619,
-            rtol=0,
-            atol=1.5 * 10 ** (-self.prec),
-            err_msg="wrong maximum distance value with PBC",
-        )
+        assert d.min() == pytest.approx(
+            0.11981228170520701, abs=1.5 * 10 ** (-self.prec)
+        ), "wrong minimum distance value with PBC"
+        assert d.max() == pytest.approx(
+            53.572192429459619, abs=1.5 * 10 ** (-self.prec)
+        ), "wrong maximum distance value with PBC"
 
     def test_atomgroup_simple(self, DCD_Universe, DCD_Universe2, backend):
         # need two copies as moving ts updates underlying array on atomgroup
@@ -706,20 +678,12 @@ class TestDistanceArrayDCD_TRIC(object):
         assert_equal(
             d.shape, (3341, 3341), "wrong shape (should be" " (Natoms,Natoms))"
         )
-        assert_allclose(
-            d.min(),
-            0.11981228170520701,
-            rtol=0,
-            atol=1.5 * 10 ** (-self.prec),
-            err_msg="wrong minimum distance value",
-        )
-        assert_allclose(
-            d.max(),
-            53.572192429459619,
-            rtol=0,
-            atol=1.5 * 10 ** (-self.prec),
-            err_msg="wrong maximum distance value",
-        )
+        assert d.min() == pytest.approx(
+            0.11981228170520701, abs=1.5 * 10 ** (-self.prec)
+        ), "wrong minimum distance value"
+        assert d.max() == pytest.approx(
+            53.572192429459619, abs=1.5 * 10 ** (-self.prec)
+        ), "wrong maximum distance value"
 
     # check no box and ortho box types and some slices
     @pytest.mark.parametrize("box", [None, [50, 50, 50, 90, 90, 90]])
@@ -789,20 +753,12 @@ class TestSelfDistanceArrayDCD_TRIC(object):
         assert_equal(
             d.shape, (N,), "wrong shape (should be (Natoms*(Natoms-1)/2,))"
         )
-        assert_allclose(
-            d.min(),
-            0.92905562402529318,
-            rtol=0,
-            atol=1.5 * 10 ** (-self.prec),
-            err_msg="wrong minimum distance value",
-        )
-        assert_allclose(
-            d.max(),
-            52.4702570624190590,
-            rtol=0,
-            atol=1.5 * 10 ** (-self.prec),
-            err_msg="wrong maximum distance value",
-        )
+        assert d.min() == pytest.approx(
+            0.92905562402529318, abs=1.5 * 10 ** (-self.prec)
+        ), "wrong minimum distance value"
+        assert d.max() == pytest.approx(
+            52.4702570624190590, abs=1.5 * 10 ** (-self.prec)
+        ), "wrong maximum distance value"
 
     def test_outarray(self, DCD_Universe, backend):
         U = DCD_Universe
@@ -816,20 +772,12 @@ class TestSelfDistanceArrayDCD_TRIC(object):
         assert_equal(
             d.shape, (N,), "wrong shape (should be (Natoms*(Natoms-1)/2,))"
         )
-        assert_allclose(
-            d.min(),
-            0.92905562402529318,
-            rtol=0,
-            atol=1.5 * 10 ** (-self.prec),
-            err_msg="wrong minimum distance value",
-        )
-        assert_allclose(
-            d.max(),
-            52.4702570624190590,
-            rtol=0,
-            atol=1.5 * 10 ** (-self.prec),
-            err_msg="wrong maximum distance value",
-        )
+        assert d.min() == pytest.approx(
+            0.92905562402529318, abs=1.5 * 10 ** (-self.prec)
+        ), "wrong minimum distance value"
+        assert d.max() == pytest.approx(
+            52.4702570624190590, abs=1.5 * 10 ** (-self.prec)
+        ), "wrong maximum distance value"
 
     def test_periodic(self, DCD_Universe, backend):
         # boring with the current dcd as that has no PBC
@@ -845,20 +793,12 @@ class TestSelfDistanceArrayDCD_TRIC(object):
         assert_equal(
             d.shape, (N,), "wrong shape (should be (Natoms*(Natoms-1)/2,))"
         )
-        assert_allclose(
-            d.min(),
-            0.92905562402529318,
-            rtol=0,
-            atol=1.5 * 10 ** (-self.prec),
-            err_msg="wrong minimum distance value with PBC",
-        )
-        assert_allclose(
-            d.max(),
-            52.4702570624190590,
-            rtol=0,
-            atol=1.5 * 10 ** (-self.prec),
-            err_msg="wrong maximum distance value with PBC",
-        )
+        assert d.min() == pytest.approx(
+            0.92905562402529318, abs=1.5 * 10 ** (-self.prec)
+        ), "wrong minimum distance value with PBC"
+        assert d.max() == pytest.approx(
+            52.4702570624190590, abs=1.5 * 10 ** (-self.prec)
+        ), "wrong maximum distance value with PBC"
 
     def test_atomgroup_simple(self, DCD_Universe, backend):
         U = DCD_Universe
@@ -870,20 +810,12 @@ class TestSelfDistanceArrayDCD_TRIC(object):
         assert_equal(
             d.shape, (N,), "wrong shape (should be" " (Natoms*(Natoms-1)/2,))"
         )
-        assert_allclose(
-            d.min(),
-            0.92905562402529318,
-            rtol=0,
-            atol=1.5 * 10 ** (-self.prec),
-            err_msg="wrong minimum distance value",
-        )
-        assert_allclose(
-            d.max(),
-            52.4702570624190590,
-            rtol=0,
-            atol=1.5 * 10 ** (-self.prec),
-            err_msg="wrong maximum distance value",
-        )
+        assert d.min() == pytest.approx(
+            0.92905562402529318, abs=1.5 * 10 ** (-self.prec)
+        ), "wrong minimum distance value"
+        assert d.max() == pytest.approx(
+            52.4702570624190590, abs=1.5 * 10 ** (-self.prec)
+        ), "wrong maximum distance value"
 
     # check no box and ortho box types and some slices
     @pytest.mark.parametrize("box", [None, [50, 50, 50, 90, 90, 90]])
@@ -1976,13 +1908,9 @@ class TestPeriodicAngles(object):
         test4 = distances.calc_angles(a2, b2, c2, box=box, backend=backend)
 
         for val in [test1, test2, test3, test4]:
-            assert_allclose(
-                ref,
-                val,
-                rtol=0,
-                atol=1.5 * 10 ** (-self.prec),
-                err_msg="Min image in angle calculation failed",
-            )
+            assert val == pytest.approx(
+                ref, abs=1.5 * 10 ** (-self.prec)
+            ), "Min image in angle calculation failed"
 
     def test_dihedrals(self, positions, backend):
         a, b, c, d, box = positions
@@ -2003,13 +1931,9 @@ class TestPeriodicAngles(object):
         )
 
         for val in [test1, test2, test3, test4, test5]:
-            assert_allclose(
-                ref,
-                val,
-                rtol=0,
-                atol=1.5 * 10 ** (-self.prec),
-                err_msg="Min image in dihedral calculation failed",
-            )
+            assert val == pytest.approx(
+                ref, abs=1.5 * 10 ** (-self.prec)
+            ), "Min image in dihedral calculation failed"
 
 
 class TestInputUnchanged(object):

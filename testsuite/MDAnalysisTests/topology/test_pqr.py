@@ -26,6 +26,7 @@ from numpy.testing import (
     assert_allclose,
 )
 import MDAnalysis as mda
+import pytest
 
 from MDAnalysisTests.topology.base import ParserBase
 from MDAnalysisTests.datafiles import (
@@ -113,8 +114,8 @@ def test_gromacs_flavour():
     # topology things
     assert u.atoms[0].type == "O"
     assert u.atoms[0].segid == "SYSTEM"
-    assert_allclose(u.atoms[0].radius, 1.48, rtol=0, atol=1.5e-5)
-    assert_allclose(u.atoms[0].charge, -0.67, rtol=0, atol=1.5e-5)
+    assert u.atoms[0].radius == pytest.approx(1.48, abs=1.5e-5)
+    assert u.atoms[0].charge == pytest.approx(-0.67, abs=1.5e-5)
     # coordinatey things
     assert_allclose(
         u.atoms[0].position, [15.710, 17.670, 23.340], rtol=0, atol=1.5e-4

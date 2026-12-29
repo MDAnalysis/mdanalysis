@@ -146,13 +146,9 @@ class TestChainReader(object):
 
     def test_time(self, universe):
         universe.trajectory[30]  # index and frames 0-based
-        assert_allclose(
-            universe.trajectory.time,
-            30.0,
-            rtol=0,
-            atol=1.5e-5,
-            err_msg="Wrong time of frame",
-        )
+        assert universe.trajectory.time == pytest.approx(
+            30.0, abs=1.5e-5
+        ), "Wrong time of frame"
 
     def test_write_dcd(self, universe, tmpdir):
         """test that ChainReader written dcd (containing crds) is correct
@@ -238,13 +234,9 @@ class TestChainReaderCommonDt(object):
         # We test this for the beginning, middle and end of the trajectory.
         for frame_n in (0, trajectory.n_frames // 2, -1):
             trajectory[frame_n]
-            assert_allclose(
-                trajectory.time,
-                trajectory.frame * self.common_dt,
-                rtol=0,
-                atol=1.5e-5,
-                err_msg="Wrong time for frame {0:d}".format(frame_n),
-            )
+            assert trajectory.time == pytest.approx(
+                trajectory.frame * self.common_dt, abs=1.5e-5
+            ), "Wrong time for frame {0:d}".format(frame_n)
 
 
 class TestChainReaderFormats(object):
@@ -405,7 +397,7 @@ class TestChainReaderContinuous(object):
         u = mda.Universe(utop._topology, fnames, continuous=True, to_guess=())
         assert u.trajectory.n_frames == seq_info.n_frames
         for i, ts in enumerate(u.trajectory):
-            assert_allclose(i, ts.time, rtol=0, atol=1.5e-4)
+            assert i == pytest.approx(ts.time, abs=1.5e-4)
             # check we have used the right trajectory
             assert seq_info.order[i] == int(ts.positions[0, 0])
 

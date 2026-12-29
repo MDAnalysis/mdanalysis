@@ -235,7 +235,7 @@ class TestEmptyAtomGroup(object):
             rtol=0,
             atol=1.5e-7,
         )
-        assert_allclose(ag.total_mass(), 133.209, rtol=0, atol=1.5e-7)
+        assert ag.total_mass() == pytest.approx(133.209, abs=1.5e-7)
         assert_allclose(
             ag.moment_of_inertia(),
             np.array(
@@ -248,11 +248,11 @@ class TestEmptyAtomGroup(object):
             rtol=0,
             atol=1.5e-7,
         )
-        assert_allclose(
-            ag.radius_of_gyration(), 2.400527938286, rtol=0, atol=1.5e-7
+        assert ag.radius_of_gyration() == pytest.approx(
+            2.400527938286, abs=1.5e-7
         )
-        assert_allclose(ag.shape_parameter(), 0.61460819, rtol=0, atol=1.5e-7)
-        assert_allclose(ag.asphericity(), 0.4892751412, rtol=0, atol=1.5e-7)
+        assert ag.shape_parameter() == pytest.approx(0.61460819, abs=1.5e-7)
+        assert ag.asphericity() == pytest.approx(0.4892751412, abs=1.5e-7)
         ref_pa = np.array(
             [
                 [-0.7574113, 0.113481, -0.643001],
@@ -271,7 +271,7 @@ class TestEmptyAtomGroup(object):
             rtol=0,
             atol=1.5e-7,
         )
-        assert_allclose(ag.total_charge(), 1, rtol=0, atol=1.5e-7)
+        assert ag.total_charge() == pytest.approx(1, abs=1.5e-7)
 
     @pytest.mark.parametrize("ag", [mda.AtomGroup([], u)])
     def test_error_empty_group(self, ag):

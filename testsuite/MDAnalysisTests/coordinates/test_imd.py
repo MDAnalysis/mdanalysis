@@ -319,7 +319,7 @@ class TestIMDReaderBaseAPI(MultiframeReaderTest):
         vol = reader.ts.volume
         # Here we can only be sure about the numbers upto the decimal point due
         # to limited floating point precision.
-        assert_allclose(vol, ref.volume, rtol=0, atol=1.5e0)
+        assert vol == pytest.approx(ref.volume, abs=1.5)
 
     def test_reload_auxiliaries_from_description(self, ref, reader):
         pytest.skip("Cannot create two IMDReaders on the same stream")

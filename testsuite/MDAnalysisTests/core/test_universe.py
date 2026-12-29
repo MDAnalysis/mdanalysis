@@ -729,13 +729,9 @@ class TestInMemoryUniverse(object):
         universe = MDAnalysis.Universe(PDB_small, DCD)
         dt = universe.trajectory.dt
         universe.transfer_to_memory(step=2)
-        assert_allclose(
-            dt * 2,
-            universe.trajectory.dt,
-            rtol=0,
-            atol=1.5e-7,
-            err_msg="Unexpected in-memory timestep: "
-            + "dt not updated with step information",
+        assert universe.trajectory.dt == pytest.approx(dt * 2, abs=1.5e-7), (
+            "Unexpected in-memory timestep: "
+            "dt not updated with step information"
         )
 
     def test_slicing_negative_start(self):

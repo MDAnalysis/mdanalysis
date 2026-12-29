@@ -784,11 +784,8 @@ class TestH5MDWriterWithRealTrajectory(object):
                 rtol=0,
                 atol=1.5 * 10 ** (-self.prec),
             )
-            assert_allclose(
-                orig_ts.time,
-                written_ts.time,
-                rtol=0,
-                atol=1.5 * 10 ** (-self.prec),
+            assert orig_ts.time == pytest.approx(
+                written_ts.time, abs=1.5 * 10 ** (-self.prec)
             )
             assert_allclose(
                 written_ts.dimensions,
@@ -818,11 +815,8 @@ class TestH5MDWriterWithRealTrajectory(object):
                 rtol=0,
                 atol=1.5 * 10 ** (-self.prec),
             )
-            assert_allclose(
-                orig_ts.time,
-                written_ts.time,
-                rtol=0,
-                atol=1.5 * 10 ** (-self.prec),
+            assert orig_ts.time == pytest.approx(
+                written_ts.time, abs=1.5 * 10 ** (-self.prec)
             )
             assert_allclose(
                 written_ts.dimensions,

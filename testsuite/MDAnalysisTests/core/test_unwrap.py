@@ -23,7 +23,6 @@
 import numpy as np
 import re
 from numpy.testing import (
-    assert_raises,
     assert_array_equal,
     assert_allclose,
 )
@@ -428,14 +427,13 @@ def test_uncontiguous():
     u.atoms.positions -= displacement_vec
     u.atoms.pack_into_box()
     # Let's make sure we really broke the fragment
-    assert_raises(
-        AssertionError,
-        assert_allclose,
-        ref_pos,
-        ag.positions + displacement_vec,
-        rtol=0,
-        atol=1.5 * 10 ** (-precision),
-    )
+    with pytest.raises(AssertionError):
+        assert_allclose(
+            ref_pos,
+            ag.positions + displacement_vec,
+            rtol=0,
+            atol=1.5 * 10 ** (-precision),
+        )
     # Ok, let's make it whole again and check that we're good
     u.atoms.unwrap()
     assert_allclose(

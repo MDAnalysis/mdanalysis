@@ -140,14 +140,9 @@ def test_CalcRMSDRotationalMatrix():
     aligned_rmsd = rmsd(frag_br.T, frag_a)
     # print 'rmsd after applying rotation: ',rmsd
 
-    assert_allclose(
-        aligned_rmsd,
-        0.719106,
-        rtol=0,
-        atol=1.5e-6,
-        err_msg="RMSD between fragments A and B "
-        "does not match excpected value.",
-    )
+    assert aligned_rmsd == pytest.approx(
+        0.719106, abs=1.5e-6
+    ), "RMSD between fragments A and B does not match excpected value."
 
     expected_rot = np.array(
         [
@@ -173,7 +168,7 @@ def test_innerproduct(atoms_a, atoms_b):
 
     e = np.zeros(9, dtype=np.float64)
     g = qcp.InnerProduct(e, atoms_a, atoms_b, number_of_atoms, None)
-    assert_allclose(a, g, rtol=0, atol=1.5e-7)
+    assert g == pytest.approx(a, abs=1.5e-7)
     assert_allclose(b, e, rtol=0, atol=1.5e-6)
 
 
@@ -252,7 +247,7 @@ def test_weights(atoms_a, atoms_b):
         atoms_a, atoms_b, no_of_atoms, rotation, weights
     )
 
-    assert_allclose(rmsd, 32.798779202159416, rtol=0, atol=1.5e-7)
+    assert rmsd == pytest.approx(32.798779202159416, abs=1.5e-7)
     rotation_ref = np.array(
         [
             0.99861395,
