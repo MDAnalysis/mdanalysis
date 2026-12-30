@@ -247,18 +247,14 @@ def _build_stub(method_name, method, attribute_name):
         )
         raise NoDataError(message)
 
-    annotation = textwrap.dedent(
-        """\
+    annotation = textwrap.dedent("""\
         .. note::
 
           This requires the underlying topology to have {}. Otherwise, a
           :exc:`~MDAnalysis.exceptions.NoDataError` is raised.
 
 
-    """.format(
-            attribute_name
-        )
-    )
+    """.format(attribute_name))
     # The original docstring is assumed to be formatted with black
     # (i.e., *all text* lines are already indented, the first line
     # is a triple quote followed by newline)
@@ -1947,7 +1943,7 @@ class Masses(AtomAttr):
                 recenteredpos = atomgroup.positions - com
             eig_vals = _gyration(recenteredpos, masses)
         else:
-            (atom_masks, compound_masks, n_compounds) = (
+            atom_masks, compound_masks, n_compounds = (
                 atomgroup._split_by_compound_indices(compound)
             )
 
@@ -2096,7 +2092,10 @@ class Masses(AtomAttr):
         -------
         axis_vectors : array
             3 x 3 array with ``v[0]`` as first, ``v[1]`` as second, and
-            ``v[2]`` as third eigenvector.
+            ``v[2]`` as third eigenvector. The first and second eigenvectors
+            follow the convention given by
+            :func:`~MDAnalysis.lib.mdamath.evec_sign` with the sign of the
+            third chosen to form a right-handed coordinate system.
 
 
         .. versionchanged:: 0.8
@@ -2106,6 +2105,10 @@ class Masses(AtomAttr):
         .. versionchanged:: 2.1.0
            Renamed `pbc` kwarg to `wrap`. `pbc` is still accepted but
            is deprecated and will be removed in version 3.0.
+        .. versionchanged:: 2.12.0
+           The first two axes now follow a deterministic convention given by
+           :func:`~MDAnalysis.lib.mdamath.evec_sign`. The third axis is
+           set by right-handedness.
         """
         atomgroup = group.atoms
         e_val, e_vec = np.linalg.eigh(atomgroup.moment_of_inertia(wrap=wrap))
@@ -2114,10 +2117,11 @@ class Masses(AtomAttr):
         indices = np.argsort(e_val)[::-1]
         # Make transposed in more logical form. See Issue 33.
         e_vec = e_vec[:, indices].T
-
+        # Apply eigenvector sign convention to first two evecs
+        e_vec[:2] = mdamath.evec_sign(e_vec[:2].T).T
         # Make sure the right hand convention is followed
         if np.dot(np.cross(e_vec[0], e_vec[1]), e_vec[2]) < 0:
-            e_vec *= -1
+            e_vec[2] *= -1
 
         return e_vec
 
@@ -2408,7 +2412,7 @@ class Charges(AtomAttr):
                 "ij,ij->j", recenteredpos, charges[:, np.newaxis]
             )
         else:
-            (atom_masks, compound_masks, n_compounds) = (
+            atom_masks, compound_masks, n_compounds = (
                 atomgroup._split_by_compound_indices(compound)
             )
 
@@ -2619,7 +2623,7 @@ class Charges(AtomAttr):
                 recenteredpos = atomgroup.positions - ref
             quad_tensor = __quadrupole_tensor(recenteredpos, charges)
         else:
-            (atom_masks, compound_masks, n_compounds) = (
+            atom_masks, compound_masks, n_compounds = (
                 atomgroup._split_by_compound_indices(compound)
             )
 

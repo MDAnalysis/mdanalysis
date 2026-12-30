@@ -6,16 +6,15 @@ import MDAnalysis as mda
 import numpy as np
 import pytest
 from MDAnalysis.analysis.dssp import DSSP, assign, translate
+from MDAnalysis.analysis.dssp.pydssp_numpy import _get_hydrogen_atom_position
 
-from MDAnalysisTests.datafiles import DSSP as DSSP_FOLDER
+from MDAnalysisTests.datafiles import DSSP_DIR
 from MDAnalysisTests.datafiles import TPR, XTC
 
 
-# Files that match glob pattern '????.pdb.gz' and matching '????.pdb.dssp' files,
+# Files that match glob pattern '?????.pdb.gz' and matching '?????.pdb.dssp' files,
 # containing the secondary structure assignment string, will be tested automatically.
-@pytest.mark.parametrize(
-    "pdb_filename", glob.glob(f"{DSSP_FOLDER}/?????.pdb.gz")
-)
+@pytest.mark.parametrize("pdb_filename", glob.glob(f"{DSSP_DIR}/?????.pdb.gz"))
 def test_file_guess_hydrogens(pdb_filename, client_DSSP):
     u = mda.Universe(pdb_filename)
     with open(f"{pdb_filename.rstrip('.gz')}.dssp", "r") as fin:
@@ -84,7 +83,7 @@ def test_donor_mask_none():
 def test_placeholder_box_warnings():
     """Test that placeholder (1,1,1,90,90,90) box dimensions trigger a warning
     and disable PBC."""
-    u = mda.Universe(f"{DSSP_FOLDER}/2va0A.pdb.gz")
+    u = mda.Universe(f"{DSSP_DIR}/2va0A.pdb.gz")
     u.trajectory.ts.dimensions = np.array([1.0, 1.0, 1.0, 90.0, 90.0, 90.0])
 
     with warnings.catch_warnings(record=True) as w:
@@ -121,9 +120,7 @@ def test_trajectory_with_hydrogens(client_DSSP):
     )
 
 
-@pytest.mark.parametrize(
-    "pdb_filename", glob.glob(f"{DSSP_FOLDER}/2xdgA.pdb.gz")
-)
+@pytest.mark.parametrize("pdb_filename", glob.glob(f"{DSSP_DIR}/2xdgA.pdb.gz"))
 def test_trajectory_without_hydrogen_fails(pdb_filename, client_DSSP):
     u = mda.Universe(pdb_filename)
     with pytest.raises(ValueError):
@@ -131,7 +128,7 @@ def test_trajectory_without_hydrogen_fails(pdb_filename, client_DSSP):
 
 
 @pytest.mark.parametrize(
-    "pdb_filename", glob.glob(f"{DSSP_FOLDER}/1mr1D_failing.pdb.gz")
+    "pdb_filename", glob.glob(f"{DSSP_DIR}/1mr1D_failing.pdb.gz")
 )
 def test_trajectory_with_uneven_number_of_atoms_fails(
     pdb_filename, client_DSSP
@@ -142,7 +139,7 @@ def test_trajectory_with_uneven_number_of_atoms_fails(
 
 
 @pytest.mark.parametrize(
-    "pdb_filename", glob.glob(f"{DSSP_FOLDER}/wrong_hydrogens.pdb.gz")
+    "pdb_filename", glob.glob(f"{DSSP_DIR}/wrong_hydrogens.pdb.gz")
 )
 def test_exception_raises_with_atom_index(pdb_filename, client_DSSP):
     u = mda.Universe(pdb_filename)
@@ -171,3 +168,42 @@ def test_insufficient_residues_raises_error(client_DSSP):
     dssp = DSSP(res6)
     result = dssp.run(**client_DSSP, stop=1)
     assert result.results.dssp.shape[1] == 6
+
+
+def _hydrogens_per_residue(ag, hydrogen_name):
+    """hydrogens selected one residue at a time (the selection DSSP made
+    before it was vectorised): the reference for the selection now"""
+    return [
+        res.atoms.select_atoms(f"name {hydrogen_name}")
+        for res in ag.select_atoms("protein").residues
+    ]
+
+
+@pytest.mark.parametrize(
+    "hydrogen_name", ["H HN HT1 HT2 HT3", "H HN H1", "H*"]
+)
+@pytest.mark.parametrize("selection", ["all", "protein and not name H HN"])
+def test_hydrogens_match_per_residue_selection(hydrogen_name, selection):
+    # without H and HN in the selection, the hydrogens are still looked up
+    # among all atoms of each residue
+    ag = mda.Universe(TPR, XTC).select_atoms(selection)
+    dssp = DSSP(ag, hydrogen_name=hydrogen_name)
+    expected = _hydrogens_per_residue(ag, hydrogen_name)
+    np.testing.assert_equal(dssp._has_hydrogen, [bool(h) for h in expected])
+    np.testing.assert_equal(
+        dssp._first_hydrogens.ix, [h.ix[0] for h in expected if h]
+    )
+
+
+def test_coords_with_hydrogens_match_per_residue_lookup():
+    # residues without a hydrogen (here the N-terminal MET, whose hydrogens
+    # are H1-H3, and prolines) take the guessed hydrogen of the same index
+    u = mda.Universe(TPR, XTC)
+    coords = DSSP(u, guess_hydrogens=False)._get_coords()
+    guessed = _get_hydrogen_atom_position(coords[:, :4])
+    hydrogens = _hydrogens_per_residue(u.atoms, "H HN HT1 HT2 HT3")
+    assert not all(hydrogens)
+    expected = [
+        h.positions[0] if h else guessed[k] for k, h in enumerate(hydrogens)
+    ]
+    np.testing.assert_equal(coords[:, 4], expected)

@@ -159,10 +159,4 @@ filterwarnings = [
 [tool.black]
 line-length = 79
 target-version = ['py311', 'py312', 'py313']
-extend-exclude = '''
-(
-testsuite/MDAnalysisTests/datafiles\.py
-| testsuite/MDAnalysisTests/analysis/conftest\.py
-)
-'''
-required-version = '24'
+required-version = '26'

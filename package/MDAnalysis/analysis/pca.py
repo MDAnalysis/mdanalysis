@@ -114,6 +114,7 @@ Classes and Functions
 .. autofunction:: cumulative_overlap
 
 """
+
 import warnings
 
 import numpy as np
@@ -123,6 +124,7 @@ from tqdm.auto import tqdm
 from MDAnalysis import Universe
 from MDAnalysis.analysis.align import _fit_to
 from MDAnalysis.lib.log import ProgressBar
+from MDAnalysis.lib import mdamath
 
 from ..lib import util
 from ..due import due, Doi
@@ -171,7 +173,8 @@ class PCA(AnalysisBase):
         Principal components of the feature space,
         representing the directions of maximum variance in the data.
         The column vector p_components[:, i] is the eigenvector
-        corresponding to the variance[i].
+        corresponding to the variance[i]. The eigenvectors follow
+        the convention given by :func:`~MDAnalysis.lib.mdamath.evec_sign`.
 
         .. versionadded:: 2.0.0
 
@@ -242,6 +245,7 @@ class PCA(AnalysisBase):
        Covariance matrix is now computed via batched BLAS matrix multiply instead
        of per-frame outer product accumulation, resulting
        in significant performance improvements for large systems.
+       Signs of :attr:`p_components` now follow a deterministic sign convention.
     """
 
     _analysis_algorithm_is_parallelizable = False
@@ -355,6 +359,7 @@ class PCA(AnalysisBase):
         del self._frame_data
         e_vals, e_vects = np.linalg.eigh(self.cov)
         self._variance = e_vals[::-1]
+        e_vects = mdamath.evec_sign(e_vects)
         # f-order helps performance of downstream matmuls
         self._p_components = np.asfortranarray(e_vects[:, ::-1])
         self._calculated = True
