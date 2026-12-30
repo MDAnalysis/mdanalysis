@@ -16,7 +16,7 @@ The rules for this file:
 -------------------------------------------------------------------------------
 ??/??/?? IAlibay, sumitsaraswat362, BradyAJohnston, carlosvega, erikfransson,
          orbeckst, jberg5, jpkrowe, javin1106, thebhavye, tanmaysainighy,
-         srikarjy, amruthesht
+         srikarjy, amruthesht, WoolyBro
 
  * 2.12.0
 
@@ -45,6 +45,8 @@ Fixes
    docstrings (Issue #5575).
 
 Enhancements
+ * Added an example of loading LAMMPS data and dump files together to the
+   `coordinates.LAMMPS` documentation (Issue #3337, PR #5661)
  * DSSP finds the hydrogens of all residues with one selection instead of
    one per residue, so constructing DSSP is 30-50x faster, and fills in
    hydrogen positions without a loop over residues for

@@ -58,6 +58,21 @@ Dump files
 The DumpReader expects ascii dump files written with the default
 `LAMMPS dump format`_ of 'atom'
 
+Files with the extension *.lammpsdump* are recognized automatically. If your
+dump file has a different extension, such as *.lammpstrj*, provide the keyword
+``format="LAMMPSDUMP"``. For example, to load a LAMMPS data file (topology)
+together with a dump file (trajectory)::
+
+    >>> import MDAnalysis
+    >>> from MDAnalysis.tests.datafiles import (LAMMPS_image_vf,
+    ...                                         LAMMPSDUMP_image_vf)
+    >>> u = MDAnalysis.Universe(LAMMPS_image_vf, LAMMPSDUMP_image_vf,
+    ...                         format="LAMMPSDUMP")
+
+Here the topology file *image_vf.data* is read with the
+:class:`~MDAnalysis.topology.LAMMPSParser.DATAParser` and the trajectory file
+*image_vf.lammpstrj* is read with the :class:`DumpReader`.
+
 
 Example: Loading a LAMMPS simulation
 ------------------------------------
