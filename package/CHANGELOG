@@ -21,8 +21,6 @@ The rules for this file:
  * 2.12.0
 
 Fixes
- * Added an example for loading a LAMMPS data and dump file pair to the
-   `coordinates.LAMMPS` documentation (Issue #3337)
  * Fixed `DefaultGuesser.guess_atom_element` by adding a GD entry to
    `TABLE_ATOMELEMENTS` so atom names like `GD` and `GD3` are guessed as
    gadolinium (`GD`) instead of `G` (Issue #5578)
@@ -47,6 +45,8 @@ Fixes
    docstrings (Issue #5575).
 
 Enhancements
+ * Added an example of loading LAMMPS data and dump files together to the
+   `coordinates.LAMMPS` documentation (Issue #3337, PR #5661)
  * DSSP finds the hydrogens of all residues with one selection instead of
    one per residue, so constructing DSSP is 30-50x faster, and fills in
    hydrogen positions without a loop over residues for
