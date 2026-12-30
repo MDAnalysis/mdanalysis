@@ -495,9 +495,7 @@ class TestAlign(object):
                 mobile.atoms.positions[4] - mobile.atoms.positions[:4],
                 axis=1,
             ),
-            np.linalg.norm(
-                mobile_coords[4] - mobile_coords[:4], axis=1
-            ),
+            np.linalg.norm(mobile_coords[4] - mobile_coords[:4], axis=1),
             rtol=0,
             atol=5e-5,
         )
