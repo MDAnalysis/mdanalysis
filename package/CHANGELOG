@@ -16,7 +16,7 @@ The rules for this file:
 -------------------------------------------------------------------------------
 ??/??/?? IAlibay, sumitsaraswat362, BradyAJohnston, carlosvega, erikfransson,
          orbeckst, jberg5, jpkrowe, javin1106, thebhavye, tanmaysainighy,
-         srikarjy, amruthesht
+         srikarjy, amruthesht, KARTIKEYSINGH009
 
  * 2.12.0
 
@@ -45,6 +45,8 @@ Fixes
    docstrings (Issue #5575).
 
 Enhancements
+ * Added a test verifying that `AlignTraj` fitting is driven only by the
+   selected atoms while the whole system is transformed (Issue #1715)
  * DSSP finds the hydrogens of all residues with one selection instead of
    one per residue, so constructing DSSP is 30-50x faster, and fills in
    hydrogen positions without a loop over residues for
