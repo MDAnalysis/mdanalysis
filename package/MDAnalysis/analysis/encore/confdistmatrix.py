@@ -130,7 +130,7 @@ def conformational_distance_matrix(
                     framesn,
                     pairwise_align,
                     select,
-                    weights == "mass",
+                    isinstance(weights, str) and weights == "mass",
                 )
             ],
             dtype=[
@@ -175,16 +175,10 @@ def conformational_distance_matrix(
         else:
             subset_weights = None
     elif weights is None:
-        weights = np.ones(
-            (
-                ensemble.trajectory.timeseries(ensemble.select_atoms(select))[
-                    0
-                ].shape[0]
-            )
-        ).astype(np.float64)
+        weights = np.ones(rmsd_coordinates.shape[1], dtype=np.float64)
         if pairwise_align:
-            subset_weights = np.ones((fit_coords[0].shape[0])).astype(
-                np.float64
+            subset_weights = np.ones(
+                fitting_coordinates.shape[1], dtype=np.float64
             )
         else:
             subset_weights = None
@@ -201,6 +195,37 @@ def conformational_distance_matrix(
             weights = weights[0]
         else:
             subset_weights = None
+
+    # Validate weights: the Cython RMSD kernel indexes weights by atom
+    # position, so a wrong length would read out of bounds, and
+    # non-finite, negative or all-zero weights would silently give a
+    # meaningless RMSD (the kernel divides by the sum of weights).
+    def _validated_weights(values, natoms, name):
+        values = np.ascontiguousarray(values, dtype=np.float64)
+        if values.shape != (natoms,):
+            raise ValueError(
+                f"{name} must have one entry per atom ({natoms}), "
+                f"got shape {values.shape}"
+            )
+        if not np.all(np.isfinite(values)):
+            raise ValueError(f"{name} must all be finite")
+        if np.any(values < 0):
+            raise ValueError(f"{name} must not be negative")
+        if not np.sum(values) > 0:
+            raise ValueError(f"{name} must not all be zero")
+        return values
+
+    if rmsd_coordinates.shape[1] == 0:
+        raise ValueError("select must match at least one atom")
+    if pairwise_align and fitting_coordinates.shape[1] == 0:
+        raise ValueError("superimposition_select must match at least one atom")
+    weights = _validated_weights(weights, rmsd_coordinates.shape[1], "weights")
+    if pairwise_align:
+        subset_weights = _validated_weights(
+            subset_weights,
+            fitting_coordinates.shape[1],
+            "subset weights",
+        )
 
     # Allocate for output matrix
     matsize = framesn * (framesn + 1) // 2

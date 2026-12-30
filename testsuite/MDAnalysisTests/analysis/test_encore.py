@@ -229,6 +229,144 @@ inconsistent results",
                 atol=1.5e-7,
             )
 
+    @pytest.mark.parametrize("pairwise_align", [True, False])
+    def test_rmsd_matrix_no_weights(self, ens1, pairwise_align):
+        # Regression test for #5649: weights=None must give the
+        # unweighted RMSD matrix, with or without pairwise alignment.
+        conf_dist_matrix = (
+            encore.confdistmatrix.conformational_distance_matrix(
+                ens1,
+                encore.confdistmatrix.set_rmsd_matrix_elements,
+                select="name CA",
+                pairwise_align=pairwise_align,
+                weights=None,
+                n_jobs=1,
+            )
+        )
+        coordinates = ens1.trajectory.timeseries(
+            ens1.select_atoms("name CA"), order="fac"
+        )
+        reference_rmsd = [
+            rms.rmsd(
+                coordinates[0],
+                coord,
+                superposition=pairwise_align,
+            )
+            for coord in coordinates
+        ]
+        assert_allclose(
+            conf_dist_matrix.as_array()[0, :],
+            reference_rmsd,
+            rtol=0,
+            atol=1.5e-3,
+        )
+
+    def test_rmsd_matrix_no_weights_superimposition_subset(self, ens1):
+        # weights=None with a smaller superimposition selection:
+        # subset weights must follow the fitting atoms, not select.
+        matrix = encore.confdistmatrix.conformational_distance_matrix(
+            ens1,
+            encore.confdistmatrix.set_rmsd_matrix_elements,
+            select="name CA",
+            superimposition_select="name CA and resid 1:10",
+            pairwise_align=True,
+            weights=None,
+            n_jobs=1,
+        )
+        assert np.all(np.isfinite(matrix.as_array()))
+
+    @pytest.mark.parametrize(
+        "kwargs",
+        [
+            {"weights": np.ones(3)},
+            {
+                "weights": (np.ones(214), np.ones(3)),
+                "pairwise_align": True,
+            },
+            {"weights": None, "select": "name XX"},
+            {
+                "weights": None,
+                "superimposition_select": "name XX",
+                "pairwise_align": True,
+            },
+        ],
+    )
+    def test_rmsd_matrix_invalid_weights_or_selection(self, ens1, kwargs):
+        kwargs.setdefault("select", "name CA")
+        kwargs.setdefault("pairwise_align", False)
+        with pytest.raises(ValueError):
+            encore.confdistmatrix.conformational_distance_matrix(
+                ens1,
+                encore.confdistmatrix.set_rmsd_matrix_elements,
+                n_jobs=1,
+                **kwargs,
+            )
+
+    @pytest.mark.parametrize("bad_value", [np.nan, np.inf, -np.inf, -1.0, 0.0])
+    @pytest.mark.parametrize("pairwise_align", [True, False])
+    def test_rmsd_matrix_bad_weight_values(
+        self, ens1, bad_value, pairwise_align
+    ):
+        # NaN/inf/negative/all-zero weights must not silently give a
+        # meaningless RMSD matrix.
+        natoms = len(ens1.select_atoms("name CA"))
+        weights = np.ones(natoms)
+        if bad_value == 0.0:
+            weights[:] = 0.0
+        else:
+            weights[0] = bad_value
+        if pairwise_align:
+            weights = (weights, np.ones(natoms))
+        with pytest.raises(ValueError):
+            encore.confdistmatrix.conformational_distance_matrix(
+                ens1,
+                encore.confdistmatrix.set_rmsd_matrix_elements,
+                select="name CA",
+                pairwise_align=pairwise_align,
+                weights=weights,
+                n_jobs=1,
+            )
+
+    def test_rmsd_matrix_bad_subset_weight_values(self, ens1):
+        natoms = len(ens1.select_atoms("name CA"))
+        subset_weights = np.ones(natoms)
+        subset_weights[0] = np.nan
+        with pytest.raises(ValueError):
+            encore.confdistmatrix.conformational_distance_matrix(
+                ens1,
+                encore.confdistmatrix.set_rmsd_matrix_elements,
+                select="name CA",
+                pairwise_align=True,
+                weights=(np.ones(natoms), subset_weights),
+                n_jobs=1,
+            )
+
+    def test_rmsd_matrix_float32_noncontiguous_weights(self, ens1):
+        # float32, non-contiguous weights are normalised before the
+        # float64 Cython kernel and give the unweighted matrix.
+        natoms = len(ens1.select_atoms("name CA"))
+        weights = np.ones(2 * natoms, dtype=np.float32)[::2]
+        assert not weights.flags["C_CONTIGUOUS"]
+        matrix = encore.confdistmatrix.conformational_distance_matrix(
+            ens1,
+            encore.confdistmatrix.set_rmsd_matrix_elements,
+            select="name CA",
+            pairwise_align=False,
+            weights=weights,
+            n_jobs=1,
+        )
+        reference = encore.confdistmatrix.conformational_distance_matrix(
+            ens1,
+            encore.confdistmatrix.set_rmsd_matrix_elements,
+            select="name CA",
+            pairwise_align=False,
+            weights=None,
+            n_jobs=1,
+        )
+        assert_allclose(
+            matrix.as_array(), reference.as_array(), rtol=0, atol=1e-12
+        )
+
     def test_rmsd_matrix_without_superimposition(self, ens1):
         selection_string = "name CA"
         selection = ens1.select_atoms(selection_string)
