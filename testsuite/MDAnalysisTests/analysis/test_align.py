@@ -428,6 +428,80 @@ class TestAlign(object):
         ).run()
         mda.Universe(PSF, outfile)
 
+    def test_AlignTraj_subselection_drives_fit(self):
+        # Issue 1715: only the selected atoms should determine the
+        # rotation/translation, while the whole system is transformed.
+        reference_coords = np.array(
+            [
+                [0.0, 0.0, 0.0],
+                [1.0, 0.0, 0.0],
+                [0.0, 2.0, 0.0],
+                [0.0, 0.0, 3.0],
+                [5.0, 5.0, 5.0],
+            ],
+            dtype=np.float32,
+        )
+        # Rotate the selected atoms by 90 degrees about z and translate
+        # them; displace the non-selected atom independently.
+        rotation = np.array(
+            [[0.0, -1.0, 0.0], [1.0, 0.0, 0.0], [0.0, 0.0, 1.0]],
+            dtype=np.float32,
+        )
+        mobile_coords = reference_coords @ rotation.T + np.array(
+            [10.0, -3.0, 2.0], dtype=np.float32
+        )
+        mobile_coords[4] = [100.0, 100.0, 100.0]
+
+        def make_universe(coords):
+            universe = mda.Universe.empty(
+                5, 1, atom_resindex=[0] * 5, trajectory=True
+            )
+            universe.add_TopologyAttr("names", ["CA", "CA", "CA", "CA", "XX"])
+            universe.add_TopologyAttr("resnames", ["ALA"])
+            universe.add_TopologyAttr("resids", [1])
+            universe.add_TopologyAttr("masses", [12.0] * 5)
+            universe.load_new(
+                np.array([coords], dtype=np.float32),
+                format=mda.coordinates.memory.MemoryReader,
+            )
+            return universe
+
+        reference = make_universe(reference_coords)
+        mobile = make_universe(mobile_coords)
+
+        aligner = align.AlignTraj(
+            mobile, reference, select="name CA", in_memory=True
+        ).run()
+
+        assert_allclose(aligner.results.rmsd, [0.0], rtol=0, atol=5e-5)
+        assert_allclose(
+            mobile.select_atoms("name CA").positions,
+            reference.select_atoms("name CA").positions,
+            rtol=0,
+            atol=5e-5,
+        )
+        # The non-selected atom is carried along by the subselection fit
+        # rather than fitted to its reference position.
+        assert_allclose(
+            mobile.atoms.positions[4],
+            [103.0, -90.0, 98.0],
+            rtol=0,
+            atol=5e-5,
+        )
+        # Rigid carry: distances from the non-selected atom to every
+        # selected atom are preserved by the transform.
+        assert_allclose(
+            np.linalg.norm(
+                mobile.atoms.positions[4] - mobile.atoms.positions[:4],
+                axis=1,
+            ),
+            np.linalg.norm(
+                mobile_coords[4] - mobile_coords[:4], axis=1
+            ),
+            rtol=0,
+            atol=5e-5,
+        )
+
     def test_AlignTraj_in_memory(self, universe, reference, tmpdir):
         outfile = str(tmpdir.join("align_test.dcd"))
         reference.trajectory[-1]
