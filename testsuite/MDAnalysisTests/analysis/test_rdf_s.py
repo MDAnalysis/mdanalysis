@@ -23,7 +23,7 @@
 import pytest
 import numpy as np
 
-from numpy.testing import assert_allclose, assert_almost_equal
+from numpy.testing import assert_allclose
 
 import MDAnalysis as mda
 from MDAnalysis.analysis.rdf import InterRDF_s, InterRDF, nested_array_sum
@@ -115,7 +115,7 @@ def test_cdf(rdf):
 def test_density(u, sels, density, value, client_InterRDF_s):
     kwargs = {"density": density} if density is not None else {}
     rdf = InterRDF_s(u, sels, **kwargs).run(**client_InterRDF_s)
-    assert_almost_equal(max(rdf.results.rdf[0][0][0]), value)
+    assert_allclose(max(rdf.results.rdf[0][0][0]), value, rtol=0, atol=1.5e-7)
     assert hasattr(rdf.results, "box_volume")
     assert hasattr(rdf.results, "normalization_density")
     expected_box_vol = sum(ts.volume for ts in u.trajectory) / len(
@@ -129,7 +129,9 @@ def test_density(u, sels, density, value, client_InterRDF_s):
             "name OD1 and resid 51 and sphzone 5.0 (resid 289)"
         )
         rdf_ref = InterRDF(s1, s2).run(**client_InterRDF_s)
-        assert_almost_equal(rdf_ref.results.rdf, rdf.results.rdf[0][0][0])
+        assert_allclose(
+            rdf_ref.results.rdf, rdf.results.rdf[0][0][0], rtol=0, atol=1.5e-7
+        )
 
 
 def test_overwrite_norm(u, sels):
@@ -154,7 +156,9 @@ def test_norm(u, sels, norm, value, client_InterRDF_s):
             "name OD1 and resid 51 and sphzone 5.0 (resid 289)"
         )
         rdf_ref = InterRDF(s1, s2).run(**client_InterRDF_s)
-        assert_almost_equal(rdf_ref.results.rdf, rdf.results.rdf[0][0][0])
+        assert_allclose(
+            rdf_ref.results.rdf, rdf.results.rdf[0][0][0], rtol=0, atol=1.5e-7
+        )
 
 
 @pytest.mark.parametrize(
@@ -225,4 +229,4 @@ def test_n_pairs(u, sels, n_pairs, client_InterRDF_s):
     rdf = InterRDF_s(u, ags).run(**client_InterRDF_s)
     assert len(rdf.results.count) == n_pairs
     for a, b in zip(ref.results.count, rdf.results.count):
-        assert_almost_equal(a, b)
+        assert_allclose(a, b, rtol=0, atol=1.5e-7)

@@ -29,7 +29,7 @@ from MDAnalysisTests.datafiles import (
     waterDCD,
     XYZ_mini,
 )
-from numpy.testing import assert_almost_equal
+from numpy.testing import assert_allclose
 import numpy as np
 from unittest import mock
 from importlib import reload
@@ -70,7 +70,7 @@ class TestHydrogenBondAutocorrel(object):
         )
         hbond.run()
 
-        assert_almost_equal(
+        assert_allclose(
             hbond.solution["results"],
             np.array(
                 [
@@ -83,6 +83,8 @@ class TestHydrogenBondAutocorrel(object):
                 ],
                 dtype=np.float32,
             ),
+            rtol=0,
+            atol=1.5e-7,
         )
 
     def test_continuous_excl(self, u, hydrogens, oxygens, nitrogens):
@@ -100,7 +102,7 @@ class TestHydrogenBondAutocorrel(object):
         )
         hbond.run()
 
-        assert_almost_equal(
+        assert_allclose(
             hbond.solution["results"],
             np.array(
                 [
@@ -113,6 +115,8 @@ class TestHydrogenBondAutocorrel(object):
                 ],
                 dtype=np.float32,
             ),
+            rtol=0,
+            atol=1.5e-7,
         )
 
     def test_intermittent(self, u, hydrogens, oxygens, nitrogens):
@@ -126,7 +130,7 @@ class TestHydrogenBondAutocorrel(object):
         )
         hbond.run()
 
-        assert_almost_equal(
+        assert_allclose(
             hbond.solution["results"],
             np.array(
                 [
@@ -139,6 +143,8 @@ class TestHydrogenBondAutocorrel(object):
                 ],
                 dtype=np.float32,
             ),
+            rtol=0,
+            atol=1.5e-7,
         )
 
     def test_intermittent_timecut(self, u, hydrogens, oxygens, nitrogens):
@@ -153,7 +159,7 @@ class TestHydrogenBondAutocorrel(object):
         )
         hbond.run()
 
-        assert_almost_equal(
+        assert_allclose(
             hbond.solution["results"],
             np.array(
                 [
@@ -166,6 +172,8 @@ class TestHydrogenBondAutocorrel(object):
                 ],
                 dtype=np.float32,
             ),
+            rtol=0,
+            atol=1.5e-7,
         )
 
     def test_intermittent_excl(self, u, hydrogens, oxygens, nitrogens):
@@ -183,7 +191,7 @@ class TestHydrogenBondAutocorrel(object):
         )
         hbond.run()
 
-        assert_almost_equal(
+        assert_allclose(
             hbond.solution["results"],
             np.array(
                 [
@@ -196,6 +204,8 @@ class TestHydrogenBondAutocorrel(object):
                 ],
                 dtype=np.float32,
             ),
+            rtol=0,
+            atol=1.5e-7,
         )
 
     # For `solve` the test trajectories aren't long enough
@@ -222,9 +232,11 @@ class TestHydrogenBondAutocorrel(object):
 
         hbond.solve()
 
-        assert_almost_equal(
+        assert_allclose(
             hbond.solution["fit"],
             np.array([0.75, 0.5, 0.1]),
+            rtol=0,
+            atol=1.5e-7,
         )
 
     def test_solve_intermittent(self, u, hydrogens, oxygens, nitrogens):
@@ -255,9 +267,11 @@ class TestHydrogenBondAutocorrel(object):
 
         hbond.solve()
 
-        assert_almost_equal(
+        assert_allclose(
             hbond.solution["fit"],
             np.array([0.33, 0.33, 5, 1, 0.1]),
+            rtol=0,
+            atol=1.5e-7,
         )
 
     # setup errors
@@ -414,7 +428,7 @@ def test_skip_run_without_initial_hbonds():
     message = str(record[0].message)
     assert "1 of 2 runs" in message
     assert "Skipped start frames: [0]" in message
-    assert_almost_equal(hbond.solution["results"], [1.0, 0.0])
+    assert_allclose(hbond.solution["results"], [1.0, 0.0], rtol=0, atol=1.5e-7)
 
 
 def test_skip_first_run_shorter_remaining_run():
@@ -422,5 +436,5 @@ def test_skip_first_run_shorter_remaining_run():
     hbond = _three_atom_autocorrel(u, nruns=2, sample_time=3.0, nsamples=3)
     with pytest.warns(RuntimeWarning, match="skipped"):
         hbond.run()
-    assert_almost_equal(hbond.solution["results"], [1.0, 0.0])
+    assert_allclose(hbond.solution["results"], [1.0, 0.0], rtol=0, atol=1.5e-7)
     assert len(hbond.solution["time"]) == 2

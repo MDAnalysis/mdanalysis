@@ -23,7 +23,7 @@
 
 import numpy as np
 import pytest
-from numpy.testing import assert_array_almost_equal
+from numpy.testing import assert_allclose
 
 import MDAnalysis as mdanalysis
 from MDAnalysis.transformations import set_dimensions
@@ -51,8 +51,8 @@ def variable_boxdimensions_universe():
 def test_boxdimensions_dims(boxdimensions_universe):
     new_dims = np.float32([2, 2, 2, 90, 90, 90])
     set_dimensions(new_dims)(boxdimensions_universe.trajectory.ts)
-    assert_array_almost_equal(
-        boxdimensions_universe.dimensions, new_dims, decimal=6
+    assert_allclose(
+        boxdimensions_universe.dimensions, new_dims, rtol=0, atol=1.5e-6
     )
 
 
@@ -98,8 +98,8 @@ def test_dimensions_transformations_api(boxdimensions_universe):
     transform = set_dimensions(new_dims)
     boxdimensions_universe.trajectory.add_transformations(transform)
     for ts in boxdimensions_universe.trajectory:
-        assert_array_almost_equal(
-            boxdimensions_universe.dimensions, new_dims, decimal=6
+        assert_allclose(
+            boxdimensions_universe.dimensions, new_dims, rtol=0, atol=1.5e-6
         )
 
 
@@ -120,10 +120,11 @@ def test_varying_dimensions_transformations_api(
     transform = set_dimensions(new_dims)
     variable_boxdimensions_universe.trajectory.add_transformations(transform)
     for ts in variable_boxdimensions_universe.trajectory:
-        assert_array_almost_equal(
+        assert_allclose(
             variable_boxdimensions_universe.dimensions,
             new_dims[ts.frame],
-            decimal=6,
+            rtol=0,
+            atol=1.5e-6,
         )
 
 
