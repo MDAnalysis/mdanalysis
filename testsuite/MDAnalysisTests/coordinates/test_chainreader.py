@@ -29,7 +29,10 @@ import MDAnalysis as mda
 import numpy as np
 import pytest
 from MDAnalysis.transformations import translate
-from numpy.testing import assert_almost_equal, assert_equal
+from numpy.testing import (
+    assert_equal,
+    assert_allclose,
+)
 
 from MDAnalysisTests.datafiles import (
     CRD,
@@ -143,9 +146,9 @@ class TestChainReader(object):
 
     def test_time(self, universe):
         universe.trajectory[30]  # index and frames 0-based
-        assert_almost_equal(
-            universe.trajectory.time, 30.0, 5, err_msg="Wrong time of frame"
-        )
+        assert universe.trajectory.time == pytest.approx(
+            30.0, abs=1.5e-5
+        ), "Wrong time of frame"
 
     def test_write_dcd(self, universe, tmpdir):
         """test that ChainReader written dcd (containing crds) is correct
@@ -157,10 +160,11 @@ class TestChainReader(object):
         universe.trajectory.rewind()
         u = mda.Universe(PSF, outfile)
         for ts_orig, ts_new in zip(universe.trajectory, u.trajectory):
-            assert_almost_equal(
+            assert_allclose(
                 ts_orig._pos,
                 ts_new._pos,
-                self.prec,
+                rtol=0,
+                atol=1.5 * 10 ** (-self.prec),
                 err_msg="Coordinates disagree at frame {0:d}".format(
                     ts_orig.frame
                 ),
@@ -174,12 +178,12 @@ class TestChainReader(object):
         for ts in transformed.trajectory:
             frame = ts.frame
             ref = universe.trajectory[frame].positions + vector
-            assert_almost_equal(ts.positions, ref, decimal=6)
+            assert_allclose(ts.positions, ref, rtol=0, atol=1.5e-6)
         # iterate again:
         for ts in transformed.trajectory:
             frame = ts.frame
             ref = universe.trajectory[frame].positions + vector
-            assert_almost_equal(ts.positions, ref, decimal=6)
+            assert_allclose(ts.positions, ref, rtol=0, atol=1.5e-6)
 
     def test_transform_slice(self, universe, transformed):
         vector = np.float32([10, 10, 10])
@@ -187,31 +191,31 @@ class TestChainReader(object):
         for ts in transformed.trajectory[5:17:3]:
             frame = ts.frame
             ref = universe.trajectory[frame].positions + vector
-            assert_almost_equal(ts.positions, ref, decimal=6)
+            assert_allclose(ts.positions, ref, rtol=0, atol=1.5e-6)
 
     def test_transform_switch(self, universe, transformed):
         vector = np.float32([10, 10, 10])
         # grab a frame:
         ref = universe.trajectory[2].positions + vector
-        assert_almost_equal(
-            transformed.trajectory[2].positions, ref, decimal=6
+        assert_allclose(
+            transformed.trajectory[2].positions, ref, rtol=0, atol=1.5e-6
         )
         # now switch to another frame
         newref = universe.trajectory[10].positions + vector
-        assert_almost_equal(
-            transformed.trajectory[10].positions, newref, decimal=6
+        assert_allclose(
+            transformed.trajectory[10].positions, newref, rtol=0, atol=1.5e-6
         )
         # what happens when we comeback to the previous frame?
-        assert_almost_equal(
-            transformed.trajectory[2].positions, ref, decimal=6
+        assert_allclose(
+            transformed.trajectory[2].positions, ref, rtol=0, atol=1.5e-6
         )
 
     def test_transfrom_rewind(self, universe, transformed):
         vector = np.float32([10, 10, 10])
         ref = universe.trajectory[0].positions + vector
         transformed.trajectory.rewind()
-        assert_almost_equal(
-            transformed.trajectory.ts.positions, ref, decimal=6
+        assert_allclose(
+            transformed.trajectory.ts.positions, ref, rtol=0, atol=1.5e-6
         )
 
 
@@ -230,12 +234,9 @@ class TestChainReaderCommonDt(object):
         # We test this for the beginning, middle and end of the trajectory.
         for frame_n in (0, trajectory.n_frames // 2, -1):
             trajectory[frame_n]
-            assert_almost_equal(
-                trajectory.time,
-                trajectory.frame * self.common_dt,
-                5,
-                err_msg="Wrong time for frame {0:d}".format(frame_n),
-            )
+            assert trajectory.time == pytest.approx(
+                trajectory.frame * self.common_dt, abs=1.5e-5
+            ), "Wrong time for frame {0:d}".format(frame_n)
 
 
 class TestChainReaderFormats(object):
@@ -396,7 +397,7 @@ class TestChainReaderContinuous(object):
         u = mda.Universe(utop._topology, fnames, continuous=True, to_guess=())
         assert u.trajectory.n_frames == seq_info.n_frames
         for i, ts in enumerate(u.trajectory):
-            assert_almost_equal(i, ts.time, decimal=4)
+            assert i == pytest.approx(ts.time, abs=1.5e-4)
             # check we have used the right trajectory
             assert seq_info.order[i] == int(ts.positions[0, 0])
 
