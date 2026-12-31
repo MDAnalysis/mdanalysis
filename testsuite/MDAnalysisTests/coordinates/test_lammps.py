@@ -250,6 +250,48 @@ class TestLAMMPSDATAWriter(object):
             )
 
 
+@pytest.mark.parametrize("convert_units", [False, True])
+@pytest.mark.parametrize(
+    "dimensions",
+    [
+        [60.0, 50.0, 30.0, 90.0, 90.0, 90.0],
+        [60.0, 50.0, 30.0, 80.0, 85.0, 75.0],
+    ],
+)
+def test_DATAWriter_convert_units(tmp_path, convert_units, dimensions):
+    u = mda.Universe(LAMMPSdata_mini)
+    u.dimensions = np.array(dimensions, dtype=np.float32)
+    u.atoms.positions = np.array([[5.0, 10.0, 15.0]], dtype=np.float32)
+    u.atoms.velocities = np.array([[1000.0, 2000.0, 3000.0]], dtype=np.float32)
+
+    outfile = str(tmp_path / "lammps_convert_units.data")
+    with mda.Writer(
+        outfile,
+        format="DATA",
+        convert_units=convert_units,
+        lengthunit="nm",
+        velocityunit="Angstrom/fs",
+    ) as w:
+        w.write(u.atoms)
+
+    # Read back without reader unit conversion to verify raw file values
+    u_new = mda.Universe(outfile, format="DATA", convert_units=False)
+
+    if convert_units:
+        expected_dims = u.dimensions.copy()
+        expected_dims[:3] *= 0.1  # Angstrom -> nm (angles unchanged)
+        expected_pos = u.atoms.positions * 0.1
+        expected_vel = u.atoms.velocities * 1e-3  # Angstrom/ps -> Angstrom/fs
+    else:
+        expected_dims = u.dimensions
+        expected_pos = u.atoms.positions
+        expected_vel = u.atoms.velocities
+
+    assert_allclose(u_new.dimensions, expected_dims, rtol=1e-5, atol=1e-5)
+    assert_allclose(u_new.atoms.positions, expected_pos, rtol=1e-5, atol=1e-5)
+    assert_allclose(u_new.atoms.velocities, expected_vel, rtol=1e-5, atol=1e-5)
+
+
 class TestLAMMPSDATAWriter_molecule_tag(object):
     def test_molecule_tag(self, LAMMPSDATAWriter_molecule_tag):
         u_ref, u_new = LAMMPSDATAWriter_molecule_tag

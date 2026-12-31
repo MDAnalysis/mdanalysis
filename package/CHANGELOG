@@ -16,11 +16,13 @@ The rules for this file:
 -------------------------------------------------------------------------------
 ??/??/?? IAlibay, sumitsaraswat362, BradyAJohnston, carlosvega, erikfransson,
          orbeckst, jberg5, jpkrowe, javin1106, thebhavye, tanmaysainighy,
-         srikarjy, amruthesht, RMeli
+         srikarjy, amruthesht, RMeli, Amitsk78146
 
  * 2.12.0
 
 Fixes
+ * Fixed `LAMMPS.DATAWriter` raising `UnboundLocalError` and still converting
+   velocities when `convert_units=False` (Issue #5527)
  * Updated tests that still used `numpy.testing.assert_almost_equal` and
    `numpy.testing.assert_array_almost_equal` to use
    `numpy.testing.assert_allclose` (for arrays) or `pytest.approx` (for

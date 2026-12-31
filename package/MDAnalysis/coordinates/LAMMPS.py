@@ -334,7 +334,8 @@ class DATAWriter(base.WriterBase):
             coordinates = self.convert_pos_to_native(
                 atoms.positions, inplace=False
             )
-
+        else:
+            coordinates = atoms.positions
         if has_charges:
             for index, moltag, atype, charge, coords in zip(
                 indices, moltags, types, charges, coordinates
@@ -358,9 +359,12 @@ class DATAWriter(base.WriterBase):
         self.f.write("Velocities\n")
         self.f.write("\n")
         indices = atoms.indices + 1
-        velocities = self.convert_velocities_to_native(
-            atoms.velocities, inplace=False
-        )
+        if self.convert_units:
+            velocities = self.convert_velocities_to_native(
+                atoms.velocities, inplace=False
+            )
+        else:
+            velocities = atoms.velocities
         for index, vel in zip(indices, velocities):
             self.f.write(
                 "{i:d} {x:.10f} {y:.10f} {z:.10f}\n".format(
@@ -415,10 +419,9 @@ class DATAWriter(base.WriterBase):
         """Convert dimensions to triclinic vectors, convert lengths to native
         units and then write the dimensions section
         """
+        triv = mdamath.triclinic_vectors(dimensions)
         if self.convert_units:
-            triv = self.convert_pos_to_native(
-                mdamath.triclinic_vectors(dimensions), inplace=False
-            )
+            triv = self.convert_pos_to_native(triv, inplace=False)
         self.f.write("\n")
         self.f.write("{:f} {:f} xlo xhi\n".format(0.0, triv[0][0]))
         self.f.write("{:f} {:f} ylo yhi\n".format(0.0, triv[1][1]))
