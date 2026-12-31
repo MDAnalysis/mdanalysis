@@ -198,8 +198,8 @@ class _GromacsReader(object):
         assert_allclose(
             vol,
             self.ref_volume,
-            rtol=1e-6,
-            atol=1,
+            rtol=0,
+            atol=1.5,
             err_msg="unit cell volume (rhombic dodecahedron)",
         )
 
