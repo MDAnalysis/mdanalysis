@@ -318,7 +318,7 @@ class TestTRZWriter2(object):
 
         wmsg = "Reader has no dt information, set to 1.0 ps"
         with pytest.warns(UserWarning, match=wmsg):
-            assert u2.trajectory.dt == pytest.approx(1.0)
+            assert u2.trajectory.dt == pytest.approx(1.0, abs=1.5e-7)
 
 
 @pytest.mark.filterwarnings("ignore:The TRZ writer is deprecated")
