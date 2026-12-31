@@ -25,7 +25,7 @@ import MDAnalysis.analysis.diffusionmap as diffusionmap
 import numpy as np
 import pytest
 from MDAnalysisTests.datafiles import PDB, XTC
-from numpy.testing import assert_array_almost_equal, assert_allclose
+from numpy.testing import assert_allclose
 
 
 @pytest.fixture(scope="module")
@@ -61,18 +61,17 @@ def test_dist_weights(u, client_DistanceMatrix):
     dist.run(**client_DistanceMatrix, step=3)
     dmap = diffusionmap.DiffusionMap(dist)
     dmap.run()
-    assert_array_almost_equal(dmap.eigenvalues, [1, 1, 1, 1], 4)
-    assert_array_almost_equal(
+    assert_allclose(dmap.eigenvalues, [1, 1, 1, 1], atol=5e-5, rtol=0)
+    assert_allclose(
         dmap._eigenvectors,
-        (
-            [
-                [0, 0, 1, 0],
-                [0, 0, 0, 1],
-                [-0.707, -0.707, 0, 0],
-                [0.707, -0.707, 0, 0],
-            ]
-        ),
-        2,
+        [
+            [0, 0, 1, 0],
+            [0, 0, 0, 1],
+            [-0.707, -0.707, 0, 0],
+            [0.707, -0.707, 0, 0],
+        ],
+        atol=5e-3,
+        rtol=0,
     )
 
 
@@ -86,18 +85,17 @@ def test_dist_weights_frames(u, client_DistanceMatrix):
     dist.run(frames=frames[::3])
     dmap = diffusionmap.DiffusionMap(dist)
     dmap.run()
-    assert_array_almost_equal(dmap.eigenvalues, [1, 1, 1, 1], 4)
-    assert_array_almost_equal(
+    assert_allclose(dmap.eigenvalues, [1, 1, 1, 1], atol=5e-5, rtol=0)
+    assert_allclose(
         dmap._eigenvectors,
-        (
-            [
-                [0, 0, 1, 0],
-                [0, 0, 0, 1],
-                [-0.707, -0.707, 0, 0],
-                [0.707, -0.707, 0, 0],
-            ]
-        ),
-        2,
+        [
+            [0, 0, 1, 0],
+            [0, 0, 0, 1],
+            [-0.707, -0.707, 0, 0],
+            [0.707, -0.707, 0, 0],
+        ],
+        atol=5e-3,
+        rtol=0,
     )
 
 
