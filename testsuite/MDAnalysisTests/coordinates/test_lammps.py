@@ -262,9 +262,7 @@ def test_DATAWriter_convert_units(tmp_path, convert_units, dimensions):
     u = mda.Universe(LAMMPSdata_mini)
     u.dimensions = np.array(dimensions, dtype=np.float32)
     u.atoms.positions = np.array([[5.0, 10.0, 15.0]], dtype=np.float32)
-    u.atoms.velocities = np.array(
-        [[1000.0, 2000.0, 3000.0]], dtype=np.float32
-    )
+    u.atoms.velocities = np.array([[1000.0, 2000.0, 3000.0]], dtype=np.float32)
 
     outfile = str(tmp_path / "lammps_convert_units.data")
     with mda.Writer(

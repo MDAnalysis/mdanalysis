@@ -291,6 +291,7 @@ class DATAWriter(base.WriterBase):
     """
 
     format = "DATA"
+
     def __init__(self, filename, convert_units=True, **kwargs):
         """Set up a DATAWriter
 
