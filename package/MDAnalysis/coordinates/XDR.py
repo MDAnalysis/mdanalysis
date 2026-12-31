@@ -156,6 +156,9 @@ class XDRBaseReader(base.ReaderBase):
        Use a direct read into ts attributes
     .. versionchanged:: 2.9.0
        Changed fasteners.InterProcessLock() to filelock.FileLock
+    .. versionchanged:: 2.12.0
+       Iterating over a trajectory with a damaged or incomplete frame raises
+       :exc:`IOError` instead of silently stopping at that frame
 
     """
 
@@ -386,6 +389,38 @@ class XDRBaseReader(base.ReaderBase):
         # only restore in case we actually had offsets
         if len(offsets) != 0:
             self._xdr.set_offsets(offsets)
+
+    def next(self):
+        """Forward one step to next frame.
+
+        Raises
+        ------
+        StopIteration
+            after the last frame of the trajectory
+        IOError
+            if a frame cannot be read although it is listed in the offsets,
+            i.e., the trajectory file is damaged or incomplete
+
+
+        .. versionchanged:: 2.12.0
+           Raises :exc:`IOError` for an unreadable frame instead of silently
+           ending the iteration (Issue #2267).
+        """
+        next_frame = self._frame + 1
+        try:
+            return super().next()
+        except StopIteration:
+            # The base class treats every failed read as the end of the
+            # trajectory but the offsets tell us how many frames there are.
+            if next_frame < self.n_frames:
+                raise IOError(
+                    errno.EIO,
+                    f"Failed to read frame {next_frame} (trajectory has "
+                    f"{self.n_frames} frames), the file may be damaged or "
+                    "incomplete",
+                    self.filename,
+                ) from None
+            raise
 
     def _read_frame(self, i):
         """read frame i"""

@@ -374,6 +374,36 @@ class TestTRRReader(_GromacsReader):
             )
 
 
+@pytest.mark.parametrize("filename", (TRR, XTC))
+class TestDamagedFrame:
+    """Unreadable frames must not look like the end of the file (#2267)"""
+
+    n_good = 4
+
+    @pytest.fixture
+    def trajectory(self, filename, tmp_path):
+        """Trajectory that was cut off in the middle of its last frame"""
+        with mda.Universe(GRO, filename).trajectory as trj:
+            start, stop = trj._xdr.offsets[self.n_good : self.n_good + 2]
+        damaged = tmp_path / f"damaged{Path(filename).suffix}"
+        with open(filename, "rb") as f:
+            damaged.write_bytes(f.read(int(start + stop) // 2))
+        with mda.Universe(GRO, damaged).trajectory as trj:
+            yield trj
+
+    def test_iteration_raises(self, trajectory):
+        assert trajectory.n_frames == self.n_good + 1
+        frames = []
+        with pytest.raises(IOError, match="Failed to read frame 4"):
+            for ts in trajectory:
+                frames.append(ts.frame)
+        assert_equal(frames, np.arange(self.n_good))
+
+    def test_good_frames_still_readable(self, trajectory):
+        frames = [ts.frame for ts in trajectory[: self.n_good]]
+        assert_equal(frames, np.arange(self.n_good))
+
+
 class _XDRNoConversion(object):
     filename = None
 
