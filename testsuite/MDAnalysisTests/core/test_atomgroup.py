@@ -1404,6 +1404,19 @@ class TestCompoundSizeMethods(object):
         with pytest.raises(TypeError):
             u.atoms.radius_of_gyration(compund="residues")
 
+    @pytest.mark.parametrize("compound", ("group", "residues"))
+    def test_radius_of_gyration_unwrap(self, compound):
+        # unwrap needs bonds, so this uses the same universe as TestUnwrapFlag
+        u = UnWrapUniverse(is_triclinic=False)
+        group = u.atoms[31:39]
+        group.masses = [100.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+        kwargs = {} if compound == "group" else {"compound": compound}
+        result = group.radius_of_gyration(unwrap=True, **kwargs)
+        expected = np.sqrt(
+            np.sum(group.gyration_moments(unwrap=True, **kwargs), axis=-1)
+        )
+        assert_allclose(result, expected, atol=1e-10)
+
 
 class TestPBCFlag(object):
 
