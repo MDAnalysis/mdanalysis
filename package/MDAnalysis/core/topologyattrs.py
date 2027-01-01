@@ -1790,9 +1790,11 @@ class Masses(AtomAttr):
             wrap=wrap, unwrap=unwrap, compound=compound
         )
         if compound != "group":
-            com = (com * group.masses[:, None]).sum(
-                axis=0
-            ) / group.masses.sum()
+            com = np.average(
+                com,
+                axis=0,
+                weights=atomgroup.accumulate("masses", compound=compound),
+            )
 
         if wrap:
             pos = atomgroup.pack_into_box(inplace=False) - com
@@ -1832,7 +1834,7 @@ class Masses(AtomAttr):
     @warn_if_not_unique
     @_pbc_to_wrap
     @check_atomgroup_not_empty
-    def radius_of_gyration(group, wrap=False, **kwargs):
+    def radius_of_gyration(group, wrap=False, unwrap=False, compound="group"):
         """Radius of gyration.
 
         Parameters
@@ -1840,6 +1842,20 @@ class Masses(AtomAttr):
         wrap : bool, optional
             If ``True``, move all atoms within the primary unit cell before
             calculation. [``False``]
+        unwrap : bool, optional
+            If ``True``, compounds will be unwrapped before computing their
+            centers. [``False``]
+        compound : {'group', 'segments', 'residues', 'molecules', 'fragments'}, optional
+            Which type of component to keep together during unwrapping and
+            for which the radius of gyration is computed.
+
+        Returns
+        -------
+        radius_of_gyration : float or numpy.ndarray
+            Radius of gyration of the group in :math:`Å`. If `compound` was
+            set to ``'group'``, the output is a single float. Otherwise, the
+            output is a 1D array of shape ``(n,)`` where ``n`` is the number
+            of compounds.
 
 
         .. versionchanged:: 0.8
@@ -1847,24 +1863,70 @@ class Masses(AtomAttr):
         .. versionchanged:: 2.1.0
            Renamed `pbc` kwarg to `wrap`. `pbc` is still accepted but
            is deprecated and will be removed in version 3.0.
+        .. versionchanged:: 2.12.0
+           Added `unwrap` and `compound` parameters. Unknown keyword arguments
+           are no longer silently ignored.
         """
         atomgroup = group.atoms
         masses = atomgroup.masses
 
-        com = atomgroup.center_of_mass(wrap=wrap)
-        if wrap:
-            recenteredpos = atomgroup.pack_into_box(inplace=False) - com
-        else:
-            recenteredpos = atomgroup.positions - com
-
-        rog_sq = (
-            np.einsum(
-                "i,i->",
-                masses,
-                np.einsum("ij,ij->i", recenteredpos, recenteredpos),
-            )
-            / atomgroup.total_mass()
+        com = atomgroup.center_of_mass(
+            wrap=wrap, unwrap=unwrap, compound=compound
         )
+
+        if compound == "group":
+            if wrap:
+                recenteredpos = atomgroup.pack_into_box(inplace=False) - com
+            elif unwrap:
+                recenteredpos = (
+                    atomgroup.unwrap(
+                        inplace=False,
+                        compound=compound,
+                        reference=None,
+                    )
+                    - com
+                )
+            else:
+                recenteredpos = atomgroup.positions - com
+
+            rog_sq = (
+                np.einsum(
+                    "i,i->",
+                    masses,
+                    np.einsum("ij,ij->i", recenteredpos, recenteredpos),
+                )
+                / atomgroup.total_mass()
+            )
+
+            return np.sqrt(rog_sq)
+
+        atom_masks, compound_masks, n_compounds = (
+            atomgroup._split_by_compound_indices(compound)
+        )
+
+        if unwrap:
+            coords = atomgroup.unwrap(
+                compound=compound, reference=None, inplace=False
+            )
+        else:
+            coords = atomgroup.positions
+
+        def _rog_sq(recenteredpos, compound_masses):
+            return np.einsum(
+                "i,i->",
+                compound_masses,
+                np.einsum("ij,ij->i", recenteredpos, recenteredpos),
+            ) / np.sum(compound_masses)
+
+        rog_sq = np.empty(n_compounds, dtype=np.float64)
+        for compound_mask, atom_mask in zip(compound_masks, atom_masks):
+            rog_sq[compound_mask] = [
+                _rog_sq(
+                    coords[mask] - com[compound_mask][i],
+                    masses[mask],
+                )
+                for i, mask in enumerate(atom_mask)
+            ]
 
         return np.sqrt(rog_sq)
 
