@@ -16,7 +16,8 @@ The rules for this file:
 -------------------------------------------------------------------------------
 ??/??/?? IAlibay, sumitsaraswat362, BradyAJohnston, carlosvega, erikfransson,
          orbeckst, jberg5, jpkrowe, javin1106, thebhavye, tanmaysainighy,
-         Athul-205, srikarjy
+         srikarjy, amruthesht, RMeli, Athul-205
+
 
  * 2.12.0
 
@@ -24,12 +25,17 @@ Fixes
  * Fixed residue indexing in `closeContactGNMAnalysis` for non-contiguous
    residue selections, ensuring that the Kirchhoff matrix uses local indices
    for selected residues (Issue #5627).
+ * Updated tests that still used `numpy.testing.assert_almost_equal` and
+   `numpy.testing.assert_array_almost_equal` to use
+   `numpy.testing.assert_allclose` (for arrays) or `pytest.approx` (for
+   single floats), keeping tolerances equivalent to the original `decimal`
+   settings (Issue #3743)
  * Fixed `DefaultGuesser.guess_atom_element` by adding a GD entry to
    `TABLE_ATOMELEMENTS` so atom names like `GD` and `GD3` are guessed as
    gadolinium (`GD`) instead of `G` (Issue #5578)
  * `GNMAnalysis` and `closeContactGNMAnalysis` now use `self_capped_distance`
-   instead of analysis-specific functions to perform the contact search. 
-   This is faster and means it correctly handles structures broken over 
+   instead of analysis-specific functions to perform the contact search.
+   This is faster and means it correctly handles structures broken over
    periodic boundaries. Eigendecomposition now uses `eigh` instead of
    `svd` (Issue #5579, PR #5580)
  * PCA now uses `eigh`, which fixes complex-valued `variance` and `p_components`

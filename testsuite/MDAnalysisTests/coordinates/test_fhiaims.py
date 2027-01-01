@@ -31,8 +31,7 @@ from MDAnalysisTests.coordinates.base import _SingleFrameReader, BaseWriterTest
 from MDAnalysisTests.datafiles import FHIAIMS
 from numpy.testing import (
     assert_equal,
-    assert_array_almost_equal,
-    assert_almost_equal,
+    assert_allclose,
 )
 
 
@@ -116,11 +115,12 @@ class TestFHIAIMSReader(object):
         return StringIO(buffer)
 
     def test_single_file(self, universe, universe_from_one_file):
-        assert_almost_equal(
+        assert_allclose(
             universe.atoms.positions,
             universe_from_one_file.atoms.positions,
-            self.prec,
-            "FHIAIMSReader failed to load universe from single file",
+            rtol=0,
+            atol=1.5 * 10 ** (-self.prec),
+            err_msg="FHIAIMSReader failed to load universe from single file",
         )
 
     def test_uses_FHIAIMSReader(self, universe):
@@ -131,11 +131,12 @@ class TestFHIAIMSReader(object):
         ), "failed to choose FHIAIMSReader"
 
     def test_dimensions(self, ref, universe):
-        assert_almost_equal(
+        assert_allclose(
             ref.dimensions,
             universe.dimensions,
-            self.prec,
-            "FHIAIMSReader failed to get unitcell dimensions",
+            rtol=0,
+            atol=1.5 * 10 ** (-self.prec),
+            err_msg="FHIAIMSReader failed to get unitcell dimensions",
         )
 
     def test_n_atoms(self, ref, universe):
@@ -147,11 +148,12 @@ class TestFHIAIMSReader(object):
 
     def test_fhiaims_positions(self, ref, universe):
         # first particle
-        assert_almost_equal(
+        assert_allclose(
             ref.pos_atom1,
             universe.atoms.positions[0],
-            self.prec,
-            "FHIAIMSReader failed to read coordinates properly",
+            rtol=0,
+            atol=1.5 * 10 ** (-self.prec),
+            err_msg="FHIAIMSReader failed to read coordinates properly",
         )
 
     def test_n_frames(self, ref, universe):
@@ -205,11 +207,12 @@ class TestFHIAIMSReader(object):
 
     def test_good_input_with_velocity(self, good_input_with_velocity):
         u = mda.Universe(good_input_with_velocity, format="FHIAIMS")
-        assert_almost_equal(
+        assert_allclose(
             u.atoms.velocities[0],
             np.asarray([0.1, 0.1, 0.1]),
-            self.prec,
-            "FHIAIMSReader failed to read velocities properly",
+            rtol=0,
+            atol=1.5 * 10 ** (-self.prec),
+            err_msg="FHIAIMSReader failed to read velocities properly",
         )
 
     def test_mixed_units(
@@ -219,11 +222,13 @@ class TestFHIAIMSReader(object):
         u_mixed = mda.Universe(good_input_mixed_units, format="FHIAIMS")
         print(u_natural.atoms.positions)
         print(u_mixed.atoms.positions)
-        assert_almost_equal(
+        assert_allclose(
             u_natural.atoms.positions,
             u_mixed.atoms.positions,
-            self.prec,
-            "FHIAIMSReader failed to read positions in lattice units properly",
+            rtol=0,
+            atol=1.5 * 10 ** (-self.prec),
+            err_msg="FHIAIMSReader failed to read positions "
+            "in lattice units properly",
         )
 
 
@@ -243,10 +248,11 @@ class TestFHIAIMSWriter(BaseWriterTest):
         """Test writing from a single frame FHIAIMS file to a FHIAIMS file."""
         universe.atoms.write(outfile)
         u = mda.Universe(FHIAIMS, outfile)
-        assert_almost_equal(
+        assert_allclose(
             u.atoms.positions,
             universe.atoms.positions,
-            self.prec,
+            rtol=0,
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="Writing FHIAIMS file with FHIAIMSWriter "
             "does not reproduce original coordinates",
         )
@@ -256,10 +262,11 @@ class TestFHIAIMSWriter(BaseWriterTest):
         universe_in = mda.Universe(good_input_with_velocity, format="FHIAIMS")
         universe_in.atoms.write(outfile)
         u = mda.Universe(outfile)
-        assert_almost_equal(
+        assert_allclose(
             u.atoms.velocities,
             universe_in.atoms.velocities,
-            self.prec,
+            rtol=0,
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="Writing FHIAIMS file with FHIAIMSWriter "
             "does not reproduce original velocities",
         )
@@ -283,10 +290,11 @@ class TestFHIAIMSWriter(BaseWriterTest):
                     "H"
                 ), "Line written incorrectly with FHIAIMSWriter"
                 line = np.asarray(line.split()[1:-1], dtype=np.float32)
-                assert_almost_equal(
+                assert_allclose(
                     line,
                     [0.1, 0.2, 0.3],
-                    self.prec,
+                    rtol=0,
+                    atol=1.5 * 10 ** (-self.prec),
                     err_msg="Writing FHIAIMS file with FHIAIMSWriter "
                     "does not reproduce original positions",
                 )
