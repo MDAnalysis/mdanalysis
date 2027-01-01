@@ -244,6 +244,13 @@ class GNMAnalysis(AnalysisBase):
     ----------
     times : numpy.ndarray
             simulation times used in analysis
+    results.times : numpy.ndarray
+            simulation times used in analysis
+
+            .. deprecated:: 2.12.0
+                This attribute will be removed in version 3.0.0.
+                Use `times` instead.
+
     results.eigenvalues : numpy.ndarray
             calculated eigenvalues
     results.eigenvectors : numpy.ndarray
@@ -277,15 +284,15 @@ class GNMAnalysis(AnalysisBase):
        shape. It now correctly use ``np.vstack`` for reducing the eigenvectors
        from multiple workers.
 
-    .. deprecated:: 2.12.0
-       Use the analysis `times` attribute instead of `results.times`.
-       The latter will be removed in version 3.0.0.
-
     .. versionchanged:: 2.12.0
        Changed matrix computation to use ``self_capped_distance`` for proper
        handling of periodic boundary conditions. Changed eigendecomposition to
        use ``np.linalg.eigh`` rather than ``np.linalg.svd``. The signs of
        ``results.eigenvectors`` now follow a deterministic convention.
+
+    .. deprecated:: 2.12.0
+       Use the analysis `times` attribute instead of `results.times`.
+       The latter will be removed in version 3.0.0.
     """
 
     _analysis_algorithm_is_parallelizable = True
@@ -451,6 +458,13 @@ class closeContactGNMAnalysis(GNMAnalysis):
     ----------
     times : numpy.ndarray
             simulation times used in analysis
+    results.times : numpy.ndarray
+            simulation times used in analysis
+
+            .. deprecated:: 2.12.0
+                This attribute will be removed in version 3.0.0.
+                Use `times` instead.
+
     results.eigenvalues : numpy.ndarray
             calculated eigenvalues
     results.eigenvectors : numpy.ndarray
@@ -480,15 +494,15 @@ class closeContactGNMAnalysis(GNMAnalysis):
        store results as attributes ``times``, ``eigenvalues`` and
        ``eigenvectors`` of the `results` attribute.
 
-    .. deprecated:: 2.12.0
-       Use the analysis `times` attribute instead of `results.times`.
-       The latter will be removed in version 3.0.0.
-
     .. versionchanged:: 2.12.0
        Changed matrix computation to use ``self_capped_distance`` for proper
        handling of periodic boundary conditions. Changed eigendecomposition to
        use ``np.linalg.eigh`` rather than ``np.linalg.svd`` which may impact
        the signs of eigenvectors.
+
+    .. deprecated:: 2.12.0
+       Use the analysis `times` attribute instead of `results.times`.
+       The latter will be removed in version 3.0.0.
     """
 
     def __init__(

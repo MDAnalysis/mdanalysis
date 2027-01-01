@@ -975,8 +975,22 @@ class AnalysisFromFunction(AnalysisBase):
     ----------
     frames : numpy.ndarray
             simulation frames used in analysis
+    results.frames : numpy.ndarray
+            simulation frames used in analysis
+
+            .. deprecated:: 2.12.0
+                This attribute will be removed in version 3.0.0.
+                Use `frames` instead.
+
     times : numpy.ndarray
             simulation times used in analysis
+    results.times : numpy.ndarray
+            simulation times used in analysis
+
+            .. deprecated:: 2.12.0
+                This attribute will be removed in version 3.0.0.
+                Use `times` instead.
+
     results.timeseries : numpy.ndarray
             Results for each frame of the wrapped function,
             stored after call to :meth:`AnalysisFromFunction.run`.
@@ -1081,8 +1095,22 @@ def analysis_class(function):
     ----------
     frames : numpy.ndarray
             simulation frames used in analysis
+    results.frames : numpy.ndarray
+            simulation frames used in analysis
+
+            .. deprecated:: 2.12.0
+                This attribute will be removed in version 3.0.0.
+                Use `frames` instead.
+
     times : numpy.ndarray
             simulation times used in analysis
+    results.times : numpy.ndarray
+            simulation times used in analysis
+
+            .. deprecated:: 2.12.0
+                This attribute will be removed in version 3.0.0.
+                Use `times` instead.
+
     results.timeseries : numpy.ndarray
             Results for each frame of the wrapped function,
             stored after call to :meth:`AnalysisFromFunction.run`.
@@ -1115,12 +1143,13 @@ def analysis_class(function):
         print(rot.results.timeseries)
 
 
-    .. deprecated:: 2.12.0
-        Use the analysis attributes `frames` and `times` instead of
-        `results.frames` and `results.times`.
-
     .. versionchanged:: 2.0.0
         Former :attr:`results` are now stored as :attr:`results.timeseries`
+
+    .. deprecated:: 2.12.0
+        Use the analysis attributes `frames` and `times` instead of
+        `results.frames` and `results.times`. The latter will be removed
+        in version 3.0.0.
     """
 
     class WrapperClass(AnalysisFromFunction):
