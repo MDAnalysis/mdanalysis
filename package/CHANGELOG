@@ -16,12 +16,16 @@ The rules for this file:
 -------------------------------------------------------------------------------
 ??/??/?? IAlibay, sumitsaraswat362, BradyAJohnston, carlosvega, erikfransson,
          orbeckst, jberg5, jpkrowe, javin1106, thebhavye, tanmaysainighy,
-         srikarjy, amruthesht, RMeli, Athul-205
+         srikarjy, amruthesht, RMeli, Athul-205, Siddhant Prasad
 
 
  * 2.12.0
 
 Fixes
+ * `AtomGroup.moment_of_inertia` no longer raises a `ValueError` when
+   `compound` is set to anything other than "group" and the method is called
+   on an `AtomGroup`; the centres of mass of the compounds are now weighted by
+   the mass of each compound (Issue #5668).
  * Fixed residue indexing in `closeContactGNMAnalysis` for non-contiguous
    residue selections, ensuring that the Kirchhoff matrix uses local indices
    for selected residues (Issue #5627).
@@ -54,6 +58,10 @@ Fixes
    docstrings (Issue #5575).
 
 Enhancements
+ * `AtomGroup.radius_of_gyration` now accepts `compound` and `unwrap`, so a
+   radius of gyration can be computed per residue, segment, molecule or
+   fragment. Unknown keyword arguments are no longer silently ignored
+   (Issue #5668).
  * DSSP finds the hydrogens of all residues with one selection instead of
    one per residue, so constructing DSSP is 30-50x faster, and fills in
    hydrogen positions without a loop over residues for
