@@ -16,11 +16,15 @@ The rules for this file:
 -------------------------------------------------------------------------------
 ??/??/?? IAlibay, sumitsaraswat362, BradyAJohnston, carlosvega, erikfransson,
          orbeckst, jberg5, jpkrowe, javin1106, thebhavye, tanmaysainighy,
-         srikarjy, amruthesht, RMeli
+         srikarjy, amruthesht, RMeli, Athul-205
+
 
  * 2.12.0
 
 Fixes
+ * Fixed residue indexing in `closeContactGNMAnalysis` for non-contiguous
+   residue selections, ensuring that the Kirchhoff matrix uses local indices
+   for selected residues (Issue #5627).
  * Updated tests that still used `numpy.testing.assert_almost_equal` and
    `numpy.testing.assert_array_almost_equal` to use
    `numpy.testing.assert_allclose` (for arrays) or `pytest.approx` (for
