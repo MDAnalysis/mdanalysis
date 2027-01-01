@@ -932,6 +932,30 @@ class AnalysisBase(object):
         return ResultsGroup(lookup=None)
 
 
+class _ResultsWithDeprecatedFramesTimes(Results):
+    """Results that warn when legacy frame or time entries are read."""
+
+    def _warn_deprecated(self, key):
+        warnings.warn(
+            f"`results.{key}` is deprecated and will be removed in "
+            f"version 3.0.0. Please use the analysis `{key}` attribute "
+            "instead.",
+            DeprecationWarning,
+            stacklevel=3,
+        )
+
+    def __getitem__(self, key):
+        if key in ("frames", "times") and key in self.data:
+            self._warn_deprecated(key)
+        return super().__getitem__(key)
+
+    def __getattr__(self, attr):
+        if attr in ("frames", "times") and attr in self.data:
+            self._warn_deprecated(attr)
+            return self.data[attr]
+        return super().__getattr__(attr)
+
+
 class AnalysisFromFunction(AnalysisBase):
     r"""Create an :class:`AnalysisBase` from a function working on AtomGroups
 
@@ -949,10 +973,24 @@ class AnalysisFromFunction(AnalysisBase):
 
     Attributes
     ----------
+    frames : numpy.ndarray
+            simulation frames used in analysis
     results.frames : numpy.ndarray
             simulation frames used in analysis
+
+            .. deprecated:: 2.12.0
+                This attribute will be removed in version 3.0.0.
+                Use `frames` instead.
+
+    times : numpy.ndarray
+            simulation times used in analysis
     results.times : numpy.ndarray
             simulation times used in analysis
+
+            .. deprecated:: 2.12.0
+                This attribute will be removed in version 3.0.0.
+                Use `times` instead.
+
     results.timeseries : numpy.ndarray
             Results for each frame of the wrapped function,
             stored after call to :meth:`AnalysisFromFunction.run`.
@@ -985,6 +1023,11 @@ class AnalysisFromFunction(AnalysisBase):
     .. versionchanged:: 2.8.0
         Added :meth:`get_supported_backends()`, introducing 'serial', 'multiprocessing'
         and 'dask' backends.
+
+    .. deprecated:: 2.12.0
+        Use the analysis attributes `frames` and `times` instead of
+        `results.frames` and `results.times`. The latter will be removed
+        in version 3.0.0.
     """
 
     _analysis_algorithm_is_parallelizable = True
@@ -1018,6 +1061,9 @@ class AnalysisFromFunction(AnalysisBase):
         super(AnalysisFromFunction, self).__init__(trajectory)
 
     def _prepare(self):
+        # A previous run may have left legacy entries in the results.
+        self.results.data.pop("frames", None)
+        self.results.data.pop("times", None)
         self.results.timeseries = []
 
     def _get_aggregator(self):
@@ -1029,6 +1075,8 @@ class AnalysisFromFunction(AnalysisBase):
         )
 
     def _conclude(self):
+        if not isinstance(self.results, _ResultsWithDeprecatedFramesTimes):
+            self.results = _ResultsWithDeprecatedFramesTimes(self.results.data)
         self.results.frames = self.frames
         self.results.times = self.times
         self.results.timeseries = np.asarray(self.results.timeseries)
@@ -1045,10 +1093,24 @@ def analysis_class(function):
 
     Attributes
     ----------
+    frames : numpy.ndarray
+            simulation frames used in analysis
     results.frames : numpy.ndarray
             simulation frames used in analysis
+
+            .. deprecated:: 2.12.0
+                This attribute will be removed in version 3.0.0.
+                Use `frames` instead.
+
+    times : numpy.ndarray
+            simulation times used in analysis
     results.times : numpy.ndarray
             simulation times used in analysis
+
+            .. deprecated:: 2.12.0
+                This attribute will be removed in version 3.0.0.
+                Use `times` instead.
+
     results.timeseries : numpy.ndarray
             Results for each frame of the wrapped function,
             stored after call to :meth:`AnalysisFromFunction.run`.
@@ -1083,6 +1145,11 @@ def analysis_class(function):
 
     .. versionchanged:: 2.0.0
         Former :attr:`results` are now stored as :attr:`results.timeseries`
+
+    .. deprecated:: 2.12.0
+        Use the analysis attributes `frames` and `times` instead of
+        `results.frames` and `results.times`. The latter will be removed
+        in version 3.0.0.
     """
 
     class WrapperClass(AnalysisFromFunction):

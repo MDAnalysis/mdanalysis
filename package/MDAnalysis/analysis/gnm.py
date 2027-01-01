@@ -92,7 +92,7 @@ import warnings
 
 import numpy as np
 
-from .base import AnalysisBase, ResultsGroup
+from .base import AnalysisBase, ResultsGroup, _ResultsWithDeprecatedFramesTimes
 from ..lib import distances
 from ..lib.util import deprecate
 
@@ -242,8 +242,15 @@ class GNMAnalysis(AnalysisBase):
 
     Attributes
     ----------
+    times : numpy.ndarray
+            simulation times used in analysis
     results.times : numpy.ndarray
             simulation times used in analysis
+
+            .. deprecated:: 2.12.0
+                This attribute will be removed in version 3.0.0.
+                Use `times` instead.
+
     results.eigenvalues : numpy.ndarray
             calculated eigenvalues
     results.eigenvectors : numpy.ndarray
@@ -282,6 +289,10 @@ class GNMAnalysis(AnalysisBase):
        handling of periodic boundary conditions. Changed eigendecomposition to
        use ``np.linalg.eigh`` rather than ``np.linalg.svd``. The signs of
        ``results.eigenvectors`` now follow a deterministic convention.
+
+    .. deprecated:: 2.12.0
+       Use the analysis `times` attribute instead of `results.times`.
+       The latter will be removed in version 3.0.0.
     """
 
     _analysis_algorithm_is_parallelizable = True
@@ -398,7 +409,14 @@ class GNMAnalysis(AnalysisBase):
             counter=self._ts.frame,
         )
 
+    def _prepare(self):
+        self.results.data.pop("times", None)
+        self.results.eigenvalues = []
+        self.results.eigenvectors = []
+
     def _conclude(self):
+        if not isinstance(self.results, _ResultsWithDeprecatedFramesTimes):
+            self.results = _ResultsWithDeprecatedFramesTimes(self.results.data)
         self.results.times = self.times
         self.results.eigenvalues = np.asarray(self.results.eigenvalues)
         self.results.eigenvectors = np.asarray(self.results.eigenvectors)
@@ -408,7 +426,6 @@ class GNMAnalysis(AnalysisBase):
             lookup={
                 "eigenvectors": ResultsGroup.ndarray_vstack,
                 "eigenvalues": ResultsGroup.ndarray_hstack,
-                "times": ResultsGroup.ndarray_hstack,
             }
         )
 
@@ -439,8 +456,15 @@ class closeContactGNMAnalysis(GNMAnalysis):
 
     Attributes
     ----------
+    times : numpy.ndarray
+            simulation times used in analysis
     results.times : numpy.ndarray
             simulation times used in analysis
+
+            .. deprecated:: 2.12.0
+                This attribute will be removed in version 3.0.0.
+                Use `times` instead.
+
     results.eigenvalues : numpy.ndarray
             calculated eigenvalues
     results.eigenvectors : numpy.ndarray
@@ -475,6 +499,10 @@ class closeContactGNMAnalysis(GNMAnalysis):
        handling of periodic boundary conditions. Changed eigendecomposition to
        use ``np.linalg.eigh`` rather than ``np.linalg.svd`` which may impact
        the signs of eigenvectors.
+
+    .. deprecated:: 2.12.0
+       Use the analysis `times` attribute instead of `results.times`.
+       The latter will be removed in version 3.0.0.
     """
 
     def __init__(
