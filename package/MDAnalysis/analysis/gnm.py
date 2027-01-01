@@ -92,7 +92,7 @@ import warnings
 
 import numpy as np
 
-from .base import AnalysisBase, ResultsGroup
+from .base import AnalysisBase, ResultsGroup, _ResultsWithDeprecatedFramesTimes
 from ..lib import distances
 from ..lib.util import deprecate
 
@@ -242,7 +242,7 @@ class GNMAnalysis(AnalysisBase):
 
     Attributes
     ----------
-    results.times : numpy.ndarray
+    times : numpy.ndarray
             simulation times used in analysis
     results.eigenvalues : numpy.ndarray
             calculated eigenvalues
@@ -276,6 +276,10 @@ class GNMAnalysis(AnalysisBase):
        ``results.eigenvectors`` would silently return an array of the wrong
        shape. It now correctly use ``np.vstack`` for reducing the eigenvectors
        from multiple workers.
+
+    .. deprecated:: 2.12.0
+       Use the analysis `times` attribute instead of `results.times`.
+       The latter will be removed in version 3.0.0.
 
     .. versionchanged:: 2.12.0
        Changed matrix computation to use ``self_capped_distance`` for proper
@@ -398,7 +402,14 @@ class GNMAnalysis(AnalysisBase):
             counter=self._ts.frame,
         )
 
+    def _prepare(self):
+        self.results.data.pop("times", None)
+        self.results.eigenvalues = []
+        self.results.eigenvectors = []
+
     def _conclude(self):
+        if not isinstance(self.results, _ResultsWithDeprecatedFramesTimes):
+            self.results = _ResultsWithDeprecatedFramesTimes(self.results.data)
         self.results.times = self.times
         self.results.eigenvalues = np.asarray(self.results.eigenvalues)
         self.results.eigenvectors = np.asarray(self.results.eigenvectors)
@@ -408,7 +419,6 @@ class GNMAnalysis(AnalysisBase):
             lookup={
                 "eigenvectors": ResultsGroup.ndarray_vstack,
                 "eigenvalues": ResultsGroup.ndarray_hstack,
-                "times": ResultsGroup.ndarray_hstack,
             }
         )
 
@@ -439,7 +449,7 @@ class closeContactGNMAnalysis(GNMAnalysis):
 
     Attributes
     ----------
-    results.times : numpy.ndarray
+    times : numpy.ndarray
             simulation times used in analysis
     results.eigenvalues : numpy.ndarray
             calculated eigenvalues
@@ -469,6 +479,10 @@ class closeContactGNMAnalysis(GNMAnalysis):
        Use :class:`~MDAnalysis.analysis.AnalysisBase` as parent class and
        store results as attributes ``times``, ``eigenvalues`` and
        ``eigenvectors`` of the `results` attribute.
+
+    .. deprecated:: 2.12.0
+       Use the analysis `times` attribute instead of `results.times`.
+       The latter will be removed in version 3.0.0.
 
     .. versionchanged:: 2.12.0
        Changed matrix computation to use ``self_capped_distance`` for proper

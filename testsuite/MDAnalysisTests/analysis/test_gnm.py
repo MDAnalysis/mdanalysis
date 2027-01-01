@@ -21,6 +21,7 @@
 # J. Comput. Chem. 32 (2011), 2319--2327, doi:10.1002/jcc.21787
 #
 import os
+import pickle
 from unittest.mock import patch
 
 import MDAnalysis as mda
@@ -41,11 +42,8 @@ def test_gnm(universe, tmpdir, client_GNMAnalysis):
     output = os.path.join(str(tmpdir), "output.txt")
     gnm = mda.analysis.gnm.GNMAnalysis(universe, ReportVector=output)
     gnm.run(**client_GNMAnalysis)
-    result = gnm.results
-    assert len(result.times) == 10
-    assert_allclose(
-        gnm.results.times, np.arange(0, 1000, 100), atol=1e-3, rtol=0
-    )
+    assert len(gnm.times) == 10
+    assert_allclose(gnm.times, np.arange(0, 1000, 100), atol=1e-3, rtol=0)
     assert_allclose(
         gnm.results.eigenvalues,
         [
@@ -85,11 +83,8 @@ def test_gnm(universe, tmpdir, client_GNMAnalysis):
 def test_gnm_run_step(universe, client_GNMAnalysis):
     gnm = mda.analysis.gnm.GNMAnalysis(universe)
     gnm.run(step=3, **client_GNMAnalysis)
-    result = gnm.results
-    assert len(result.times) == 4
-    assert_allclose(
-        gnm.results.times, np.arange(0, 1200, 300), atol=1e-3, rtol=0
-    )
+    assert len(gnm.times) == 4
+    assert_allclose(gnm.times, np.arange(0, 1200, 300), atol=1e-3, rtol=0)
     assert_allclose(
         gnm.results.eigenvalues,
         [0.05990798, 0.0593188, 0.05453536, 0.05647775],
@@ -136,9 +131,8 @@ def test_gnm_eigh_fail(universe):
 def test_closeContactGNMAnalysis(universe, client_GNMAnalysis):
     gnm = mda.analysis.gnm.closeContactGNMAnalysis(universe, weights="size")
     gnm.run(stop=2, **client_GNMAnalysis)
-    result = gnm.results
-    assert len(result.times) == 2
-    assert_allclose(gnm.results.times, (0, 100), atol=1e-3, rtol=0)
+    assert len(gnm.times) == 2
+    assert_allclose(gnm.times, (0, 100), atol=1e-3, rtol=0)
     assert_allclose(
         gnm.results.eigenvalues, [0.16054622, 0.15340213], atol=1e-3, rtol=0
     )
@@ -184,9 +178,8 @@ def test_closeContactGNMAnalysis(universe, client_GNMAnalysis):
 def test_closeContactGNMAnalysis_weights_None(universe, client_GNMAnalysis):
     gnm = mda.analysis.gnm.closeContactGNMAnalysis(universe, weights=None)
     gnm.run(stop=2, **client_GNMAnalysis)
-    result = gnm.results
-    assert len(result.times) == 2
-    assert_allclose(gnm.results.times, (0, 100), atol=1e-3, rtol=0)
+    assert len(gnm.times) == 2
+    assert_allclose(gnm.times, (0, 100), atol=1e-3, rtol=0)
     assert_allclose(
         gnm.results.eigenvalues, [2.56953809, 2.45837054], atol=1e-3, rtol=0
     )
@@ -232,9 +225,8 @@ def test_closeContactGNMAnalysis_select_CA(universe, client_GNMAnalysis):
         universe, "name CA", weights=None
     )
     gnm.run(stop=2, **client_GNMAnalysis)
-    result = gnm.results
-    assert len(result.times) == 2
-    assert_allclose(gnm.results.times, (0, 100), atol=1e-3, rtol=0)
+    assert len(gnm.times) == 2
+    assert_allclose(gnm.times, (0, 100), atol=1e-3, rtol=0)
     # without Issue #4924 fix, eigenvalues are [3.20010632e-16, 4.27574601e-16]
     # but use big totolerance to make sure PASS in each platform
     assert_allclose(
@@ -301,3 +293,22 @@ def test_closeContactGNMAnalysis_subset_resindices():
         atol=1e-3,
         rtol=0,
     )
+
+
+@pytest.mark.parametrize(
+    "analysis_class",
+    [
+        mda.analysis.gnm.GNMAnalysis,
+        mda.analysis.gnm.closeContactGNMAnalysis,
+    ],
+)
+def test_gnm_legacy_times(universe, client_GNMAnalysis, analysis_class):
+    analysis = analysis_class(universe)
+    analysis.run(stop=3, **client_GNMAnalysis)
+    results = pickle.loads(pickle.dumps(analysis.results))
+    with pytest.warns(DeprecationWarning, match="results.times"):
+        assert_allclose(results.times, analysis.times)
+    with pytest.warns(DeprecationWarning, match="results.times"):
+        assert_allclose(results["times"], analysis.times)
+    analysis.run(stop=2, **client_GNMAnalysis)
+    assert len(analysis.times) == 2

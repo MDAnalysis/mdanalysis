@@ -639,8 +639,12 @@ def test_AnalysisFromFunction(
     assert np.size(timeseries, 0) == nframes
 
     for ana in (ana1, ana2, ana3):
-        assert_equal(frames, ana.results.frames)
-        assert_equal(times, ana.results.times)
+        assert_equal(frames, ana.frames)
+        assert_equal(times, ana.times)
+        with pytest.warns(DeprecationWarning, match="results.frames"):
+            assert_equal(frames, ana.results.frames)
+        with pytest.warns(DeprecationWarning, match="results.times"):
+            assert_equal(times, ana.results["times"])
         assert_equal(timeseries, ana.results.timeseries)
 
 
@@ -695,3 +699,19 @@ def test_analysis_class_decorator():
 
     with no_deprecated_call():
         d = Distances(u.atoms[:10], u.atoms[10:20]).run()
+
+
+def test_function_legacy_results_pickle(u, client_AnalysisFromFunction):
+    analysis = base.AnalysisFromFunction(simple_function, u.atoms)
+    with no_deprecated_call():
+        analysis.run(stop=4, **client_AnalysisFromFunction)
+    restored = pickle.loads(pickle.dumps(analysis))
+    assert_equal(restored.frames, analysis.frames)
+    assert_equal(restored.times, analysis.times)
+    with pytest.warns(DeprecationWarning, match="results.frames"):
+        assert_equal(restored.results["frames"], restored.frames)
+    with pytest.warns(DeprecationWarning, match="results.times"):
+        assert_equal(restored.results.times, restored.times)
+    with no_deprecated_call():
+        restored.run(stop=3, **client_AnalysisFromFunction)
+    assert len(restored.frames) == 3
