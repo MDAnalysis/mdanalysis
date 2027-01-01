@@ -2158,8 +2158,12 @@ class GroupBase(_MutableBase):
 
             from MDAnalysis.tests.datafiles import PSF, DCD
             import MDAnalysis as mda
+            import numpy as np
+            if np.__version__.startswith("2"):
+                np.set_printoptions(legacy="1.25")
             u = mda.Universe(PSF, DCD)
             ag = u.atoms
+
 
         .. doctest:: GroupBase.groupby
            :options: +NORMALIZE_WHITESPACE
