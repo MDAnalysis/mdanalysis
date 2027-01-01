@@ -1957,7 +1957,7 @@ def static_variables(**kwargs):
     >>> @static_variables(msg='foo calls', calls=0)
     ... def foo():
     ...     foo.calls += 1
-    ...     print("{}: {}".format(foo.msg, foo.calls))
+    ...     print(f"{foo.msg}: {foo.calls}")
     ...
     >>> foo()
     foo calls: 1

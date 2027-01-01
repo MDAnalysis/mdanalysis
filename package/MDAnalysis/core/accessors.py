@@ -40,7 +40,7 @@ Example
     ...     def __call__(self, *args):
     ...         print(self.person.name, "says", *args)
     ...     def whoami(self):
-    ...         print("I am %s" % self.person.name)
+    ...         print(f"I am {self.person.name}")
     ...
     >>> class Person:
     ...     def __init__(self, name):
