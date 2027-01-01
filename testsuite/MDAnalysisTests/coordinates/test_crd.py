@@ -22,6 +22,7 @@
 #
 from collections import OrderedDict
 
+import numpy as np
 import pytest
 from numpy.testing import assert_equal, assert_allclose
 
@@ -100,6 +101,36 @@ class TestCRDWriter(object):
         assert_allclose(
             cog1, cog2, rtol=1e-6, atol=0
         ), "Same centroid expected for both CRD formats"
+
+    def test_write_EXT_large_coordinates(self, outfile):
+        # Regression test for extended CRD coordinate slice offset (line[40:100])
+        u = mda.Universe.empty(
+            2,
+            n_residues=2,
+            atom_resindex=[0, 1],
+            residue_segindex=[0, 0],
+            trajectory=True,
+        )
+        u.add_TopologyAttr("names", ["CA", "CB"])
+        u.add_TopologyAttr("types", ["C", "C"])
+        u.add_TopologyAttr("resnames", ["ALA", "GLY"])
+        u.add_TopologyAttr("resids", [1, 2])
+        u.add_TopologyAttr("segids", ["A"])
+        u.add_TopologyAttr("tempfactors", [0.0, 0.0])
+
+        expected = np.array(
+            [
+                [-5000.0, 10000.0, -99999.1234],
+                [10000.0, -5000.0, 123456.789],
+            ],
+            dtype=np.float32,
+        )
+        u.atoms.positions = expected
+
+        u.atoms.write(outfile, extended=True)
+        u2 = mda.Universe(outfile)
+
+        assert_allclose(u2.atoms.positions, expected, rtol=1e-6, atol=1e-4)
 
 
 class TestCRDWriterMissingAttrs(object):
