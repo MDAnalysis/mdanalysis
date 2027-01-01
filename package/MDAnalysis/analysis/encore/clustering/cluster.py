@@ -197,9 +197,7 @@ def cluster(
             raise ValueError(
                 "Dimensions of provided list of distance matrices "
                 "does not match that of provided list of "
-                "ensembles: {0} vs {1}".format(
-                    len(distance_matrix), len(merged_ensembles)
-                )
+                f"ensembles: {len(distance_matrix)} vs {len(merged_ensembles)}"
             )
 
     else:

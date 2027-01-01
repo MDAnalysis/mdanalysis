@@ -131,7 +131,7 @@ def wc_pair(universe, i, bp, seg1="SYSTEM", seg2="SYSTEM"):
 
     .. versionadded:: 0.7.6
     """
-    if universe.select_atoms(" resid {0!s} ".format(i)).resnames[0] in [
+    if universe.select_atoms(f" resid {i!s} ").resnames[0] in [
         "DC",
         "DT",
         "U",
@@ -142,7 +142,7 @@ def wc_pair(universe, i, bp, seg1="SYSTEM", seg2="SYSTEM"):
         "URA",
     ]:
         a1, a2 = "N3", "N1"
-    if universe.select_atoms(" resid {0!s} ".format(i)).resnames[0] in [
+    if universe.select_atoms(f" resid {i!s} ").resnames[0] in [
         "DG",
         "DA",
         "A",
@@ -152,10 +152,8 @@ def wc_pair(universe, i, bp, seg1="SYSTEM", seg2="SYSTEM"):
     ]:
         a1, a2 = "N1", "N3"
     wc_dist = universe.select_atoms(
-        "(segid {0!s} and resid {1!s} and name {2!s}) "
-        "or (segid {3!s} and resid {4!s} and name {5!s}) ".format(
-            seg1, i, a1, seg2, bp, a2
-        )
+        f"(segid {seg1!s} and resid {i!s} and name {a1!s}) "
+        f"or (segid {seg2!s} and resid {bp!s} and name {a2!s}) "
     )
     wc = mdamath.norm(wc_dist[0].position - wc_dist[1].position)
     return wc
@@ -192,7 +190,7 @@ def minor_pair(universe, i, bp, seg1="SYSTEM", seg2="SYSTEM"):
 
     .. versionadded:: 0.7.6
     """
-    if universe.select_atoms(" resid {0!s} ".format(i)).resnames[0] in [
+    if universe.select_atoms(f" resid {i!s} ").resnames[0] in [
         "DC",
         "DT",
         "U",
@@ -203,7 +201,7 @@ def minor_pair(universe, i, bp, seg1="SYSTEM", seg2="SYSTEM"):
         "URA",
     ]:
         a1, a2 = "O2", "C2"
-    if universe.select_atoms(" resid {0!s} ".format(i)).resnames[0] in [
+    if universe.select_atoms(f" resid {i!s} ").resnames[0] in [
         "DG",
         "DA",
         "A",
@@ -213,10 +211,8 @@ def minor_pair(universe, i, bp, seg1="SYSTEM", seg2="SYSTEM"):
     ]:
         a1, a2 = "C2", "O2"
     c2o2_dist = universe.select_atoms(
-        "(segid {0!s} and resid {1!s} and name {2!s}) "
-        "or (segid {3!s} and resid {4!s} and name {5!s})".format(
-            seg1, i, a1, seg2, bp, a2
-        )
+        f"(segid {seg1!s} and resid {i!s} and name {a1!s}) "
+        f"or (segid {seg2!s} and resid {bp!s} and name {a2!s})"
     )
     c2o2 = mdamath.norm(c2o2_dist[0].position - c2o2_dist[1].position)
     return c2o2
@@ -254,7 +250,7 @@ def major_pair(universe, i, bp, seg1="SYSTEM", seg2="SYSTEM"):
 
     .. versionadded:: 0.7.6
     """
-    if universe.select_atoms(" resid {0!s} ".format(i)).resnames[0] in [
+    if universe.select_atoms(f" resid {i!s} ").resnames[0] in [
         "DC",
         "DG",
         "C",
@@ -262,7 +258,7 @@ def major_pair(universe, i, bp, seg1="SYSTEM", seg2="SYSTEM"):
         "CYT",
         "GUA",
     ]:
-        if universe.select_atoms(" resid {0!s} ".format(i)).resnames[0] in [
+        if universe.select_atoms(f" resid {i!s} ").resnames[0] in [
             "DC",
             "C",
             "CYT",
@@ -270,7 +266,7 @@ def major_pair(universe, i, bp, seg1="SYSTEM", seg2="SYSTEM"):
             a1, a2 = "N4", "O6"
         else:
             a1, a2 = "O6", "N4"
-    if universe.select_atoms(" resid {0!s} ".format(i)).resnames[0] in [
+    if universe.select_atoms(f" resid {i!s} ").resnames[0] in [
         "DT",
         "DA",
         "A",
@@ -280,7 +276,7 @@ def major_pair(universe, i, bp, seg1="SYSTEM", seg2="SYSTEM"):
         "THY",
         "URA",
     ]:
-        if universe.select_atoms(" resid {0!s} ".format(i)).resnames[0] in [
+        if universe.select_atoms(f" resid {i!s} ").resnames[0] in [
             "DT",
             "T",
             "THY",
@@ -291,10 +287,8 @@ def major_pair(universe, i, bp, seg1="SYSTEM", seg2="SYSTEM"):
         else:
             a1, a2 = "N6", "O4"
     no_dist = universe.select_atoms(
-        "(segid {0!s} and resid {1!s} and name {2!s}) "
-        "or (segid {3!s} and resid {4!s} and name {5!s}) ".format(
-            seg1, i, a1, seg2, bp, a2
-        )
+        f"(segid {seg1!s} and resid {i!s} and name {a1!s}) "
+        f"or (segid {seg2!s} and resid {bp!s} and name {a2!s}) "
     )
     major = mdamath.norm(no_dist[0].position - no_dist[1].position)
     return major
@@ -323,11 +317,11 @@ def phase_cp(universe, seg, i):
 
     .. versionadded:: 0.7.6
     """
-    atom1 = universe.select_atoms(" atom {0!s} {1!s} O4' ".format(seg, i))
-    atom2 = universe.select_atoms(" atom {0!s} {1!s} C1' ".format(seg, i))
-    atom3 = universe.select_atoms(" atom {0!s} {1!s} C2' ".format(seg, i))
-    atom4 = universe.select_atoms(" atom {0!s} {1!s} C3' ".format(seg, i))
-    atom5 = universe.select_atoms(" atom {0!s} {1!s} C4' ".format(seg, i))
+    atom1 = universe.select_atoms(f" atom {seg!s} {i!s} O4' ")
+    atom2 = universe.select_atoms(f" atom {seg!s} {i!s} C1' ")
+    atom3 = universe.select_atoms(f" atom {seg!s} {i!s} C2' ")
+    atom4 = universe.select_atoms(f" atom {seg!s} {i!s} C3' ")
+    atom5 = universe.select_atoms(f" atom {seg!s} {i!s} C4' ")
 
     data1 = atom1.positions
     data2 = atom2.positions
@@ -414,38 +408,38 @@ def phase_as(universe, seg, i):
     .. versionadded:: 0.7.6
     """
     angle1 = universe.select_atoms(
-        " atom {0!s} {1!s} C1' ".format(seg, i),
-        " atom {0!s} {1!s} C2' ".format(seg, i),
-        " atom {0!s} {1!s} C3' ".format(seg, i),
-        " atom {0!s} {1!s} C4' ".format(seg, i),
+        f" atom {seg!s} {i!s} C1' ",
+        f" atom {seg!s} {i!s} C2' ",
+        f" atom {seg!s} {i!s} C3' ",
+        f" atom {seg!s} {i!s} C4' ",
     )
 
     angle2 = universe.select_atoms(
-        " atom {0!s} {1!s} C2' ".format(seg, i),
-        " atom {0!s} {1!s} C3' ".format(seg, i),
-        " atom {0!s} {1!s} C4' ".format(seg, i),
-        " atom {0!s} {1!s} O4' ".format(seg, i),
+        f" atom {seg!s} {i!s} C2' ",
+        f" atom {seg!s} {i!s} C3' ",
+        f" atom {seg!s} {i!s} C4' ",
+        f" atom {seg!s} {i!s} O4' ",
     )
 
     angle3 = universe.select_atoms(
-        " atom {0!s} {1!s} C3' ".format(seg, i),
-        " atom {0!s} {1!s} C4' ".format(seg, i),
-        " atom {0!s} {1!s} O4' ".format(seg, i),
-        " atom {0!s} {1!s} C1' ".format(seg, i),
+        f" atom {seg!s} {i!s} C3' ",
+        f" atom {seg!s} {i!s} C4' ",
+        f" atom {seg!s} {i!s} O4' ",
+        f" atom {seg!s} {i!s} C1' ",
     )
 
     angle4 = universe.select_atoms(
-        " atom {0!s} {1!s} C4' ".format(seg, i),
-        " atom {0!s} {1!s} O4' ".format(seg, i),
-        " atom {0!s} {1!s} C1' ".format(seg, i),
-        " atom {0!s} {1!s} C2' ".format(seg, i),
+        f" atom {seg!s} {i!s} C4' ",
+        f" atom {seg!s} {i!s} O4' ",
+        f" atom {seg!s} {i!s} C1' ",
+        f" atom {seg!s} {i!s} C2' ",
     )
 
     angle5 = universe.select_atoms(
-        " atom {0!s} {1!s} O4' ".format(seg, i),
-        " atom {0!s} {1!s} C1' ".format(seg, i),
-        " atom {0!s} {1!s} C2' ".format(seg, i),
-        " atom {0!s} {1!s} C3' ".format(seg, i),
+        f" atom {seg!s} {i!s} O4' ",
+        f" atom {seg!s} {i!s} C1' ",
+        f" atom {seg!s} {i!s} C2' ",
+        f" atom {seg!s} {i!s} C3' ",
     )
 
     data1 = angle1.dihedral.value()
@@ -512,58 +506,58 @@ def tors(universe, seg, i):
 
     """
     a = universe.select_atoms(
-        " atom {0!s} {1!s} O3' ".format(seg, i - 1),
-        " atom {0!s} {1!s} P  ".format(seg, i),
-        " atom {0!s} {1!s} O5' ".format(seg, i),
-        " atom {0!s} {1!s} C5' ".format(seg, i),
+        f" atom {seg!s} {i - 1!s} O3' ",
+        f" atom {seg!s} {i!s} P  ",
+        f" atom {seg!s} {i!s} O5' ",
+        f" atom {seg!s} {i!s} C5' ",
     )
 
     b = universe.select_atoms(
-        " atom {0!s} {1!s} P    ".format(seg, i),
-        " atom {0!s} {1!s} O5' ".format(seg, i),
-        " atom {0!s} {1!s} C5' ".format(seg, i),
-        " atom {0!s} {1!s} C4' ".format(seg, i),
+        f" atom {seg!s} {i!s} P    ",
+        f" atom {seg!s} {i!s} O5' ",
+        f" atom {seg!s} {i!s} C5' ",
+        f" atom {seg!s} {i!s} C4' ",
     )
 
     g = universe.select_atoms(
-        " atom {0!s} {1!s} O5' ".format(seg, i),
-        " atom {0!s} {1!s} C5' ".format(seg, i),
-        " atom {0!s} {1!s} C4' ".format(seg, i),
-        " atom {0!s} {1!s} C3' ".format(seg, i),
+        f" atom {seg!s} {i!s} O5' ",
+        f" atom {seg!s} {i!s} C5' ",
+        f" atom {seg!s} {i!s} C4' ",
+        f" atom {seg!s} {i!s} C3' ",
     )
 
     d = universe.select_atoms(
-        " atom {0!s} {1!s} C5' ".format(seg, i),
-        " atom {0!s} {1!s} C4' ".format(seg, i),
-        " atom {0!s} {1!s} C3' ".format(seg, i),
-        " atom {0!s} {1!s} O3' ".format(seg, i),
+        f" atom {seg!s} {i!s} C5' ",
+        f" atom {seg!s} {i!s} C4' ",
+        f" atom {seg!s} {i!s} C3' ",
+        f" atom {seg!s} {i!s} O3' ",
     )
 
     e = universe.select_atoms(
-        " atom {0!s} {1!s} C4' ".format(seg, i),
-        " atom {0!s} {1!s} C3' ".format(seg, i),
-        " atom {0!s} {1!s} O3' ".format(seg, i),
-        " atom {0!s} {1!s} P    ".format(seg, i + 1),
+        f" atom {seg!s} {i!s} C4' ",
+        f" atom {seg!s} {i!s} C3' ",
+        f" atom {seg!s} {i!s} O3' ",
+        f" atom {seg!s} {i + 1!s} P    ",
     )
 
     z = universe.select_atoms(
-        " atom {0!s} {1!s} C3' ".format(seg, i),
-        " atom {0!s} {1!s} O3' ".format(seg, i),
-        " atom {0!s} {1!s} P    ".format(seg, i + 1),
-        " atom {0!s} {1!s} O5' ".format(seg, i + 1),
+        f" atom {seg!s} {i!s} C3' ",
+        f" atom {seg!s} {i!s} O3' ",
+        f" atom {seg!s} {i + 1!s} P    ",
+        f" atom {seg!s} {i + 1!s} O5' ",
     )
     c = universe.select_atoms(
-        " atom {0!s} {1!s} O4' ".format(seg, i),
-        " atom {0!s} {1!s} C1' ".format(seg, i),
-        " atom {0!s} {1!s} N9 ".format(seg, i),
-        " atom {0!s} {1!s} C4  ".format(seg, i),
+        f" atom {seg!s} {i!s} O4' ",
+        f" atom {seg!s} {i!s} C1' ",
+        f" atom {seg!s} {i!s} N9 ",
+        f" atom {seg!s} {i!s} C4  ",
     )
     if len(c) < 4:
         c = universe.select_atoms(
-            " atom {0!s} {1!s} O4' ".format(seg, i),
-            " atom {0!s} {1!s} C1' ".format(seg, i),
-            " atom {0!s} {1!s} N1 ".format(seg, i),
-            " atom {0!s} {1!s} C2  ".format(seg, i),
+            f" atom {seg!s} {i!s} O4' ",
+            f" atom {seg!s} {i!s} C1' ",
+            f" atom {seg!s} {i!s} N1 ",
+            f" atom {seg!s} {i!s} C2  ",
         )
 
     alpha = a.dihedral.value() % 360
@@ -600,10 +594,10 @@ def tors_alpha(universe, seg, i):
     .. versionadded:: 0.7.6
     """
     a = universe.select_atoms(
-        " atom {0!s} {1!s} O3' ".format(seg, i - 1),
-        " atom {0!s} {1!s} P  ".format(seg, i),
-        " atom {0!s} {1!s} O5' ".format(seg, i),
-        " atom {0!s} {1!s} C5' ".format(seg, i),
+        f" atom {seg!s} {i - 1!s} O3' ",
+        f" atom {seg!s} {i!s} P  ",
+        f" atom {seg!s} {i!s} O5' ",
+        f" atom {seg!s} {i!s} C5' ",
     )
     alpha = a.dihedral.value() % 360
     return alpha
@@ -632,10 +626,10 @@ def tors_beta(universe, seg, i):
     .. versionadded:: 0.7.6
     """
     b = universe.select_atoms(
-        " atom {0!s} {1!s} P    ".format(seg, i),
-        " atom {0!s} {1!s} O5' ".format(seg, i),
-        " atom {0!s} {1!s} C5' ".format(seg, i),
-        " atom {0!s} {1!s} C4' ".format(seg, i),
+        f" atom {seg!s} {i!s} P    ",
+        f" atom {seg!s} {i!s} O5' ",
+        f" atom {seg!s} {i!s} C5' ",
+        f" atom {seg!s} {i!s} C4' ",
     )
     beta = b.dihedral.value() % 360
     return beta
@@ -664,10 +658,10 @@ def tors_gamma(universe, seg, i):
     .. versionadded:: 0.7.6
     """
     g = universe.select_atoms(
-        " atom {0!s} {1!s} O5' ".format(seg, i),
-        " atom {0!s} {1!s} C5' ".format(seg, i),
-        " atom {0!s} {1!s} C4' ".format(seg, i),
-        " atom {0!s} {1!s} C3' ".format(seg, i),
+        f" atom {seg!s} {i!s} O5' ",
+        f" atom {seg!s} {i!s} C5' ",
+        f" atom {seg!s} {i!s} C4' ",
+        f" atom {seg!s} {i!s} C3' ",
     )
     gamma = g.dihedral.value() % 360
     return gamma
@@ -696,10 +690,10 @@ def tors_delta(universe, seg, i):
     .. versionadded:: 0.7.6
     """
     d = universe.select_atoms(
-        " atom {0!s} {1!s} C5' ".format(seg, i),
-        " atom {0!s} {1!s} C4' ".format(seg, i),
-        " atom {0!s} {1!s} C3' ".format(seg, i),
-        " atom {0!s} {1!s} O3' ".format(seg, i),
+        f" atom {seg!s} {i!s} C5' ",
+        f" atom {seg!s} {i!s} C4' ",
+        f" atom {seg!s} {i!s} C3' ",
+        f" atom {seg!s} {i!s} O3' ",
     )
     delta = d.dihedral.value() % 360
     return delta
@@ -728,10 +722,10 @@ def tors_eps(universe, seg, i):
     .. versionadded:: 0.7.6
     """
     e = universe.select_atoms(
-        " atom {0!s} {1!s} C4' ".format(seg, i),
-        " atom {0!s} {1!s} C3' ".format(seg, i),
-        " atom {0!s} {1!s} O3' ".format(seg, i),
-        " atom {0!s} {1!s} P    ".format(seg, i + 1),
+        f" atom {seg!s} {i!s} C4' ",
+        f" atom {seg!s} {i!s} C3' ",
+        f" atom {seg!s} {i!s} O3' ",
+        f" atom {seg!s} {i + 1!s} P    ",
     )
     epsilon = e.dihedral.value() % 360
     return epsilon
@@ -760,10 +754,10 @@ def tors_zeta(universe, seg, i):
     .. versionadded:: 0.7.6
     """
     z = universe.select_atoms(
-        " atom {0!s} {1!s} C3' ".format(seg, i),
-        " atom {0!s} {1!s} O3' ".format(seg, i),
-        " atom {0!s} {1!s} P    ".format(seg, i + 1),
-        " atom {0!s} {1!s} O5' ".format(seg, i + 1),
+        f" atom {seg!s} {i!s} C3' ",
+        f" atom {seg!s} {i!s} O3' ",
+        f" atom {seg!s} {i + 1!s} P    ",
+        f" atom {seg!s} {i + 1!s} O5' ",
     )
     zeta = z.dihedral.value() % 360
     return zeta
@@ -792,17 +786,17 @@ def tors_chi(universe, seg, i):
     .. versionadded:: 0.7.6
     """
     c = universe.select_atoms(
-        " atom {0!s} {1!s} O4' ".format(seg, i),
-        " atom {0!s} {1!s} C1' ".format(seg, i),
-        " atom {0!s} {1!s} N9 ".format(seg, i),
-        " atom {0!s} {1!s} C4  ".format(seg, i),
+        f" atom {seg!s} {i!s} O4' ",
+        f" atom {seg!s} {i!s} C1' ",
+        f" atom {seg!s} {i!s} N9 ",
+        f" atom {seg!s} {i!s} C4  ",
     )
     if len(c) < 4:
         c = universe.select_atoms(
-            " atom {0!s} {1!s} O4' ".format(seg, i),
-            " atom {0!s} {1!s} C1' ".format(seg, i),
-            " atom {0!s} {1!s} N1 ".format(seg, i),
-            " atom {0!s} {1!s} C2  ".format(seg, i),
+            f" atom {seg!s} {i!s} O4' ",
+            f" atom {seg!s} {i!s} C1' ",
+            f" atom {seg!s} {i!s} N1 ",
+            f" atom {seg!s} {i!s} C2  ",
         )
     chi = c.dihedral.value() % 360
     return chi
@@ -834,10 +828,10 @@ def hydroxyl(universe, seg, i):
 
     """
     h = universe.select_atoms(
-        "atom {0!s} {1!s} C1'".format(seg, i),
-        "atom {0!s} {1!s} C2'".format(seg, i),
-        "atom {0!s} {1!s} O2'".format(seg, i),
-        "atom {0!s} {1!s} H2'".format(seg, i),
+        f"atom {seg!s} {i!s} C1'",
+        f"atom {seg!s} {i!s} C2'",
+        f"atom {seg!s} {i!s} O2'",
+        f"atom {seg!s} {i!s} H2'",
     )
     try:
         hydr = h.dihedral.value() % 360
@@ -888,19 +882,17 @@ def pseudo_dihe_baseflip(
     .. versionadded:: 0.8.0
     """
     bf1 = universe.select_atoms(
-        " ( segid {0!s} and resid {1!s} and nucleicbase ) "
-        "or ( segid {2!s} and resid {3!s} and nucleicbase ) ".format(
-            seg1, bp1, seg2, bp2
-        )
+        f" ( segid {seg1!s} and resid {bp1!s} and nucleicbase ) "
+        f"or ( segid {seg2!s} and resid {bp2!s} and nucleicbase ) "
     )
     bf4 = universe.select_atoms(
-        "(segid {0!s} and resid {1!s} and nucleicbase) ".format(seg3, i)
+        f"(segid {seg3!s} and resid {i!s} and nucleicbase) "
     )
     bf2 = universe.select_atoms(
-        "(segid {0!s} and resid {1!s} and nucleicsugar) ".format(seg2, bp2)
+        f"(segid {seg2!s} and resid {bp2!s} and nucleicsugar) "
     )
     bf3 = universe.select_atoms(
-        "(segid {0!s} and resid {1!s} and nucleicsugar) ".format(seg3, i)
+        f"(segid {seg3!s} and resid {i!s} and nucleicsugar) "
     )
     x = [
         bf1.center_of_mass(),

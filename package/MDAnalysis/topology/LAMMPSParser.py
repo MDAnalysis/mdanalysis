@@ -269,8 +269,8 @@ class DATAParser(TopologyReaderBase):
         missing_attrs = [attr for attr in reqd_attrs if attr not in style_dict]
         if missing_attrs:
             raise ValueError(
-                "atom_style string missing required field(s): {}"
-                "".format(", ".join(missing_attrs))
+                "atom_style string missing required field(s): "
+                f"{', '.join(missing_attrs)}"
             )
 
         return style_dict

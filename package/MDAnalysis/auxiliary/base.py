@@ -179,8 +179,9 @@ class AuxStep(object):
             self._select_time
         except AttributeError:
             warnings.warn(
-                "{} does not support time selection. Reverting to "
-                "default".format(self.__class__.__name__)
+                f"{self.__class__.__name__} does not support time selection. "
+                "Reverting to "
+                "default"
             )
             return None
         return self._time_selector_
@@ -192,9 +193,7 @@ class AuxStep(object):
             select = self._select_time
         except AttributeError:
             warnings.warn(
-                "{} does not support time selection".format(
-                    self.__class__.__name__
-                )
+                f"{self.__class__.__name__} does not support time selection"
             )
         else:
             # check *new* is valid before setting; _select_time should raise
@@ -220,8 +219,9 @@ class AuxStep(object):
             self._select_data
         except AttributeError:
             warnings.warn(
-                "{} does not support data selection. Reverting to "
-                "default".format(self.__class__.__name__)
+                f"{self.__class__.__name__} does not support data selection. "
+                "Reverting to "
+                "default"
             )
             return None
         return self._data_selector_
@@ -233,9 +233,7 @@ class AuxStep(object):
             select = self._select_data
         except AttributeError:
             warnings.warn(
-                "{} does not support data selection".format(
-                    self.__class__.__name__
-                )
+                f"{self.__class__.__name__} does not support data selection"
             )
         else:
             # check *new* is valid before setting; _select_data should raise an
@@ -770,8 +768,7 @@ class AuxReader(metaclass=_AuxReaderMeta):
             i = i + self.n_steps
         if i < 0 or i >= self.n_steps:
             raise IndexError(
-                "{} is out of range of auxiliary (num. steps "
-                "{})".format(i, self.n_steps)
+                f"{i} is out of range of auxiliary (num. steps {self.n_steps})"
             )
         return i
 
@@ -911,8 +908,8 @@ class AuxReader(metaclass=_AuxReaderMeta):
         """
         if i >= self.n_steps:
             raise ValueError(
-                "{0} is not a valid step index (total number of "
-                "steps is {1})".format(i, self.n_steps)
+                f"{i} is not a valid step index (total number of "
+                f"steps is {self.n_steps})"
             )
         if self.constant_dt:
             return i * self.dt + self.initial_time
@@ -934,9 +931,9 @@ class AuxReader(metaclass=_AuxReaderMeta):
     def represent_ts_as(self, new):
         if new not in self.represent_options:
             raise ValueError(
-                "{0} is not a valid option for calculating "
+                f"{new} is not a valid option for calculating "
                 "representative value(s). Enabled options are: "
-                "{1}".format(new, self.represent_options)
+                f"{self.represent_options}"
             )
         self._represent_ts_as = new
 
@@ -1125,8 +1122,8 @@ class AuxFileReader(AuxReader):
         ## could seek instead?
         if i >= self.n_steps:
             raise ValueError(
-                "Step index {0} is not valid for auxiliary "
-                "(num. steps {1}!".format(i, self.n_steps)
+                f"Step index {i} is not valid for auxiliary "
+                f"(num. steps {self.n_steps}!"
             )
         value = self.rewind()
         while self.step != i:

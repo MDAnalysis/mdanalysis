@@ -157,8 +157,7 @@ class ChemfilesReader(base.ReaderBase):
         """
         if not check_chemfiles_version():
             raise RuntimeError(
-                "Please install Chemfiles > {}"
-                "".format(MIN_CHEMFILES_VERSION)
+                f"Please install Chemfiles > {MIN_CHEMFILES_VERSION}"
             )
         super(ChemfilesReader, self).__init__(filename, **kwargs)
         self._format = chemfiles_format
@@ -305,8 +304,7 @@ class ChemfilesWriter(base.WriterBase):
         """
         if not check_chemfiles_version():
             raise RuntimeError(
-                "Please install Chemfiles > {}"
-                "".format(MIN_CHEMFILES_VERSION)
+                f"Please install Chemfiles > {MIN_CHEMFILES_VERSION}"
             )
         self.filename = filename
         self.n_atoms = n_atoms

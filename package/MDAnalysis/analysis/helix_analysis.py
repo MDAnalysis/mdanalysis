@@ -412,9 +412,9 @@ class HELANAL(AnalysisBase):
             groups = util.group_same_or_consecutive_integers(ag.resindices)
             counter = 0
             if len(groups) > 1:
-                msg = "Your selection {} has gaps in the residues.".format(s)
+                msg = f"Your selection {s} has gaps in the residues."
                 if split_residue_sequences:
-                    msg += " Splitting into {} helices.".format(len(groups))
+                    msg += f" Splitting into {len(groups)} helices."
                 else:
                     groups = [ag.resindices]
                 warnings.warn(msg)
@@ -425,10 +425,10 @@ class HELANAL(AnalysisBase):
                 if ng < 9:
                     warnings.warn(
                         "Fewer than 9 atoms found for helix in "
-                        "selection {} with these resindices: {}. "
+                        f"selection {s} with these resindices: {g}. "
                         "This sequence will be skipped. HELANAL "
                         "is designed to work on at sequences of "
-                        "≥9 residues.".format(s, g)
+                        "≥9 residues."
                     )
                     continue
 
@@ -436,10 +436,10 @@ class HELANAL(AnalysisBase):
                 if np.any(counts > 1):
                     dup = ", ".join(map(str, ids[counts > 1]))
                     warnings.warn(
-                        "Your selection {} includes multiple atoms "
-                        "for residues with these resindices: {}."
+                        f"Your selection {s} includes multiple atoms "
+                        f"for residues with these resindices: {dup}."
                         "HELANAL is designed to work on one alpha-"
-                        "carbon per residue.".format(s, dup)
+                        "carbon per residue."
                     )
 
                 consecutive.append(ag[counter - ng : counter])

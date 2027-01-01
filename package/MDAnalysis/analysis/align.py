@@ -840,8 +840,7 @@ class AlignTraj(AnalysisBase):
                 fn = os.path.split(mobile.trajectory.filename)[1]
                 filename = prefix + fn
                 logger.info(
-                    "filename of rms_align with no filename given"
-                    ": {0}".format(filename)
+                    f"filename of rms_align with no filename given: {filename}"
                 )
 
             if os.path.exists(filename) and not force:
@@ -879,7 +878,7 @@ class AlignTraj(AnalysisBase):
 
         self._weights = get_weights(self.ref_atoms, weights)
 
-        logger.info("RMS-fitting on {0:d} atoms.".format(len(self.ref_atoms)))
+        logger.info(f"RMS-fitting on {len(self.ref_atoms):d} atoms.")
 
     def _prepare(self):
         # reference centre of mass system
@@ -1087,15 +1086,12 @@ class AverageStructure(AnalysisBase):
             err = (
                 "Reference and trajectory atom selections do "
                 "not contain the same number of atoms: "
-                "N_ref={0:d}, N_traj={1:d}".format(
-                    self.ref_atoms.n_atoms, self.mobile_atoms.n_atoms
-                )
+                f"N_ref={self.ref_atoms.n_atoms:d}, "
+                f"N_traj={self.mobile_atoms.n_atoms:d}"
             )
             logger.exception(err)
             raise SelectionError(err)
-        logger.info(
-            "RMS calculation " "for {0:d} atoms.".format(len(self.ref_atoms))
-        )
+        logger.info(f"RMS calculation for {len(self.ref_atoms):d} atoms.")
 
         # store reference to mobile atoms
         self.mobile = mobile.atoms
@@ -1119,7 +1115,7 @@ class AverageStructure(AnalysisBase):
         self._writer = mda.Writer(self.filename, natoms)
         self._weights = get_weights(self.ref_atoms, weights)
 
-        logger.info("RMS-fitting on {0:d} atoms.".format(len(self.ref_atoms)))
+        logger.info(f"RMS-fitting on {len(self.ref_atoms):d} atoms.")
 
     def _prepare(self):
         current_frame = self.reference.universe.trajectory.ts.frame
@@ -1439,7 +1435,7 @@ def fasta2select(
         raise ImportError(errmsg)
 
     if is_aligned:
-        logger.info("Using provided alignment {}".format(fastafilename))
+        logger.info(f"Using provided alignment {fastafilename}")
         with open(fastafilename) as fasta:
             alignment = Bio.AlignIO.read(fasta, "fasta")
     else:
@@ -1472,13 +1468,9 @@ def fasta2select(
             raise
         with open(alnfilename) as aln:
             alignment = Bio.AlignIO.read(aln, "clustal")
+        logger.info(f"Using clustalw sequence alignment {alnfilename!r}")
         logger.info(
-            "Using clustalw sequence alignment {0!r}".format(alnfilename)
-        )
-        logger.info(
-            "ClustalW Newick guide tree was also produced: {0!r}".format(
-                treefilename
-            )
+            f"ClustalW Newick guide tree was also produced: {treefilename!r}"
         )
 
     nseq = len(alignment)
@@ -1663,18 +1655,18 @@ def get_matching_atoms(ag1, ag2, tol_mass=0.1, strict=False, match_atoms=True):
             errmsg = (
                 "Reference and trajectory atom selections do not contain "
                 "the same number of atoms: \n"
-                "atoms:    N_ref={0}, N_traj={1}\n"
+                f"atoms:    N_ref={ag1.n_atoms}, N_traj={ag2.n_atoms}\n"
                 "and also not the same number of residues:\n"
-                "residues: N_ref={2}, N_traj={3}"
-            ).format(ag1.n_atoms, ag2.n_atoms, ag1.n_residues, ag2.n_residues)
+                f"residues: N_ref={ag1.n_residues}, N_traj={ag2.n_residues}"
+            )
             logger.error(errmsg)
             raise SelectionError(errmsg)
         else:
             msg = (
                 "Reference and trajectory atom selections do not contain "
                 "the same number of atoms: \n"
-                "atoms:    N_ref={0}, N_traj={1}"
-            ).format(ag1.n_atoms, ag2.n_atoms)
+                f"atoms:    N_ref={ag1.n_atoms}, N_traj={ag2.n_atoms}"
+            )
             if strict:
                 logger.error(msg)
                 raise SelectionError(msg)
@@ -1734,19 +1726,16 @@ def get_matching_atoms(ag1, ag2, tol_mass=0.1, strict=False, match_atoms=True):
             # diagnostics
             mismatch_resindex = np.arange(ag1.n_residues)[mismatch_mask]
             logger.warning(
-                "Removed {0} residues with non-matching numbers of atoms".format(
-                    mismatch_mask.sum()
-                )
+                f"Removed {mismatch_mask.sum()} residues with non-matching "
+                "numbers of atoms"
             )
             logger.debug(
-                "Removed residue ids: group 1: {0}".format(
-                    ag1.residues.resids[mismatch_resindex]
-                )
+                "Removed residue ids: group 1: "
+                f"{ag1.residues.resids[mismatch_resindex]}"
             )
             logger.debug(
-                "Removed residue ids: group 2: {0}".format(
-                    ag2.residues.resids[mismatch_resindex]
-                )
+                "Removed residue ids: group 2: "
+                f"{ag2.residues.resids[mismatch_resindex]}"
             )
             # replace after logging (still need old ag1 and ag2 for
             # diagnostics)
@@ -1779,9 +1768,10 @@ def get_matching_atoms(ag1, ag2, tol_mass=0.1, strict=False, match_atoms=True):
                 )
             except ValueError:
                 errmsg = (
-                    "Failed to find matching atoms: len(reference) = {}, len(mobile) = {} "
+                    "Failed to find matching atoms: len(reference) = "
+                    f"{ag1.n_atoms}, len(mobile) = {ag2.n_atoms} "
                     "Try to improve your selections for mobile and reference."
-                ).format(ag1.n_atoms, ag2.n_atoms)
+                )
                 logger.error(errmsg)
                 raise SelectionError(errmsg) from None
 
@@ -1791,23 +1781,16 @@ def get_matching_atoms(ag1, ag2, tol_mass=0.1, strict=False, match_atoms=True):
                 logger.error("Atoms: reference | trajectory")
                 for ar, at in zip(ag1[mass_mismatches], ag2[mass_mismatches]):
                     logger.error(
-                        "{0!s:>4} {1:3d} {2!s:>3} {3!s:>3} {4:6.3f}  |  {5!s:>4} {6:3d} {7!s:>3} {8!s:>3} {9:6.3f}".format(
-                            ar.segid,
-                            ar.resid,
-                            ar.resname,
-                            ar.name,
-                            ar.mass,
-                            at.segid,
-                            at.resid,
-                            at.resname,
-                            at.name,
-                            at.mass,
-                        )
+                        f"{ar.segid!s:>4} {ar.resid:3d} {ar.resname!s:>3} "
+                        f"{ar.name!s:>3} {ar.mass:6.3f}  |  {at.segid!s:>4} "
+                        f"{at.resid:3d} {at.resname!s:>3} {at.name!s:>3} "
+                        f"{at.mass:6.3f}"
                     )
                 errmsg = (
-                    "Inconsistent selections, masses differ by more than {0}; "
+                    "Inconsistent selections, masses differ by more than "
+                    f"{tol_mass}; "
                     "mis-matching atoms are shown above."
-                ).format(tol_mass)
+                )
                 logger.error(errmsg)
                 raise SelectionError(errmsg)
 

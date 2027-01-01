@@ -102,8 +102,8 @@ class TestChainReader(object):
         assert_equal(
             universe.trajectory.n_frames - 1,
             ts.frame,
-            "iteration yielded wrong number of frames ({0:d}), "
-            "should be {1:d}".format(ts.frame, universe.trajectory.n_frames),
+            f"iteration yielded wrong number of frames ({ts.frame:d}), "
+            f"should be {universe.trajectory.n_frames:d}",
         )
 
     def test_jump_lastframe_trajectory(self, universe):
@@ -165,9 +165,7 @@ class TestChainReader(object):
                 ts_new._pos,
                 rtol=0,
                 atol=1.5 * 10 ** (-self.prec),
-                err_msg="Coordinates disagree at frame {0:d}".format(
-                    ts_orig.frame
-                ),
+                err_msg=f"Coordinates disagree at frame {ts_orig.frame:d}",
             )
 
     def test_transform_iteration(self, universe, transformed):
@@ -236,7 +234,7 @@ class TestChainReaderCommonDt(object):
             trajectory[frame_n]
             assert trajectory.time == pytest.approx(
                 trajectory.frame * self.common_dt, abs=1.5e-5
-            ), "Wrong time for frame {0:d}".format(frame_n)
+            ), f"Wrong time for frame {frame_n:d}"
 
 
 class TestChainReaderFormats(object):
@@ -306,7 +304,7 @@ def build_trajectories(folder, sequences, fmt="xtc"):
 
     https://gist.github.com/jbarnoud/cacd0957d3df01d1577f640b20e86039
     """
-    template = "trjcat_test_{{}}.{}".format(fmt)
+    template = f"trjcat_test_{{}}.{fmt}"
     template = os.path.join(folder, template)
 
     # Use an empty universe to have a topology

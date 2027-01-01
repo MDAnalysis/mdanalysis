@@ -74,6 +74,7 @@ Enhancements
    convention for eigenvector signs. (Issue #5568, PR #5570)
 
 Changes
+ * Increased use of f-strings across the whole code base
  * `MDAnalysisTests.datafiles.DSSP` renamed to `DSSP_DIR` to make clear it
    is a directory and not a single file (Issue #5475)
  * Type hints now use PEP 604 syntax (``X | None``, ``A | B``) instead of

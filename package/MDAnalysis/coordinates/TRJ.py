@@ -203,9 +203,7 @@ class TRJReader(base.ReaderBase):
         # We determine right away what parser we need for the last
         # line because it will be the same for all frames.
         last_per_line = 3 * self.n_atoms % len(self.default_line_parser)
-        self.last_line_parser = util.FORTRANReader(
-            "{0:d}F8.3".format(last_per_line)
-        )
+        self.last_line_parser = util.FORTRANReader(f"{last_per_line:d}F8.3")
 
         # FORMAT(10F8.3)  BOX(1), BOX(2), BOX(3)
         # is this always on a separate line??
@@ -471,18 +469,17 @@ class NCDFReader(base.ReaderBase):
                 or "AMBER" in conventions.decode("utf-8").split()
             ):
                 errmsg = (
-                    "NCDF trajectory {0} does not conform to AMBER "
+                    f"NCDF trajectory {self.filename} does not conform to "
+                    "AMBER "
                     "specifications, "
                     "http://ambermd.org/netcdf/nctraj.xhtml "
                     "('AMBER' must be one of the token in attribute "
-                    "Conventions)".format(self.filename)
+                    "Conventions)"
                 )
                 logger.fatal(errmsg)
                 raise TypeError(errmsg)
         except AttributeError:
-            errmsg = "NCDF trajectory {0} is missing Conventions".format(
-                self.filename
-            )
+            errmsg = f"NCDF trajectory {self.filename} is missing Conventions"
             logger.fatal(errmsg)
             raise ValueError(errmsg) from None
 
@@ -491,27 +488,26 @@ class NCDFReader(base.ReaderBase):
             ConventionVersion = self.trjfile.ConventionVersion.decode("utf-8")
             if not ConventionVersion == self.version:
                 wmsg = (
-                    "NCDF trajectory format is {0!s} but the reader "
-                    "implements format {1!s}".format(
-                        ConventionVersion, self.version
-                    )
+                    f"NCDF trajectory format is {ConventionVersion!s} but "
+                    "the reader "
+                    f"implements format {self.version!s}"
                 )
                 warnings.warn(wmsg)
                 logger.warning(wmsg)
         except AttributeError:
-            errmsg = "NCDF trajectory {0} is missing ConventionVersion".format(
-                self.filename
+            errmsg = (
+                f"NCDF trajectory {self.filename} is missing ConventionVersion"
             )
             raise ValueError(errmsg) from None
 
         # The AMBER NetCDF standard enforces 64 bit offsets
         if not self.trjfile.version_byte == 2:
             errmsg = (
-                "NCDF trajectory {0} does not conform to AMBER "
+                f"NCDF trajectory {self.filename} does not conform to AMBER "
                 "specifications, as detailed in "
                 "https://ambermd.org/netcdf/nctraj.xhtml "
                 "(NetCDF file does not use 64 bit offsets "
-                "[version_byte = 2])".format(self.filename)
+                "[version_byte = 2])"
             )
             logger.fatal(errmsg)
             raise TypeError(errmsg)
@@ -532,9 +528,10 @@ class NCDFReader(base.ReaderBase):
             and hasattr(self.trjfile, "programVersion")
         ):
             wmsg = (
-                "NCDF trajectory {0} may not fully adhere to AMBER "
+                f"NCDF trajectory {self.filename} may not fully adhere to "
+                "AMBER "
                 "standards as either the `program` or `programVersion` "
-                "attributes are missing".format(self.filename)
+                "attributes are missing"
             )
             warnings.warn(wmsg)
             logger.warning(wmsg)
@@ -543,15 +540,16 @@ class NCDFReader(base.ReaderBase):
             self.n_atoms = self.trjfile.dimensions["atom"]
             if n_atoms is not None and n_atoms != self.n_atoms:
                 errmsg = (
-                    "Supplied n_atoms ({0}) != natom from ncdf ({1}). "
+                    f"Supplied n_atoms ({n_atoms}) != natom from ncdf "
+                    f"({self.n_atoms}). "
                     "Note: n_atoms can be None and then the ncdf value "
-                    "is used!".format(n_atoms, self.n_atoms)
+                    "is used!"
                 )
                 raise ValueError(errmsg)
         except KeyError:
             errmsg = (
-                "NCDF trajectory {0} does not contain atom "
-                "information".format(self.filename)
+                f"NCDF trajectory {self.filename} does not contain atom "
+                "information"
             )
             raise ValueError(errmsg) from None
 
@@ -621,8 +619,8 @@ class NCDFReader(base.ReaderBase):
                     self.scale_factors[variable] = scale_factor
                 else:
                     errmsg = (
-                        "scale_factors for variable {0} are "
-                        "not implemented".format(variable)
+                        f"scale_factors for variable {variable} are "
+                        "not implemented"
                     )
                     raise NotImplementedError(errmsg)
 
@@ -667,9 +665,8 @@ class NCDFReader(base.ReaderBase):
         if eval_unit.decode("utf-8") != expected_units:
             errmsg = (
                 "NETCDFReader currently assumes that the trajectory "
-                "was written in units of {0} instead of {1}".format(
-                    eval_unit.decode("utf-8"), expected_units
-                )
+                f"was written in units of {eval_unit.decode('utf-8')} "
+                f"instead of {expected_units}"
             )
             raise NotImplementedError(errmsg)
 
@@ -704,7 +701,7 @@ class NCDFReader(base.ReaderBase):
             raise TypeError("frame must be a positive integer or zero")
         if frame >= self.n_frames or frame < 0:
             raise IndexError(
-                "frame index must be 0 <= frame < {0}".format(self.n_frames)
+                f"frame index must be 0 <= frame < {self.n_frames}"
             )
         # note: self.trjfile.variables['coordinates'].shape == (frames, n_atoms, 3)
         ts._pos[:] = self._get_var_and_scale("coordinates", frame)
@@ -1047,7 +1044,7 @@ class NCDFWriter(base.WriterBase):
         if not self._first_frame:
             raise IOError(
                 errno.EIO,
-                "Attempt to write to closed file {0}".format(self.filename),
+                f"Attempt to write to closed file {self.filename}",
             )
 
         if netCDF4:

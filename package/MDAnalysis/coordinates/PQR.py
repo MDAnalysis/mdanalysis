@@ -311,8 +311,8 @@ class PQRWriter(base.WriterBase):
         if missing_topology:
             warnings.warn(
                 "Supplied AtomGroup was missing the following attributes: "
-                "{miss}. These will be written with default values. "
-                "".format(miss=", ".join(missing_topology))
+                f"{', '.join(missing_topology)}. These will be written with "
+                "default values. "
             )
 
         with util.openany(self.filename, "wt") as pqrfile:
@@ -323,15 +323,13 @@ class PQRWriter(base.WriterBase):
                 pqrfile.write(self.fmt_remark.format(rem, 1))
             pqrfile.write(
                 self.fmt_remark.format(
-                    "Input: frame {0} of {1}".format(
-                        frame, u.trajectory.filename
-                    ),
+                    f"Input: frame {frame} of {u.trajectory.filename}",
                     5,
                 )
             )
             pqrfile.write(
                 self.fmt_remark.format(
-                    "total charge: {0:+8.4f} e".format(total_charge), 6
+                    f"total charge: {total_charge:+8.4f} e", 6
                 )
             )
 

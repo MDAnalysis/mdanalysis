@@ -1620,9 +1620,7 @@ class TestAttributeGetting(object):
     def test_wrong_name(self, universe, attr):
         with pytest.raises(AttributeError) as exc:
             getattr(universe.atoms, attr)
-        err = (
-            "AtomGroup has no attribute {}. " "Did you mean altLocs?"
-        ).format(attr)
+        err = f"AtomGroup has no attribute {attr}. Did you mean altLocs?"
         assert str(exc.value) == err
 
 

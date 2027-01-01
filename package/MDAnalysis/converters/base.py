@@ -54,7 +54,7 @@ class ConverterBase(IOBase, metaclass=_Convertermeta):
     """Base class for converting to other libraries."""
 
     def __repr__(self):
-        return "<{cls}>".format(cls=self.__class__.__name__)
+        return f"<{self.__class__.__name__}>"
 
     def convert(self, obj):
         raise NotImplementedError

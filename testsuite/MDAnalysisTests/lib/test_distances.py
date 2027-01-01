@@ -62,7 +62,7 @@ class TestCheckResultArray(object):
             res = distances._check_result_array(self.ref, wrong_shape)
             assert err.msg == (
                 "Result array has incorrect shape, should be "
-                "{0}, got {1}.".format(self.ref.shape, wrong_shape)
+                f"{self.ref.shape}, got {wrong_shape}."
             )
 
     def test_check_result_array_wrong_dtype(self):
@@ -74,7 +74,7 @@ class TestCheckResultArray(object):
             )
             assert err.msg == (
                 "Result array must be of type numpy.float64, "
-                "got {}.".format(wrong_dtype)
+                f"got {wrong_dtype}."
             )
 
 
@@ -2523,7 +2523,7 @@ class TestDistanceBackendSelection(object):
                 backend=backend,
             )
         except RuntimeError:
-            pytest.fail("Failed to understand backend {0}".format(backend))
+            pytest.fail(f"Failed to understand backend {backend}")
 
     def test_wront_backend(self, backend_selection_pos):
         positions, result = backend_selection_pos

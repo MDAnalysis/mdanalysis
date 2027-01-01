@@ -468,8 +468,7 @@ class PDBReader(base.ReaderBase):
                 except ValueError:
                     warnings.warn(
                         "Failed to read CRYST1 record, "
-                        "possibly invalid PDB file, got:\n{}"
-                        "".format(line)
+                        f"possibly invalid PDB file, got:\n{line}"
                     )
                     self.ts.dimensions = None
                 else:
@@ -488,12 +487,12 @@ class PDBReader(base.ReaderBase):
         # check if atom number changed
         if pos != self.n_atoms:
             raise ValueError(
-                "Inconsistency in file '{}': The number of atoms "
-                "({}) in trajectory frame {} differs from the "
-                "number of atoms ({}) in the corresponding "
+                f"Inconsistency in file '{self.filename}': The number of "
+                "atoms "
+                f"({pos}) in trajectory frame {frame} differs from the "
+                f"number of atoms ({self.n_atoms}) in the corresponding "
                 "topology.\nTrajectories with varying numbers of "
                 "atoms are currently not supported."
-                "".format(self.filename, pos, frame, self.n_atoms)
             )
 
         # doing the conversion from list to array at the end is faster
@@ -814,14 +813,11 @@ class PDBWriter(base.WriterBase):
     def _write_pdb_title(self):
         if self._multiframe:
             self.TITLE(
-                "MDANALYSIS FRAMES FROM {0:d}, STEP {1:d}: {2!s}"
-                "".format(self.start, self.step, self.remarks)
+                f"MDANALYSIS FRAMES FROM {self.start:d}, STEP {self.step:d}: "
+                f"{self.remarks!s}"
             )
         else:
-            self.TITLE(
-                "MDANALYSIS FRAME {0:d}: {1!s}"
-                "".format(self.start, self.remarks)
-            )
+            self.TITLE(f"MDANALYSIS FRAME {self.start:d}: {self.remarks!s}")
 
     def _write_pdb_header(self):
         """
@@ -941,10 +937,9 @@ class PDBWriter(base.WriterBase):
 
         raise ValueError(
             "PDB files must have coordinate values between "
-            "{0:.3f} and {1:.3f} Angstroem: file writing was "
-            "aborted.".format(
-                self.pdb_coor_limits["min"], self.pdb_coor_limits["max"]
-            )
+            f"{self.pdb_coor_limits['min']:.3f} and "
+            f"{self.pdb_coor_limits['max']:.3f} Angstroem: file writing was "
+            "aborted."
         )
 
     def _write_pdb_bonds(self):
@@ -1171,7 +1166,7 @@ class PDBWriter(base.WriterBase):
         if len(atomname) >= 4:
             return atomname[:4]
         elif len(atomname) == 1:
-            return " {}  ".format(atomname)
+            return f" {atomname}  "
         elif (
             resname == atomname
             or atomname[:2] in self.ions
@@ -1180,8 +1175,8 @@ class PDBWriter(base.WriterBase):
             or (resname in self.special_cl and atomname[:2] == "CL")
             or Pair(resname, atomname) in self.include_pairs
         ) and Pair(resname, atomname) not in self.exclude_pairs:
-            return "{:<4}".format(atomname)
-        return " {:<3}".format(atomname)
+            return f"{atomname:<4}"
+        return f" {atomname:<3}"
 
     @staticmethod
     def _format_PDB_charges(charges: np.ndarray) -> np.ndarray:
@@ -1280,9 +1275,8 @@ class PDBWriter(base.WriterBase):
             except AttributeError:
                 if self.frames_written == 0:
                     warnings.warn(
-                        "Found no information for attr: '{}'"
-                        " Using default value of '{}'"
-                        "".format(attrname, default)
+                        f"Found no information for attr: '{attrname}'"
+                        f" Using default value of '{default}'"
                     )
                 return np.array([default] * len(atoms))
 
@@ -1323,20 +1317,17 @@ class PDBWriter(base.WriterBase):
             if invalid_length_ids:
                 warnings.warn(
                     "Found chainIDs with invalid length."
-                    " Corresponding atoms will use value of '{}'"
-                    "".format(default)
+                    f" Corresponding atoms will use value of '{default}'"
                 )
             if invalid_char_ids:
                 warnings.warn(
                     "Found chainIDs using unnaccepted character."
-                    " Corresponding atoms will use value of '{}'"
-                    "".format(default)
+                    f" Corresponding atoms will use value of '{default}'"
                 )
             if missing_ids:
                 warnings.warn(
                     "Found missing chainIDs."
-                    " Corresponding atoms will use value of '{}'"
-                    "".format(default)
+                    f" Corresponding atoms will use value of '{default}'"
                 )
             return chainids
 
@@ -1471,7 +1462,7 @@ class PDBWriter(base.WriterBase):
 
     def CONECT(self, conect):
         """Write CONECT_ record."""
-        conect = ["{0:5d}".format(entry) for entry in conect]
+        conect = [f"{entry:5d}" for entry in conect]
         conect = "".join(conect)
         self.pdbfile.write(self.fmt["CONECT"].format(conect))
 

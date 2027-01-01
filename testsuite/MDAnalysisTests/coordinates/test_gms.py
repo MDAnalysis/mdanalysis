@@ -42,7 +42,7 @@ class _GMSBase(object):
         assert_equal(
             u.trajectory.n_frames,
             self.n_frames,
-            err_msg="Wrong number of frames read from {}".format(self.flavour),
+            err_msg=f"Wrong number of frames read from {self.flavour}",
         )
 
     def test_random_access(self, u):
@@ -92,7 +92,7 @@ class _GMSBase(object):
             rtol=0,
             atol=1.5e-5,
             err_msg="Wrong 1-4 atom distance change after "
-            "5 steps for {}".format(self.flavour),
+            f"5 steps for {self.flavour}",
         )
 
 

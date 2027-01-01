@@ -212,7 +212,7 @@ class TestRDKitConverter(object):
         ],
     )
     def test_mol_from_selection(self, peptide, resname, n_atoms, n_fragments):
-        mol = peptide.select_atoms("resname %s" % resname).convert_to("RDKIT")
+        mol = peptide.select_atoms(f"resname {resname}").convert_to("RDKIT")
         assert n_atoms == mol.GetNumAtoms()
         assert n_fragments == len(Chem.GetMolFrags(mol))
 
@@ -321,7 +321,7 @@ class TestRDKitConverter(object):
     def test_add_mda_attr_to_rdkit(self, attr, value, expected):
         mi = Chem.AtomPDBResidueInfo()
         _add_mda_attr_to_rdkit(attr, value, mi)
-        rdvalue = getattr(mi, "Get%s" % RDATTRIBUTES[attr])()
+        rdvalue = getattr(mi, f"Get{RDATTRIBUTES[attr]}")()
         assert rdvalue == expected
 
     @pytest.mark.parametrize("idx", [0, 10, 42])
@@ -654,7 +654,7 @@ class TestRDKitMDAnalysisInferrer(BaseInferrer):
     )
     def test_set_atom_property(self, attr, value, getter):
         atom = Chem.Atom(1)
-        prop = "_MDAnalysis_%s" % attr
+        prop = f"_MDAnalysis_{attr}"
         _set_atom_property(atom, prop, value)
         assert getattr(atom, getter)(prop) == value
 

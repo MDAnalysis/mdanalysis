@@ -206,8 +206,8 @@ class TestNamedStream_filename_behavior(object):
         assert_equal(
             value,
             reference,
-            err_msg=("os.path.{0}() does not work with " "NamedStream").format(
-                func.__name__
+            err_msg=(
+                f"os.path.{func.__name__}() does not work with " "NamedStream"
             ),
         )
 
@@ -220,9 +220,7 @@ class TestNamedStream_filename_behavior(object):
         assert_equal(
             value,
             reference,
-            err_msg=("os.path.{0}() does not work with " "NamedStream").format(
-                funcname
-            ),
+            err_msg=f"os.path.{funcname}() does not work with NamedStream",
         )
 
     def test_expanduser_noexpansion_returns_NamedStream(self):
@@ -378,7 +376,7 @@ class TestStreamIO(RefAdKSmall):
         try:
             u = MDAnalysis.Universe(streamData.as_NamedStream("PDB"))
         except Exception as err:
-            raise pytest.fail("StreamIO not supported:\n>>>>> {0}".format(err))
+            raise pytest.fail(f"StreamIO not supported:\n>>>>> {err}")
         assert_equal(u.atoms.n_atoms, self.ref_n_atoms)
 
     def test_CRDReader(self, streamData):

@@ -397,8 +397,8 @@ def anyopen(datasource, mode="rt", reset=True):
                         stream.seek(0)
                     except (AttributeError, IOError):
                         warnings.warn(
-                            "Stream {0}: not guaranteed to be at the beginning."
-                            "".format(filename),
+                            f"Stream {filename}: not guaranteed to be at the "
+                            "beginning.",
                             category=StreamWarning,
                         )
         else:
@@ -412,9 +412,7 @@ def anyopen(datasource, mode="rt", reset=True):
             if stream is None:
                 raise IOError(
                     errno.EIO,
-                    "Cannot open file or stream in mode={mode!r}.".format(
-                        **vars()
-                    ),
+                    f"Cannot open file or stream in mode={mode!r}.",
                     repr(filename),
                 )
     elif mode.startswith("w") or mode.startswith(
@@ -439,16 +437,12 @@ def anyopen(datasource, mode="rt", reset=True):
             if stream is None:
                 raise IOError(
                     errno.EIO,
-                    "Cannot open file or stream in mode={mode!r}.".format(
-                        **vars()
-                    ),
+                    f"Cannot open file or stream in mode={mode!r}.",
                     repr(filename),
                 )
     else:
         raise NotImplementedError(
-            "Sorry, mode={mode!r} is not implemented for {datasource!r}".format(
-                **vars()
-            )
+            f"Sorry, mode={mode!r} is not implemented for {datasource!r}"
         )
     try:
         stream.name = filename
@@ -726,8 +720,8 @@ class NamedStream(io.IOBase, os.PathLike):
                 self.stream.seek(0)  # typical file objects
             except (AttributeError, IOError):
                 warnings.warn(
-                    "NamedStream {0}: not guaranteed to be at the beginning."
-                    "".format(self.name),
+                    f"NamedStream {self.name}: not guaranteed to be at the "
+                    "beginning.",
                     category=StreamWarning,
                 )
 
@@ -948,7 +942,7 @@ class NamedStream(io.IOBase, os.PathLike):
         return self.name
 
     def __repr__(self):
-        return "<NamedStream({0}, {1})>".format(self.stream, self.name)
+        return f"<NamedStream({self.stream}, {self.name})>"
 
 
 def realpath(*args):
@@ -1191,8 +1185,9 @@ class FixedcolumnEntry(object):
         return self.stop - self.start
 
     def __repr__(self):
-        return "FixedcolumnEntry({0:d},{1:d},{2!r})".format(
-            self.start, self.stop, self.typespecifier
+        return (
+            f"FixedcolumnEntry({self.start:d},{self.stop:d},"
+            f"{self.typespecifier!r})"
         )
 
 
@@ -1323,7 +1318,7 @@ class FORTRANReader(object):
                     raise ValueError  # really no idea what the descriptor is supposed to mean
             except:
                 raise ValueError(
-                    "unrecognized FORTRAN format {0!r}".format(edit_descriptor)
+                    f"unrecognized FORTRAN format {edit_descriptor!r}"
                 )
         d = m.groupdict()
         if d["repeat"] == "":
@@ -1436,12 +1431,12 @@ def get_weights(atoms, weights):
         if len(np.asarray(weights, dtype=object).shape) != 1:
             raise ValueError(
                 "weights must be a 1D array, not with shape "
-                "{0}".format(np.asarray(weights, dtype=object).shape)
+                f"{np.asarray(weights, dtype=object).shape}"
             )
         elif len(weights) != len(atoms):
             raise ValueError(
-                "weights (length {0}) must be of same length as "
-                "the atoms ({1})".format(len(weights), len(atoms))
+                f"weights (length {len(weights)}) must be of same length as "
+                f"the atoms ({len(atoms)})"
             )
     elif weights is not None:
         raise ValueError(
@@ -1596,9 +1591,8 @@ def parse_residue(residue):
     m = RESIDUE.match(residue)
     if not m:
         raise ValueError(
-            "Selection {residue!r} is not valid (only 1/3/4 letter resnames, resid required).".format(
-                **vars()
-            )
+            f"Selection {residue!r} is not valid (only 1/3/4 letter "
+            "resnames, resid required)."
         )
     resid = int(m.group("resid"))
     residue = m.group("aa")
@@ -1828,8 +1822,7 @@ def blocks_of(a, n, m):
     if not nblocks == nblocks2:
         raise ValueError(
             "Must divide into same number of blocks in both"
-            " directions.  Got {} by {}"
-            "".format(nblocks, nblocks2)
+            f" directions.  Got {nblocks} by {nblocks2}"
         )
 
     new_shape = (nblocks, n, m)
@@ -1964,7 +1957,7 @@ def static_variables(**kwargs):
     >>> @static_variables(msg='foo calls', calls=0)
     ... def foo():
     ...     foo.calls += 1
-    ...     print("{}: {}".format(foo.msg, foo.calls))
+    ...     print(f"{foo.msg}: {foo.calls}")
     ...
     >>> foo()
     foo calls: 1
@@ -2036,19 +2029,19 @@ def warn_if_not_unique(groupmethod):
         for name, obj in caller_locals:
             try:
                 if obj is group:
-                    group_names.append("'{}'".format(name))
+                    group_names.append(f"'{name}'")
             except:
                 pass
         if not group_names:
-            group_name = "'unnamed {}'".format(group.__class__.__name__)
+            group_name = f"'unnamed {group.__class__.__name__}'"
         elif len(group_names) == 1:
             group_name = group_names[0]
         else:
             group_name = " a.k.a. ".join(sorted(group_names))
         group_repr = repr(group)
         msg = (
-            "{}(): {} {} contains duplicates. Results might be biased!"
-            "".format(method_name, group_name, group_repr)
+            f"{method_name}(): {group_name} {group_repr} contains "
+            "duplicates. Results might be biased!"
         )
         warnings.warn(message=msg, category=DuplicateWarning, stacklevel=2)
         warn_if_not_unique.warned = True
@@ -2208,10 +2201,9 @@ def check_coords(*coord_names, **options):
         for name in coord_names:
             if name not in posargnames:
                 raise ValueError(
-                    "In decorator check_coords(): Name '{}' "
+                    f"In decorator check_coords(): Name '{name}' "
                     "doesn't correspond to any positional "
-                    "argument of the decorated function {}()."
-                    "".format(name, func.__name__)
+                    f"argument of the decorated function {func.__name__}()."
                 )
 
         def _check_coords(coords, argname):
@@ -2313,9 +2305,9 @@ def check_coords(*coord_names, **options):
             if check_lengths_match and ncoords:
                 if ncoords.count(ncoords[0]) != len(ncoords):
                     raise ValueError(
-                        "{}(): {} must contain the same number of "
-                        "coordinates, got {}."
-                        "".format(fname, ", ".join(coord_names), ncoords)
+                        f"{fname}(): {', '.join(coord_names)} must contain "
+                        "the same number of "
+                        f"coordinates, got {ncoords}."
                     )
             # If all input coordinate arrays were 1-d, so should be the output:
             if all_single and reduce_result_if_single:
@@ -2419,19 +2411,15 @@ class _Deprecate(object):
             except AttributeError:
                 old_name = func.__name__
         if new_name is None:
-            depdoc = "`{0}` is deprecated!".format(old_name)
+            depdoc = f"`{old_name}` is deprecated!"
         else:
-            depdoc = "`{0}` is deprecated, use `{1}` instead!".format(
-                old_name, new_name
-            )
+            depdoc = f"`{old_name}` is deprecated, use `{new_name}` instead!"
 
         warn_message = depdoc
 
         remove_text = ""
         if remove is not None:
-            remove_text = "`{0}` will be removed in release {1}.".format(
-                old_name, remove
-            )
+            remove_text = f"`{old_name}` will be removed in release {remove}."
             warn_message += "\n" + remove_text
         if message is not None:
             warn_message += "\n" + message
@@ -2455,13 +2443,13 @@ class _Deprecate(object):
         except TypeError:
             doc = ""
 
-        deprecation_text = dedent_docstring("""\n\n
-        .. deprecated:: {0}
-           {1}
-           {2}
-        """.format(release, message if message else depdoc, remove_text))
+        deprecation_text = dedent_docstring(f"""\n\n
+        .. deprecated:: {release}
+           {message if message else depdoc}
+           {remove_text}
+        """)
 
-        doc = "{0}\n\n{1}\n{2}\n".format(depdoc, doc, deprecation_text)
+        doc = f"{depdoc}\n\n{doc}\n{deprecation_text}\n"
 
         newfunc.__doc__ = doc
         try:

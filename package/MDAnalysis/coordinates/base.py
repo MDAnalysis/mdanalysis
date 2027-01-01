@@ -226,9 +226,8 @@ class FrameIteratorSliced(FrameIteratorBase):
             length = len(self)
             if not -length < frame < length:
                 raise IndexError(
-                    "Index {} is out of range of the range of length {}.".format(
-                        frame, length
-                    )
+                    f"Index {frame} is out of range of the range of length "
+                    f"{length}."
                 )
             if frame < 0:
                 frame = len(self) + frame
@@ -724,7 +723,7 @@ class ProtoReader(IOBase, metaclass=_Readermeta):
           when the number of atoms can't be deduced
         """
         raise NotImplementedError(
-            "{} cannot deduce the number of atoms" "".format(cls.__name__)
+            f"{cls.__name__} cannot deduce the number of atoms"
         )
 
     def next(self) -> Timestep:
@@ -845,8 +844,7 @@ class ProtoReader(IOBase, metaclass=_Readermeta):
             frame += len(self)
         if frame < 0 or frame >= len(self):
             raise IndexError(
-                "Index {} exceeds length of trajectory ({})."
-                "".format(frame, len(self))
+                f"Index {frame} exceeds length of trajectory ({len(self)})."
             )
         return frame
 
@@ -890,8 +888,8 @@ class ProtoReader(IOBase, metaclass=_Readermeta):
     def _read_frame(self, frame):
         """Move to *frame* and fill timestep with data."""
         raise TypeError(
-            "{0} does not support direct frame indexing."
-            "".format(self.__class__.__name__)
+            f"{self.__class__.__name__} does not support direct frame "
+            "indexing."
         )
         # Example implementation in the DCDReader:
         # self._jump_to_frame(frame)
@@ -985,7 +983,7 @@ class ProtoReader(IOBase, metaclass=_Readermeta):
             elif var is None:
                 pass
             else:
-                raise TypeError("{0} is not an integer".format(varname))
+                raise TypeError(f"{varname} is not an integer")
 
         start = slice_dict["start"]
         stop = slice_dict["stop"]
@@ -1019,13 +1017,8 @@ class ProtoReader(IOBase, metaclass=_Readermeta):
 
     def __repr__(self):
         return (
-            "<{cls} {fname} with {nframes} frames of {natoms} atoms>"
-            "".format(
-                cls=self.__class__.__name__,
-                fname=self.filename,
-                nframes=self.n_frames,
-                natoms=self.n_atoms,
-            )
+            f"<{self.__class__.__name__} {self.filename} with "
+            f"{self.n_frames} frames of {self.n_atoms} atoms>"
         )
 
     def timeseries(
@@ -1233,7 +1226,7 @@ class ProtoReader(IOBase, metaclass=_Readermeta):
         if auxname in self.aux_list:
             return self._auxs[auxname]
         else:
-            raise ValueError("No auxiliary named {name}".format(name=auxname))
+            raise ValueError(f"No auxiliary named {auxname}")
 
     def next_as_aux(self, auxname):
         """Move to the next timestep for which there is at least one step from
@@ -1390,10 +1383,7 @@ class ProtoReader(IOBase, metaclass=_Readermeta):
         """
         aux = self._check_for_aux(auxname)
         if new in self.aux_list:
-            raise ValueError(
-                "Auxiliary data with name {name} already "
-                "exists".format(name=new)
-            )
+            raise ValueError(f"Auxiliary data with name {new} already exists")
         aux.auxname = new
         self._auxs[new] = self._auxs.pop(auxname)
         setattr(self.ts.aux, new, self.ts.aux[auxname])
@@ -1682,15 +1672,14 @@ class WriterBase(IOBase, metaclass=_Writermeta):
 
     def __repr__(self):
         try:
-            return "< {0!s} {1!r} for {2:d} atoms >".format(
-                self.__class__.__name__, self.filename, self.n_atoms
+            return (
+                f"< {self.__class__.__name__!s} {self.filename!r} for "
+                f"{self.n_atoms:d} atoms >"
             )
         except (TypeError, AttributeError):
             # no trajectory loaded yet or a Writer that does not need e.g.
             # self.n_atoms
-            return "< {0!s} {1!r} >".format(
-                self.__class__.__name__, self.filename
-            )
+            return f"< {self.__class__.__name__!s} {self.filename!r} >"
 
     def has_valid_coordinates(self, criteria, x):
         """Returns ``True`` if all values are within limit values of their formats.
@@ -1920,7 +1909,7 @@ class ConverterBase(IOBase, metaclass=_Convertermeta):
         warnings.warn(wmsg, DeprecationWarning, stacklevel=2)
 
     def __repr__(self):
-        return "<{cls}>".format(cls=self.__class__.__name__)
+        return f"<{self.__class__.__name__}>"
 
     def convert(self, obj):
         raise NotImplementedError
@@ -1996,14 +1985,10 @@ class StreamReaderBase(ReaderBase):
     @property
     def n_frames(self):
         """Changes as stream is processed unlike other readers"""
-        raise RuntimeError(
-            "{}: n_frames is unknown".format(self.__class__.__name__)
-        )
+        raise RuntimeError(f"{self.__class__.__name__}: n_frames is unknown")
 
     def __len__(self):
-        raise RuntimeError(
-            "{} has unknown length".format(self.__class__.__name__)
-        )
+        raise RuntimeError(f"{self.__class__.__name__} has unknown length")
 
     def next(self):
         """Advance to the next timestep in the streaming trajectory.
@@ -2046,9 +2031,7 @@ class StreamReaderBase(ReaderBase):
             Always raised, as rewinding is not supported for streaming trajectories
         """
         raise RuntimeError(
-            "{}: Stream-based readers can't be rewound".format(
-                self.__class__.__name__
-            )
+            f"{self.__class__.__name__}: Stream-based readers can't be rewound"
         )
 
     # Incompatible methods
@@ -2065,7 +2048,7 @@ class StreamReaderBase(ReaderBase):
             Always raised, as copying is not supported for streaming trajectories
         """
         raise RuntimeError(
-            "{} does not support copying".format(self.__class__.__name__)
+            f"{self.__class__.__name__} does not support copying"
         )
 
     def _reopen(self):
@@ -2082,7 +2065,7 @@ class StreamReaderBase(ReaderBase):
         """
         if self._reopen_called:
             raise RuntimeError(
-                "{}: Cannot reopen stream".format(self.__class__.__name__)
+                f"{self.__class__.__name__}: Cannot reopen stream"
             )
         self._frame = -1
         self._reopen_called = True
@@ -2106,9 +2089,8 @@ class StreamReaderBase(ReaderBase):
             streaming trajectories
         """
         raise RuntimeError(
-            "{}: cannot access timeseries for streamed trajectories".format(
-                self.__class__.__name__
-            )
+            f"{self.__class__.__name__}: cannot access timeseries for "
+            "streamed trajectories"
         )
 
     def __getitem__(self, frame):
@@ -2214,29 +2196,24 @@ class StreamReaderBase(ReaderBase):
         """
         if start is not None:
             raise ValueError(
-                "{}: Cannot expect a start index from a stream, 'start' must be None".format(
-                    self.__class__.__name__
-                )
+                f"{self.__class__.__name__}: Cannot expect a start index "
+                "from a stream, 'start' must be None"
             )
         if stop is not None:
             raise ValueError(
-                "{}: Cannot expect a stop index from a stream, 'stop' must be None".format(
-                    self.__class__.__name__
-                )
+                f"{self.__class__.__name__}: Cannot expect a stop index from "
+                "a stream, 'stop' must be None"
             )
         if step is not None:
             if isinstance(step, numbers.Integral):
                 if step < 1:
                     raise ValueError(
-                        "{}: Cannot go backwards in a stream, 'step' must be > 0".format(
-                            self.__class__.__name__
-                        )
+                        f"{self.__class__.__name__}: Cannot go backwards in "
+                        "a stream, 'step' must be > 0"
                     )
             else:
                 raise ValueError(
-                    "{}: 'step' must be an integer".format(
-                        self.__class__.__name__
-                    )
+                    f"{self.__class__.__name__}: 'step' must be an integer"
                 )
 
         return start, stop, step
@@ -2260,9 +2237,8 @@ class StreamReaderBase(ReaderBase):
             Always raised, as writer creation is not supported for streaming trajectories
         """
         raise RuntimeError(
-            "{}: cannot create Writer for streamed trajectories".format(
-                self.__class__.__name__
-            )
+            f"{self.__class__.__name__}: cannot create Writer for streamed "
+            "trajectories"
         )
 
     def OtherWriter(self, filename, **kwargs):
@@ -2285,29 +2261,24 @@ class StreamReaderBase(ReaderBase):
             Always raised, as writer creation is not supported for streaming trajectories
         """
         raise RuntimeError(
-            "{}: cannot create OtherWriter for streamed trajectories".format(
-                self.__class__.__name__
-            )
+            f"{self.__class__.__name__}: cannot create OtherWriter for "
+            "streamed trajectories"
         )
 
     def __getstate__(self):
         raise NotImplementedError(
-            "{} does not support pickling".format(self.__class__.__name__)
+            f"{self.__class__.__name__} does not support pickling"
         )
 
     def __setstate__(self, state: object):
         raise NotImplementedError(
-            "{} does not support pickling".format(self.__class__.__name__)
+            f"{self.__class__.__name__} does not support pickling"
         )
 
     def __repr__(self):
         return (
-            "<{cls} {fname} with continuous stream of {natoms} atoms>"
-            "".format(
-                cls=self.__class__.__name__,
-                fname=self.filename,
-                natoms=self.n_atoms,
-            )
+            f"<{self.__class__.__name__} {self.filename} with continuous "
+            f"stream of {self.n_atoms} atoms>"
         )
 
 
@@ -2370,9 +2341,7 @@ class StreamFrameIteratorSliced(FrameIteratorBase):
         return self.trajectory.next()
 
     def __len__(self):
-        raise RuntimeError(
-            "{} has unknown length".format(self.__class__.__name__)
-        )
+        raise RuntimeError(f"{self.__class__.__name__} has unknown length")
 
     def __getitem__(self, frame):
         raise RuntimeError("Sliced iterator does not support indexing")

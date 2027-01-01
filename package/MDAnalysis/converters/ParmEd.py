@@ -201,9 +201,9 @@ class ParmEdConverter(base.ConverterBase):
         if missing_topology:
             warnings.warn(
                 "Supplied AtomGroup was missing the following attributes: "
-                "{miss}. These will be written with default values. "
+                f"{', '.join(missing_topology)}. These will be written with "
+                "default values. "
                 "Alternatively these can be supplied as keyword arguments."
-                "".format(miss=", ".join(missing_topology))
             )
 
         try:

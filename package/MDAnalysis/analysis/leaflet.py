@@ -294,21 +294,19 @@ class LeafletFinder(object):
         with sw(
             filename,
             mode=kwargs.pop("mode", "w"),
-            preamble="leaflets based on select={selectionstring!r} cutoff={cutoff:f}\n".format(
-                **vars(self)
-            ),
+            preamble=f"leaflets based on select={self.selectionstring!r} "
+            f"cutoff={self.cutoff:f}\n",
             **kwargs,
         ) as writer:
             for i, ag in enumerate(self.groups_iter()):
-                name = "leaflet_{0:d}".format((i + 1))
+                name = f"leaflet_{i + 1:d}"
                 writer.write(ag, name=name)
 
     def __repr__(self):
-        return "<LeafletFinder({0!r}, cutoff={1:.1f} A) with {2:d} atoms in {3:d} groups>".format(
-            self.selectionstring,
-            self.cutoff,
-            self.selection.n_atoms,
-            len(self.components),
+        return (
+            f"<LeafletFinder({self.selectionstring!r}, "
+            f"cutoff={self.cutoff:.1f} A) with {self.selection.n_atoms:d} "
+            f"atoms in {len(self.components):d} groups>"
         )
 
 

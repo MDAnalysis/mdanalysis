@@ -549,10 +549,10 @@ class BaseX3DNA(object):
                 "Shift",
                 "Slide",
             ]:
-                ax.set_ylabel(r"{!s} ($\AA$)".format(param))
+                ax.set_ylabel(rf"{param!s} ($\AA$)")
             else:
-                ax.set_ylabel("{0!s} (deg)".format((param)))
-            ax.figure.savefig("{0!s}.png".format((param)))
+                ax.set_ylabel(f"{param!s} (deg)")
+            ax.figure.savefig(f"{param!s}.png")
             ax.figure.clf()
 
     def sorted_profiles_iter(self):
@@ -674,9 +674,7 @@ class X3DNA(BaseX3DNA):
         self.x3dna_param = kwargs.pop("x3dna_param", True)
         self.exe["xdna_ensemble"] = which(x3dna_exe_name)
         if self.exe["xdna_ensemble"] is None:
-            errmsg = "X3DNA binary {x3dna_exe_name!r} not found.".format(
-                **vars()
-            )
+            errmsg = f"X3DNA binary {x3dna_exe_name!r} not found."
             logger.fatal(errmsg)
             logger.fatal(
                 "%(x3dna_exe_name)r must be on the PATH or provided as keyword argument 'executable'.",
@@ -784,9 +782,7 @@ class X3DNA(BaseX3DNA):
                     "Glob pattern %r did not find any files.", self.filename
                 )
                 raise ValueError(
-                    "Glob pattern {0!r} did not find any files.".format(
-                        self.filename
-                    )
+                    f"Glob pattern {self.filename!r} did not find any files."
                 )
             logger.info(
                 "Found %d input files based on glob pattern %s",
@@ -942,9 +938,7 @@ class X3DNA(BaseX3DNA):
                     os.makedirs(rundir)
                 frame_x3dna_txt = os.path.join(
                     rundir,
-                    "bp_step_{0!s}_{1:04d}.dat.gz".format(
-                        run, x3dna_profile_no
-                    ),
+                    f"bp_step_{run!s}_{x3dna_profile_no:04d}.dat.gz",
                 )
                 np.savetxt(frame_x3dna_txt, frame_x3dna_output)
                 logger.debug(
@@ -1064,7 +1058,7 @@ class X3DNAtraj(BaseX3DNA):
             fd, pdbfile = tempfile.mkstemp(suffix=".pdb")
             os.close(fd)
             nucleic.write(pdbfile)
-            os.system("find_pair {0!s} 355d.bps".format(pdbfile))
+            os.system(f"find_pair {pdbfile!s} 355d.bps")
             try:
                 nucleic.write(pdbfile)
                 x3dna_profiles = self.run_x3dna(pdbfile, **x3dna_kw)
@@ -1074,8 +1068,10 @@ class X3DNAtraj(BaseX3DNA):
                 except OSError:
                     pass
             if len(x3dna_profiles) != 1:
-                err_msg = "Got {0} profiles ({1}) --- should be 1 (time step {2})".format(
-                    len(x3dna_profiles), x3dna_profiles.keys(), ts
+                err_msg = (
+                    f"Got {len(x3dna_profiles)} profiles "
+                    f"({x3dna_profiles.keys()}) --- should be 1 (time "
+                    f"step {ts})"
                 )
                 logger.error(err_msg)
                 warnings.warn(err_msg)

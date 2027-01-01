@@ -465,7 +465,5 @@ def convert(x, u1, u2):
         )
         raise ValueError(errmsg) from None
     if ut1 != ut2:
-        raise ValueError(
-            "Cannot convert between unit types " "{0} --> {1}".format(u1, u2)
-        )
+        raise ValueError(f"Cannot convert between unit types {u1} --> {u2}")
     return x * get_conversion_factor(ut1, u1, u2)

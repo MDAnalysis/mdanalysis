@@ -83,12 +83,12 @@ in MDAnalysis. ::
     ca1.run()
     # print number of averave contacts
     average_contacts = np.mean(ca1.results.timeseries[:, 1])
-    print('average contacts = {}'.format(average_contacts))
+    print(f'average contacts = {average_contacts}')
     # plot time series q(t)
     fig, ax = plt.subplots()
     ax.plot(ca1.results.timeseries[:, 0], ca1.results.timeseries[:, 1])
     ax.set(xlabel='frame', ylabel='fraction of native contacts',
-           title='Native Contacts, average = {:.2f}'.format(average_contacts))
+           title=f'Native Contacts, average = {average_contacts:.2f}')
     fig.show()
 
 

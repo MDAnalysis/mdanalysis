@@ -1009,7 +1009,7 @@ class WaterBridgeAnalysis(AnalysisBase):
         if self.selection1_type not in ("both", "donor", "acceptor"):
             raise ValueError(
                 "WaterBridgeAnalysis: "
-                "Invalid selection type {0!s}".format(self.selection1_type)
+                f"Invalid selection type {self.selection1_type!s}"
             )
 
         # final result accessed as self.results.network
@@ -1068,7 +1068,7 @@ class WaterBridgeAnalysis(AnalysisBase):
         hydrogen_names = self._residue_dict[residue.resname][atom.name]
         if hydrogen_names:
             hydrogens = residue.atoms.select_atoms(
-                "name {0}".format(" ".join(hydrogen_names))
+                f"name {' '.join(hydrogen_names)}"
             ).ix
             for atom in hydrogens:
                 h_donors[atom] = atom_ix
@@ -1090,8 +1090,7 @@ class WaterBridgeAnalysis(AnalysisBase):
 
         if self.filter_first and len(self._s1):
             self.logger_debug(
-                "Size of selection 1 before filtering:"
-                " {} atoms".format(len(self._s1))
+                f"Size of selection 1 before filtering: {len(self._s1)} atoms"
             )
             ns_selection_1 = AtomNeighborSearch(
                 self.u.atoms[self._s1], box=self.box
@@ -1099,22 +1098,18 @@ class WaterBridgeAnalysis(AnalysisBase):
             self._s1 = ns_selection_1.search(
                 self.u.atoms[self._s2], self.selection_distance
             ).ix
-        self.logger_debug(
-            "Size of selection 1: {0} atoms".format(len(self._s1))
-        )
+        self.logger_debug(f"Size of selection 1: {len(self._s1)} atoms")
 
         if len(self._s1) == 0:
             logger.warning(
-                'Selection 1 "{0}" did not select any atoms.'.format(
-                    str(self.selection1)[:80]
-                )
+                f'Selection 1 "{str(self.selection1)[:80]}" did not select '
+                "any atoms."
             )
             return
 
         if self.filter_first and len(self._s2):
             self.logger_debug(
-                "Size of selection 2 before filtering:"
-                " {} atoms".format(len(self._s2))
+                f"Size of selection 2 before filtering: {len(self._s2)} atoms"
             )
             ns_selection_2 = AtomNeighborSearch(
                 self.u.atoms[self._s2], box=self.box
@@ -1122,44 +1117,37 @@ class WaterBridgeAnalysis(AnalysisBase):
             self._s2 = ns_selection_2.search(
                 self.u.atoms[self._s1], self.selection_distance
             ).ix
-        self.logger_debug(
-            "Size of selection 2: {0} atoms".format(len(self._s2))
-        )
+        self.logger_debug(f"Size of selection 2: {len(self._s2)} atoms")
 
         if len(self._s2) == 0:
             logger.warning(
-                'Selection 2 "{0}" did not select any atoms.'.format(
-                    str(self.selection2)[:80]
-                )
+                f'Selection 2 "{str(self.selection2)[:80]}" did not select '
+                "any atoms."
             )
             return
 
         if self.selection1_type in ("donor", "both"):
             self._s1_donors = (
                 self.u.atoms[self._s1]
-                .select_atoms("name {0}".format(" ".join(self.donors)))
+                .select_atoms(f"name {' '.join(self.donors)}")
                 .ix
             )
             for atom_ix in self._s1_donors:
                 self._update_donor_h(
                     atom_ix, self._s1_h_donors, self._s1_donors_h
                 )
+            self.logger_debug(f"Selection 1 donors: {len(self._s1_donors)}")
             self.logger_debug(
-                "Selection 1 donors: {0}".format(len(self._s1_donors))
-            )
-            self.logger_debug(
-                "Selection 1 donor hydrogens: {0}".format(
-                    len(self._s1_h_donors)
-                )
+                f"Selection 1 donor hydrogens: {len(self._s1_h_donors)}"
             )
         if self.selection1_type in ("acceptor", "both"):
             self._s1_acceptors = (
                 self.u.atoms[self._s1]
-                .select_atoms("name {0}".format(" ".join(self.acceptors)))
+                .select_atoms(f"name {' '.join(self.acceptors)}")
                 .ix
             )
             self.logger_debug(
-                "Selection 1 acceptors: {0}".format(len(self._s1_acceptors))
+                f"Selection 1 acceptors: {len(self._s1_acceptors)}"
             )
 
         if len(self._s2) == 0:
@@ -1167,29 +1155,25 @@ class WaterBridgeAnalysis(AnalysisBase):
         if self.selection1_type in ("donor", "both"):
             self._s2_acceptors = (
                 self.u.atoms[self._s2]
-                .select_atoms("name {0}".format(" ".join(self.acceptors)))
+                .select_atoms(f"name {' '.join(self.acceptors)}")
                 .ix
             )
             self.logger_debug(
-                "Selection 2 acceptors: {0:d}".format(len(self._s2_acceptors))
+                f"Selection 2 acceptors: {len(self._s2_acceptors):d}"
             )
         if self.selection1_type in ("acceptor", "both"):
             self._s2_donors = (
                 self.u.atoms[self._s2]
-                .select_atoms("name {0}".format(" ".join(self.donors)))
+                .select_atoms(f"name {' '.join(self.donors)}")
                 .ix
             )
             for atom_ix in self._s2_donors:
                 self._update_donor_h(
                     atom_ix, self._s2_h_donors, self._s2_donors_h
                 )
+            self.logger_debug(f"Selection 2 donors: {len(self._s2_donors):d}")
             self.logger_debug(
-                "Selection 2 donors: {0:d}".format(len(self._s2_donors))
-            )
-            self.logger_debug(
-                "Selection 2 donor hydrogens: {0:d}".format(
-                    len(self._s2_h_donors)
-                )
+                f"Selection 2 donor hydrogens: {len(self._s2_h_donors):d}"
             )
 
     def _update_water_selection(self):
@@ -1201,7 +1185,7 @@ class WaterBridgeAnalysis(AnalysisBase):
         self._water = self.u.select_atoms(self.water_selection).ix
         self.logger_debug(
             "Size of water selection before filtering:"
-            " {} atoms".format(len(self._water))
+            f" {len(self._water)} atoms"
         )
         if len(self._water) and self.filter_first:
             filtered_s1 = AtomNeighborSearch(
@@ -1214,40 +1198,33 @@ class WaterBridgeAnalysis(AnalysisBase):
                     .ix
                 )
 
-        self.logger_debug(
-            "Size of water selection: {0} atoms".format(len(self._water))
-        )
+        self.logger_debug(f"Size of water selection: {len(self._water)} atoms")
 
         if len(self._water) == 0:
             logger.warning(
-                "Water selection '{0}' did not select any atoms.".format(
-                    str(self.water_selection)[:80]
-                )
+                f"Water selection '{str(self.water_selection)[:80]}' did not "
+                "select any atoms."
             )
         else:
             self._water_donors = (
                 self.u.atoms[self._water]
-                .select_atoms("name {0}".format(" ".join(self.donors)))
+                .select_atoms(f"name {' '.join(self.donors)}")
                 .ix
             )
             for atom_ix in self._water_donors:
                 self._update_donor_h(
                     atom_ix, self._water_h_donors, self._water_donors_h
                 )
+            self.logger_debug(f"Water donors: {len(self._water_donors)}")
             self.logger_debug(
-                "Water donors: {0}".format(len(self._water_donors))
-            )
-            self.logger_debug(
-                "Water donor hydrogens: {0}".format(len(self._water_h_donors))
+                f"Water donor hydrogens: {len(self._water_h_donors)}"
             )
             self._water_acceptors = (
                 self.u.atoms[self._water]
-                .select_atoms("name {0}".format(" ".join(self.acceptors)))
+                .select_atoms(f"name {' '.join(self.acceptors)}")
                 .ix
             )
-            self.logger_debug(
-                "Water acceptors: {0}".format(len(self._water_acceptors))
-            )
+            self.logger_debug(f"Water acceptors: {len(self._water_acceptors)}")
 
     def _get_bonded_hydrogens(self, atom):
         """Find hydrogens bonded within cutoff to `atom`.
@@ -1278,8 +1255,8 @@ class WaterBridgeAnalysis(AnalysisBase):
         """
         try:
             return atom.residue.atoms.select_atoms(
-                "(name H* 1H* 2H* 3H* or type H) and around {0:f} name {1!s}"
-                "".format(self.r_cov[atom.name[0]], atom.name)
+                "(name H* 1H* 2H* 3H* or type H) and around "
+                f"{self.r_cov[atom.name[0]]:f} name {atom.name!s}"
             )
         except NoDataError:
             return []

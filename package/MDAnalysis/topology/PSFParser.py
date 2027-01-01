@@ -109,8 +109,9 @@ class PSFParser(TopologyReaderBase):
         with openany(self.filename) as psffile:
             header = next(psffile)
             if not header.startswith("PSF"):
-                err = "{0} is not valid PSF file (header = {1})" "".format(
-                    self.filename, header
+                err = (
+                    f"{self.filename} is not valid PSF file (header = "
+                    f"{header})"
                 )
                 logger.error(err)
                 raise ValueError(err)
@@ -126,16 +127,13 @@ class PSFParser(TopologyReaderBase):
             next(psffile)
             title = next(psffile).split()
             if not (title[1] == "!NTITLE"):
-                err = "{0} is not a valid PSF file".format(self.filename)
+                err = f"{self.filename} is not a valid PSF file"
                 logger.error(err)
                 raise ValueError(err)
             # psfremarks = [psffile.next() for i in range(int(title[0]))]
             for _ in range(int(title[0])):
                 next(psffile)
-            logger.debug(
-                "PSF file {0}: format {1}"
-                "".format(self.filename, self._format)
-            )
+            logger.debug(f"PSF file {self.filename}: format {self._format}")
 
             # Atoms first and mandatory
             top = self._parse_sec(psffile, ("NATOM", 1, 1, self._parseatoms))
@@ -179,9 +177,7 @@ class PSFParser(TopologyReaderBase):
         sect_type = header[1].strip("!:")
         # Make sure the section type matches the desc
         if not sect_type == desc:
-            err = "Expected section {0} but found {1}" "".format(
-                desc, sect_type
-            )
+            err = f"Expected section {desc} but found {sect_type}"
             logger.error(err)
             raise ValueError(err)
         # Now figure out how many lines to read
@@ -319,10 +315,7 @@ class PSFParser(TopologyReaderBase):
                     " NAMD-type PSF file..."
                     " continuing with fingers crossed!"
                 )
-                logger.debug(
-                    "First NAMD-type line: {0}: {1}"
-                    "".format(i, line.rstrip())
-                )
+                logger.debug(f"First NAMD-type line: {i}: {line.rstrip()}")
 
             atomids[i] = vals[0]
             segids[i] = vals[1]

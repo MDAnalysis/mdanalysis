@@ -101,9 +101,8 @@ class FHIAIMSParser(TopologyReaderBase):
                     continue
                 # we are now seeing something that's neither atom nor lattice
                 raise ValueError(
-                    "Non-conforming line: ({0})in FHI-AIMS input file {0}".format(
-                        line, self.filename
-                    )
+                    f"Non-conforming line: ({line})in FHI-AIMS input file "
+                    f"{line}"
                 )
             names = np.asarray(names)
             natoms = len(names)

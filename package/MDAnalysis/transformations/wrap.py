@@ -165,7 +165,7 @@ class unwrap(TransformationBase):
         try:
             self.ag.fragments
         except AttributeError:
-            raise AttributeError("{} has no fragments".format(self.ag))
+            raise AttributeError(f"{self.ag} has no fragments")
 
     def _transform(self, ts):
         for frag in self.ag.fragments:

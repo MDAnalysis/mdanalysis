@@ -247,7 +247,7 @@ class TestTRZWriter(RefTRZ):
                 rtol=0,
                 atol=1.5 * 10 ** (-self.prec),
                 err_msg="Coordinate mismatch between "
-                "orig and written at frame %d" % orig_ts.frame,
+                f"orig and written at frame {orig_ts.frame:d}",
             )
             assert_allclose(
                 orig_ts._velocities,
@@ -255,7 +255,7 @@ class TestTRZWriter(RefTRZ):
                 rtol=0,
                 atol=1.5 * 10 ** (-self.prec),
                 err_msg="Coordinate mismatch between "
-                "orig and written at frame %d" % orig_ts.frame,
+                f"orig and written at frame {orig_ts.frame:d}",
             )
             assert_allclose(
                 orig_ts._unitcell,
@@ -263,7 +263,7 @@ class TestTRZWriter(RefTRZ):
                 rtol=0,
                 atol=1.5 * 10 ** (-self.prec),
                 err_msg="Unitcell mismatch "
-                "between orig and written at frame %d" % orig_ts.frame,
+                f"between orig and written at frame {orig_ts.frame:d}",
             )
             for att in orig_ts.data:
                 assert_allclose(
@@ -271,7 +271,7 @@ class TestTRZWriter(RefTRZ):
                     written_ts.data[att],
                     rtol=0,
                     atol=1.5 * 10 ** (-self.prec),
-                    err_msg="TS equal failed for {0!s}".format(att),
+                    err_msg=f"TS equal failed for {att!s}",
                 )
 
     def test_long_title(self, outfile):

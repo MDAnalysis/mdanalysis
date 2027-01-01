@@ -120,9 +120,9 @@ class TopologyObject(object):
 
     def __repr__(self):
         """Return representation in same order of AtomGroup indices"""
-        return "<{cname} between: {conts}>".format(
-            cname=self.__class__.__name__,
-            conts=", ".join(["Atom {0}".format(i) for i in self.indices]),
+        return (
+            f"<{self.__class__.__name__} between: "
+            f"{', '.join([f'Atom {i}' for i in self.indices])}>"
         )
 
     def __contains__(self, other):
@@ -496,9 +496,7 @@ class TopologyDict(object):
         return iter(self.dict)
 
     def __repr__(self):
-        return "<TopologyDict with {num} unique {type}s>".format(
-            num=len(self), type=self.toptype
-        )
+        return f"<TopologyDict with {len(self)} unique {self.toptype}s>"
 
     def __getitem__(self, key):
         """Returns a TopologyGroup matching the criteria if possible,
@@ -611,8 +609,7 @@ class TopologyGroup(object):
             self.btype = btype
         else:
             raise ValueError(
-                "Unsupported btype, use one of '{}'"
-                "".format(", ".join(_BTYPE_TO_SHAPE))
+                f"Unsupported btype, use one of '{', '.join(_BTYPE_TO_SHAPE)}'"
             )
 
         bondidx = np.asarray(bondidx)
@@ -779,8 +776,7 @@ class TopologyGroup(object):
         if not isinstance(other, (TopologyObject, TopologyGroup)):
             raise TypeError(
                 "Can only combine TopologyObject or "
-                "TopologyGroup to TopologyGroup, not {0}"
-                "".format(type(other))
+                f"TopologyGroup to TopologyGroup, not {type(other)}"
             )
 
         # cases where either other or self is empty TG
@@ -878,9 +874,7 @@ class TopologyGroup(object):
         return item.indices in self._bix
 
     def __repr__(self):
-        return "<TopologyGroup containing {num} {type}s>".format(
-            num=len(self), type=self.btype
-        )
+        return f"<TopologyGroup containing {len(self)} {self.btype}s>"
 
     def __eq__(self, other):
         """Test if contents of TopologyGroups are equal"""

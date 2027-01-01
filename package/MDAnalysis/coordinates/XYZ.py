@@ -284,8 +284,8 @@ class XYZWriter(base.WriterBase):
                     "n_atoms keyword was specified indicating "
                     "that this should be a trajectory of the "
                     "same model. But the provided TimeStep has a "
-                    "different number ({}) then expected ({})"
-                    "".format(ts.n_atoms, self.n_atoms)
+                    f"different number ({ts.n_atoms}) then expected "
+                    f"({self.n_atoms})"
                 )
         else:
             if (
@@ -294,10 +294,9 @@ class XYZWriter(base.WriterBase):
             ):
                 logger.info(
                     "Trying to write a TimeStep with unknown atoms. "
-                    'Expected {} atoms, got {}. Try using "write" if you are '
-                    'using "_write_next_frame" directly'.format(
-                        len(self.atomnames), ts.n_atoms
-                    )
+                    f"Expected {len(self.atomnames)} atoms, got "
+                    f'{ts.n_atoms}. Try using "write" if you are '
+                    'using "_write_next_frame" directly'
                 )
                 self.atomnames = np.array([self.atomnames[0]] * ts.n_atoms)
 
@@ -309,14 +308,13 @@ class XYZWriter(base.WriterBase):
             coordinates = ts.positions
 
         # Write number of atoms
-        self._xyz.write("{0:d}\n".format(ts.n_atoms))
+        self._xyz.write(f"{ts.n_atoms:d}\n")
 
         # Write remark
         if self.remark is None:
             remark = (
-                "frame {} | Written by MDAnalysis {} (release {})\n".format(
-                    ts.frame, self.__class__.__name__, __version__
-                )
+                f"frame {ts.frame} | Written by MDAnalysis "
+                f"{self.__class__.__name__} (release {__version__})\n"
             )
 
             self._xyz.write(remark)
@@ -326,8 +324,8 @@ class XYZWriter(base.WriterBase):
         # Write content
         for atom, (x, y, z) in zip(self.atomnames, coordinates):
             self._xyz.write(
-                "{0!s:>8}  {1:10.{p}f} {2:10.{p}f} {3:10.{p}f}\n"
-                "".format(atom, x, y, z, p=self.precision)
+                f"{atom!s:>8}  {x:10.{self.precision}f} "
+                f"{y:10.{self.precision}f} {z:10.{self.precision}f}\n"
             )
 
 

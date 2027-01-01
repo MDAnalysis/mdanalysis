@@ -567,15 +567,12 @@ class RMSD(AnalysisBase):
             err = (
                 "Reference and trajectory atom selections do "
                 "not contain the same number of atoms: "
-                "N_ref={0:d}, N_traj={1:d}".format(
-                    self.ref_atoms.n_atoms, self.mobile_atoms.n_atoms
-                )
+                f"N_ref={self.ref_atoms.n_atoms:d}, "
+                f"N_traj={self.mobile_atoms.n_atoms:d}"
             )
             logger.exception(err)
             raise SelectionError(err)
-        logger.info(
-            "RMS calculation " "for {0:d} atoms.".format(len(self.ref_atoms))
-        )
+        logger.info(f"RMS calculation for {len(self.ref_atoms):d} atoms.")
         mass_mismatches = (
             np.absolute((self.ref_atoms.masses - self.mobile_atoms.masses))
             > self.tol_mass
@@ -587,25 +584,16 @@ class RMSD(AnalysisBase):
             for ar, at in zip(self.ref_atoms, self.mobile_atoms):
                 if ar.name != at.name:
                     logger.error(
-                        "{0!s:>4} {1:3d} {2!s:>3} {3!s:>3} {4:6.3f}"
-                        "|  {5!s:>4} {6:3d} {7!s:>3} {8!s:>3}"
-                        "{9:6.3f}".format(
-                            ar.segid,
-                            ar.resid,
-                            ar.resname,
-                            ar.name,
-                            ar.mass,
-                            at.segid,
-                            at.resid,
-                            at.resname,
-                            at.name,
-                            at.mass,
-                        )
+                        f"{ar.segid!s:>4} {ar.resid:3d} {ar.resname!s:>3} "
+                        f"{ar.name!s:>3} {ar.mass:6.3f}"
+                        f"|  {at.segid!s:>4} {at.resid:3d} {at.resname!s:>3} "
+                        f"{at.name!s:>3}"
+                        f"{at.mass:6.3f}"
                     )
             errmsg = (
                 "Inconsistent selections, masses differ by more than"
-                "{0:f}; mis-matching atoms"
-                "are shown above.".format(self.tol_mass)
+                f"{self.tol_mass:f}; mis-matching atoms"
+                "are shown above."
             )
             logger.error(errmsg)
             raise SelectionError(errmsg)
@@ -631,15 +619,11 @@ class RMSD(AnalysisBase):
             if len(atoms["mobile"]) != len(atoms["reference"]):
                 logger.exception("SelectionError: Group Selection")
                 raise SelectionError(
-                    "Group selection {0}: {1} | {2}: Reference and trajectory "
+                    f"Group selection {igroup}: {sel['reference']} | "
+                    f"{sel['mobile']}: Reference and trajectory "
                     "atom selections do not contain the same number of atoms: "
-                    "N_ref={3}, N_traj={4}".format(
-                        igroup,
-                        sel["reference"],
-                        sel["mobile"],
-                        len(atoms["reference"]),
-                        len(atoms["mobile"]),
-                    )
+                    f"N_ref={len(atoms['reference'])}, "
+                    f"N_traj={len(atoms['mobile'])}"
                 )
 
         # check weights type
@@ -682,8 +666,7 @@ class RMSD(AnalysisBase):
                         get_weights(atoms["mobile"], weights)
                 except Exception as e:
                     raise type(e)(
-                        str(e)
-                        + " happens in selection %s" % selection["mobile"]
+                        str(e) + f" happens in selection {selection['mobile']}"
                     )
 
     def _prepare(self):

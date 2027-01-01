@@ -444,9 +444,9 @@ class GROWriter(base.WriterBase):
         if missing_topology:
             warnings.warn(
                 "Supplied AtomGroup was missing the following attributes: "
-                "{miss}. These will be written with default values. "
+                f"{', '.join(missing_topology)}. These will be written with "
+                "default values. "
                 "Alternatively these can be supplied as keyword arguments."
-                "".format(miss=", ".join(missing_topology))
             )
 
         positions = ag.positions
@@ -464,10 +464,8 @@ class GROWriter(base.WriterBase):
         if not self.has_valid_coordinates(self.gro_coor_limits, positions):
             raise ValueError(
                 "GRO files must have coordinate values between "
-                "{0:.3f} and {1:.3f} nm: No file was written."
-                "".format(
-                    self.gro_coor_limits["min"], self.gro_coor_limits["max"]
-                )
+                f"{self.gro_coor_limits['min']:.3f} and "
+                f"{self.gro_coor_limits['max']:.3f} nm: No file was written."
             )
 
         with util.openany(self.filename, "wt") as output_gro:

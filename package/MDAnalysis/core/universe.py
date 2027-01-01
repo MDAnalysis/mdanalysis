@@ -242,15 +242,15 @@ def _topology_from_file_like(topology_file, topology_format=None, **kwargs):
         else:
             # Runs when the parser fails
             raise IOError(
-                "Failed to load from the topology file {0}"
-                " with parser {1}.\n"
-                "Error: {2}".format(topology_file, parser, err)
+                f"Failed to load from the topology file {topology_file}"
+                f" with parser {parser}.\n"
+                f"Error: {err}"
             )
     except (ValueError, NotImplementedError) as err:
         raise ValueError(
-            "Failed to construct topology from file {0}"
-            " with parser {1}.\n"
-            "Error: {2}".format(topology_file, parser, err)
+            f"Failed to construct topology from file {topology_file}"
+            f" with parser {parser}.\n"
+            f"Error: {err}"
         )
     return topology
 
@@ -295,8 +295,8 @@ def _resolve_coordinates(
             get_reader_for(filename, format=format)
         except (ValueError, TypeError):
             warnings.warn(
-                "No coordinate reader found for {}. Skipping "
-                "this file.".format(filename)
+                f"No coordinate reader found for {filename}. Skipping "
+                "this file."
             )
         else:
             coordinates = (filename,) + coordinates
@@ -861,14 +861,15 @@ class Universe(object):
         if len(util.asiterable(filename)) == 1:
             # make sure a single filename is not handed to the ChainReader
             filename = util.asiterable(filename)[0]
-        logger.debug("Universe.load_new(): loading {0}...".format(filename))
+        logger.debug(f"Universe.load_new(): loading {filename}...")
 
         try:
             reader = get_reader_for(filename, format=format)
         except ValueError as err:
             raise TypeError(
-                "Cannot find an appropriate coordinate reader for file '{0}'.\n"
-                "           {1}".format(filename, err)
+                "Cannot find an appropriate coordinate reader for file "
+                f"'{filename}'.\n"
+                f"           {err}"
             )
 
         # supply number of atoms for readers that cannot do it for themselves
@@ -877,15 +878,12 @@ class Universe(object):
         self.trajectory = reader(filename, format=format, **kwargs)
         if self.trajectory.n_atoms != len(self.atoms):
             raise ValueError(
-                "The topology and {form} trajectory files don't"
+                f"The topology and {self.trajectory.format} trajectory files "
+                "don't"
                 " have the same number of atoms!\n"
-                "Topology number of atoms {top_n_atoms}\n"
-                "Trajectory: {fname} Number of atoms {trj_n_atoms}".format(
-                    form=self.trajectory.format,
-                    top_n_atoms=len(self.atoms),
-                    fname=filename,
-                    trj_n_atoms=self.trajectory.n_atoms,
-                )
+                f"Topology number of atoms {len(self.atoms)}\n"
+                f"Trajectory: {filename} Number of atoms "
+                f"{self.trajectory.n_atoms}"
             )
 
         if in_memory:
@@ -1018,9 +1016,7 @@ class Universe(object):
         #    n_atoms=len(self.atoms),
         #    bonds=" and {0} bonds".format(len(self.bonds)) if self.bonds else "")
 
-        return "<Universe with {n_atoms} atoms>".format(
-            n_atoms=len(self.atoms)
-        )
+        return f"<Universe with {len(self.atoms)} atoms>"
 
     @classmethod
     def _unpickle_U(cls, top, traj, context):
@@ -1146,13 +1142,11 @@ class Universe(object):
                 tcls = _TOPOLOGY_ATTRS[topologyattr]
             except KeyError:
                 errmsg = (
-                    "Unrecognised topology attribute name: '{}'."
-                    "  Possible values: '{}'\n"
+                    f"Unrecognised topology attribute name: '{topologyattr}'."
+                    "  Possible values: "
+                    f"'{', '.join(sorted(_TOPOLOGY_ATTRS.keys()))}'\n"
                     "To raise an issue go to: "
                     "https://github.com/MDAnalysis/mdanalysis/issues"
-                    "".format(
-                        topologyattr, ", ".join(sorted(_TOPOLOGY_ATTRS.keys()))
-                    )
                 )
                 raise ValueError(errmsg) from None
             else:
@@ -1246,20 +1240,15 @@ class Universe(object):
             "residue": self._topology.n_residues,
             "segment": self._topology.n_segments,
         }
-        logger.debug("_process_attr: Adding {0} to topology".format(attr))
+        logger.debug(f"_process_attr: Adding {attr} to topology")
         if (
             attr.per_object is not None
             and len(attr) != n_dict[attr.per_object]
         ):
             raise ValueError(
-                "Length of {attr} does not"
-                " match number of {obj}s.\n"
-                "Expect: {n:d} Have: {m:d}".format(
-                    attr=attr.attrname,
-                    obj=attr.per_object,
-                    n=n_dict[attr.per_object],
-                    m=len(attr),
-                )
+                f"Length of {attr.attrname} does not"
+                f" match number of {attr.per_object}s.\n"
+                f"Expect: {n_dict[attr.per_object]:d} Have: {len(attr):d}"
             )
 
         for cls in attr.target_classes:
@@ -1601,7 +1590,7 @@ class Universe(object):
         try:
             attr = getattr(self._topology, object_type)
         except AttributeError:
-            raise ValueError("There are no {} to delete".format(object_type))
+            raise ValueError(f"There are no {object_type} to delete")
         attr._delete_bonds(indices)
 
     def delete_bonds(self, values):
@@ -1807,7 +1796,7 @@ class Universe(object):
 
         mol = Chem.MolFromSmiles(smiles, sanitize=sanitize)
         if mol is None:
-            raise SyntaxError("Error while parsing SMILES {0}".format(smiles))
+            raise SyntaxError(f"Error while parsing SMILES {smiles}")
         if addHs:
             mol = Chem.AddHs(mol)
         if generate_coordinates:
@@ -1821,7 +1810,7 @@ class Universe(object):
             if not (isinstance(numConfs, int) and numConfs > 0):
                 raise SyntaxError(
                     "numConfs must be a non-zero positive "
-                    "integer instead of {0}".format(numConfs)
+                    f"integer instead of {numConfs}"
                 )
             AllChem.EmbedMultipleConfs(mol, numConfs, **rdkit_kwargs)
 
@@ -2192,7 +2181,7 @@ def Merge(*args):
             if type(attr) != np.ndarray:
                 raise TypeError(
                     "Encountered unexpected topology "
-                    "attribute of type {}".format(type(attr))
+                    f"attribute of type {type(attr)}"
                 )
             try:
                 attr_array.extend(attr)

@@ -55,16 +55,14 @@ class SelectionWriter(base.SelectionWriterBase):
     def _translate(self, atoms, **kwargs):
         # CHARMM index is 1-based
         def _index(atom):
-            return "BYNUM {0:d}".format((atom.index + 1))
+            return f"BYNUM {atom.index + 1:d}"
 
         return base.join(atoms, " .or.", _index)
 
     def _write_head(self, out, **kwargs):
         out.write(self.comment("MDAnalysis CHARMM selection"))
         out.write(
-            "DEFINE {name!s} SELECT ".format(**kwargs)
-            + self.continuation
-            + "\n"
+            f"DEFINE {kwargs['name']!s} SELECT " + self.continuation + "\n"
         )
 
     def _write_tail(self, out, **kwargs):

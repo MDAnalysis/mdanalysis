@@ -244,7 +244,7 @@ class BaseAuxReaderTest(object):
         for i, val in enumerate(reader):
             assert (
                 val.time == ref.select_time_ref[i]
-            ), "time for step {} does not match".format(i)
+            ), f"time for step {i} does not match"
 
     def test_time_non_constant_dt(self, reader):
         reader.constant_dt = False
@@ -261,7 +261,7 @@ class BaseAuxReaderTest(object):
         for i, val in enumerate(reader):
             assert (
                 val.time == ref.select_time_ref[i]
-            ), "time for step {} does not match".format(i)
+            ), f"time for step {i} does not match"
 
     def test_data_selector(self, ref):
         # reload reader, passing in a data selector
@@ -271,7 +271,7 @@ class BaseAuxReaderTest(object):
             assert_equal(
                 val.data,
                 ref.select_data_ref[i],
-                "data for step {0} does not match".format(i),
+                f"data for step {i} does not match",
             )
 
     def test_no_constant_dt(self, ref):
@@ -284,7 +284,7 @@ class BaseAuxReaderTest(object):
         for i, val in enumerate(reader):
             assert (
                 val.time == ref.select_time_ref[i]
-            ), "data for step {} does not match".format(i)
+            ), f"data for step {i} does not match"
 
     def test_update_ts_without_auxname_raises_ValueError(self, ref):
         # reload reader without auxname
@@ -429,7 +429,7 @@ class BaseAuxReaderTest(object):
         for attr in ref.description:
             assert (
                 description[attr] == ref.description[attr]
-            ), "'Description' does not match for {}".format(attr)
+            ), f"'Description' does not match for {attr}"
 
     def test_load_from_description(self, reader):
         description = reader.get_description()
@@ -495,13 +495,13 @@ def assert_auxstep_equal(A, B):
         raise AssertionError("B is not of type AuxStep")
     if A.step != B.step:
         raise AssertionError(
-            "A and B refer to different steps: A.step = {}, "
-            "B.step = {}".format(A.step, B.step)
+            f"A and B refer to different steps: A.step = {A.step}, "
+            f"B.step = {B.step}"
         )
     if A.time != B.time:
         raise AssertionError(
-            "A and B have different times: A.time = {}, "
-            "B.time = {}".format(A.time, B.time)
+            f"A and B have different times: A.time = {A.time}, "
+            f"B.time = {B.time}"
         )
     if isinstance(A.data, dict):
         for term in A.data:
@@ -510,6 +510,6 @@ def assert_auxstep_equal(A, B):
         if any(A.data != B.data):
             # e.g. XVGReader
             raise AssertionError(
-                "A and B have different data: A.data = {}, "
-                "B.data = {}".format(A.data, B.data)
+                f"A and B have different data: A.data = {A.data}, "
+                f"B.data = {B.data}"
             )

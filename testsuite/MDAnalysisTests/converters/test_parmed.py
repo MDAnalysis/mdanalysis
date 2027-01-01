@@ -106,7 +106,7 @@ def _parmed_param_eq(a, b):
     b_idx = [b.atom1.idx, b.atom2.idx]
 
     for i in (3, 4, 5):
-        atom = "atom{}".format(i)
+        atom = f"atom{i}"
         if hasattr(a, atom):
             if not hasattr(b, atom):
                 return False
@@ -202,9 +202,7 @@ class BaseTestParmEdConverter:
             for attr in self.equal_atom_attrs:
                 ra = getattr(r, attr)
                 oa = getattr(o, attr)
-                assert (
-                    ra == oa
-                ), "atom {} not equal for atoms {} and {}".format(attr, r, o)
+                assert ra == oa, f"atom {attr} not equal for atoms {r} and {o}"
 
             for attr in self.almost_equal_atom_attrs:
                 ra = getattr(r, attr)

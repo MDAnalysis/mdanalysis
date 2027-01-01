@@ -95,9 +95,9 @@ class TestWinPDB(object):
         assert_equal(
             len(frames),
             u.trajectory.n_frames,
-            "iterated number of frames %d is not the expected number %d; "
-            "trajectory iterator fails to rewind"
-            % (len(frames), u.trajectory.n_frames),
+            f"iterated number of frames {len(frames):d} is not the expected "
+            f"number {u.trajectory.n_frames:d}; "
+            "trajectory iterator fails to rewind",
         )
 
     def test_slice_iteration(self, multiverse):

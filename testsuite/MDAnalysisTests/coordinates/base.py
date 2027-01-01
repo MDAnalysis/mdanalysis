@@ -53,7 +53,7 @@ class _SingleFrameReader(TestCase, RefAdKSmall):
         assert_equal(
             len(U.atoms),
             self.ref_n_atoms,
-            "load Universe from file {0!s}".format(U.trajectory.filename),
+            f"load Universe from file {U.trajectory.filename!s}",
         )
         assert_equal(
             U.atoms.select_atoms("resid 150 and name HA2").atoms[0],
@@ -408,8 +408,7 @@ class BaseReaderTest(object):
                 ref.aux_highf_all_data[i],
                 atol=1e-7,
                 rtol=0,
-                err_msg="Auxiliary data does not match for "
-                "step {}".format(i),
+                err_msg=f"Auxiliary data does not match for step {i}",
             )
 
     def test_get_aux_attribute(self, ref, reader):
@@ -432,8 +431,7 @@ class BaseReaderTest(object):
         assert_equal(
             num_frames,
             0,
-            "iter_as_aux should iterate over 0 frames,"
-            " not {}".format(num_frames),
+            f"iter_as_aux should iterate over 0 frames, not {num_frames}",
         )
 
     def test_reload_auxiliaries_from_description(self, ref, reader):
@@ -898,9 +896,8 @@ class BaseWriterTest(object):
                     atol=10 ** (-ref.prec),
                     rtol=0,
                     err_msg="coordinate mismatch between original and written "
-                    "trajectory at frame {} (orig) vs {} (copy)".format(
-                        orig_ts.frame, copy_ts.frame
-                    ),
+                    f"trajectory at frame {orig_ts.frame} (orig) vs "
+                    f"{copy_ts.frame} (copy)",
                 )
 
     def _check_copy(self, fname, ref, reader):
@@ -949,27 +946,26 @@ def assert_timestep_almost_equal(A, B, decimal=6, verbose=True):
     if A.frame != B.frame:
         raise AssertionError(
             "A and B refer to different frames: "
-            "A.frame = {}, B.frame={}".format(A.frame, B.frame)
+            f"A.frame = {A.frame}, B.frame={B.frame}"
         )
 
     if not np.allclose(A.time, B.time):
         raise AssertionError(
             "A and B refer to different times: "
-            "A.time = {}, B.time={}".format(A.time, B.time)
+            f"A.time = {A.time}, B.time={B.time}"
         )
 
     if A.n_atoms != B.n_atoms:
         raise AssertionError(
             "A and B have a differnent number of atoms: "
-            "A.n_atoms = {}, B.n_atoms = {}".format(A.n_atoms, B.n_atoms)
+            f"A.n_atoms = {A.n_atoms}, B.n_atoms = {B.n_atoms}"
         )
 
     if A.has_positions != B.has_positions:
         raise AssertionError(
             "Only one Timestep has positions:"
-            "A.has_positions = {}, B.has_positions = {}".format(
-                A.has_positions, B.has_positions
-            )
+            f"A.has_positions = {A.has_positions}, B.has_positions = "
+            f"{B.has_positions}"
         )
 
     if A.has_positions:
@@ -985,9 +981,8 @@ def assert_timestep_almost_equal(A, B, decimal=6, verbose=True):
     if A.has_velocities != B.has_velocities:
         raise AssertionError(
             "Only one Timestep has velocities:"
-            "A.has_velocities = {}, B.has_velocities = {}".format(
-                A.has_velocities, B.has_velocities
-            )
+            f"A.has_velocities = {A.has_velocities}, B.has_velocities = "
+            f"{B.has_velocities}"
         )
     if A.has_velocities:
         assert_allclose(
@@ -1002,9 +997,7 @@ def assert_timestep_almost_equal(A, B, decimal=6, verbose=True):
     if A.has_forces != B.has_forces:
         raise AssertionError(
             "Only one Timestep has forces:"
-            "A.has_forces = {}, B.has_forces = {}".format(
-                A.has_forces, B.has_forces
-            )
+            f"A.has_forces = {A.has_forces}, B.has_forces = {B.has_forces}"
         )
     if A.has_forces:
         assert_allclose(
@@ -1023,5 +1016,5 @@ def assert_timestep_almost_equal(A, B, decimal=6, verbose=True):
             A.aux,
             B.aux,
             err_msg="Auxiliary values do not match: "
-            "A.aux = {}, B.aux = {}".format(A.aux, B.aux),
+            f"A.aux = {A.aux}, B.aux = {B.aux}",
         )

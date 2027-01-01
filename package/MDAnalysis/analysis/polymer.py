@@ -77,8 +77,8 @@ def sort_backbone(backbone):
     if len(wrong_atoms) > 0:
         raise ValueError(
             "Backbone contains atoms with connectivity degree not equal to 1 or 2. "
-            "This suggests branches or isolated atoms. Problematic atoms: {}."
-            "".format(", ".join(str(a) for a in wrong_atoms))
+            "This suggests branches or isolated atoms. Problematic atoms: "
+            f"{', '.join(str(a) for a in wrong_atoms)}."
         )
 
     if len(deg1_atoms) != 2:
@@ -86,8 +86,8 @@ def sort_backbone(backbone):
             "Backbone connectivity invalid: "
             "expected exactly 2 atoms with connectivity degree 1 (caps). "
             "Cyclical structures are not supported. "
-            "Atoms with connectivity degree 1 found: {}."
-            "".format(", ".join(str(a) for a in deg1_atoms))
+            "Atoms with connectivity degree 1 found: "
+            f"{', '.join(str(a) for a in deg1_atoms)}."
         )
 
     # arbitrarily choose one of the capping atoms to be the startpoint

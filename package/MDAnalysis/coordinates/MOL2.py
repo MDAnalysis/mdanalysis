@@ -201,8 +201,8 @@ class MOL2Reader(base.ReaderBase):
         atom_lines = sections["atom"]
         if not len(atom_lines):
             raise Exception(
-                "The mol2 (starting at line {0}) block has no atoms"
-                "".format(block["start_line"])
+                f"The mol2 (starting at line {block['start_line']}) block "
+                "has no atoms"
             )
         elif self.n_atoms is None:
             # First time round, remember the number of atoms
@@ -211,8 +211,8 @@ class MOL2Reader(base.ReaderBase):
             raise ValueError(
                 "MOL2Reader assumes that the number of atoms remains unchanged"
                 " between frames; the current "
-                "frame has {0}, the next frame has {1} atoms"
-                "".format(self.n_atoms, len(atom_lines))
+                f"frame has {self.n_atoms}, the next frame has "
+                f"{len(atom_lines)} atoms"
             )
 
         coords = np.zeros((self.n_atoms, 3), dtype=np.float32)
@@ -359,9 +359,7 @@ class MOL2Writer(base.WriterBase):
             bonds = sorted((b[0], b[1], b.order) for b in bondgroup)
             bond_lines = ["@<TRIPOS>BOND"]
             bls = [
-                "{0:>5} {1:>5} {2:>5} {3:>2}".format(
-                    bid, mapping[atom1], mapping[atom2], order
-                )
+                f"{bid:>5} {mapping[atom1]:>5} {mapping[atom2]:>5} {order:>2}"
                 for bid, (atom1, atom2, order) in enumerate(bonds, start=1)
             ]
             bond_lines.extend(bls)
@@ -373,19 +371,9 @@ class MOL2Writer(base.WriterBase):
 
         atom_lines = ["@<TRIPOS>ATOM"]
         atom_lines.extend(
-            "{0:>4} {1:>4} {2:>13.4f} {3:>9.4f} {4:>9.4f}"
-            " {5:>4} {6} {7} {8:>7.4f}"
-            "".format(
-                mapping[a],
-                a.name,
-                a.position[0],
-                a.position[1],
-                a.position[2],
-                a.type,
-                a.resid,
-                a.resname,
-                a.charge,
-            )
+            f"{mapping[a]:>4} {a.name:>4} {a.position[0]:>13.4f} "
+            f"{a.position[1]:>9.4f} {a.position[2]:>9.4f}"
+            f" {a.type:>4} {a.resid} {a.resname} {a.charge:>7.4f}"
             for a in obj.atoms
         )
         atom_lines.append("\n")
@@ -406,7 +394,7 @@ class MOL2Writer(base.WriterBase):
         molecule_0_store = molecule[0]
         molecule_1_store = molecule[1]
 
-        molecule[1] = "{0}\n".format(" ".join(check_sums))
+        molecule[1] = f"{' '.join(check_sums)}\n"
         molecule.insert(0, "@<TRIPOS>MOLECULE\n")
 
         return_val = (

@@ -110,9 +110,9 @@ class Cluster(object):
             for name, data in metadata.items():
                 if len(data) != self.size:
                     raise TypeError(
-                        'Size of metadata having label "{0}" '
+                        f'Size of metadata having label "{name}" '
                         "is not equal to the number of cluster "
-                        "elements".format(name)
+                        "elements"
                     )
             self.add_metadata(name, data)
 
@@ -143,8 +143,9 @@ class Cluster(object):
         if self.size == 0:
             return "<Cluster with no elements>"
         else:
-            return "<Cluster with {0} elements, centroid={1}, id={2}>".format(
-                self.size, self.centroid, self.id
+            return (
+                f"<Cluster with {self.size} elements, "
+                f"centroid={self.centroid}, id={self.id}>"
             )
 
 
@@ -206,8 +207,8 @@ class ClusterCollection(object):
         for i in centroids:
             if elements[i] != i:
                 raise ValueError(
-                    "element {0}, which is a centroid, doesn't "
-                    "belong to its own cluster".format(elements[i])
+                    f"element {elements[i]}, which is a centroid, doesn't "
+                    "belong to its own cluster"
                 )
         for c in centroids:
             this_metadata = {}
@@ -271,6 +272,4 @@ class ClusterCollection(object):
         if self.clusters is None:
             return "<ClusterCollection with no clusters>"
         else:
-            return "<ClusterCollection with {0} clusters>".format(
-                len(self.clusters)
-            )
+            return f"<ClusterCollection with {len(self.clusters)} clusters>"

@@ -81,7 +81,7 @@ def test_all_import(submodule):
         assert_equal(
             missing,
             [],
-            err_msg="{}".format(submodule)
+            err_msg=f"{submodule}"
             + " has errors in __all__ list: "
-            + "missing = {}".format(missing),
+            + f"missing = {missing}",
         )

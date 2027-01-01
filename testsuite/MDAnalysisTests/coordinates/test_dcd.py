@@ -133,7 +133,7 @@ def test_write_istart(universe_dcd, tmpdir, fstart):
         ref_times,
         rtol=0,
         atol=1.5e-5,
-        err_msg="Times not identical after setting istart={}".format(istart),
+        err_msg=f"Times not identical after setting istart={istart}",
     )
 
 
@@ -293,8 +293,9 @@ def test_reader_set_dt():
     fstart = dcdheader["istart"] / dcdheader["nsavc"]
     assert u.trajectory[frame].time == pytest.approx(
         (frame + fstart) * dt, abs=1.5e-7
-    ), "setting time step dt={0} failed: " "actually used dt={1}".format(
-        dt, u.trajectory._ts_kwargs["dt"]
+    ), (
+        f"setting time step dt={dt} failed: "
+        f"actually used dt={u.trajectory._ts_kwargs['dt']}"
     )
     assert u.trajectory.dt == pytest.approx(
         dt, abs=1.5e-7
@@ -345,7 +346,7 @@ def test_DCDWriter_default(tmpdir, variable, default):
 @pytest.mark.parametrize("ext, decimal", (("dcd", 5), ("xtc", 2)))
 def test_other_writer(universe_dcd, tmpdir, ext, decimal):
     t = universe_dcd.trajectory
-    outfile = str(tmpdir.join("test.{}".format(ext)))
+    outfile = str(tmpdir.join(f"test.{ext}"))
     with t.OtherWriter(outfile) as W:
         for ts in universe_dcd.trajectory:
             W.write(universe_dcd)
@@ -360,9 +361,7 @@ def test_other_writer(universe_dcd, tmpdir, ext, decimal):
             atol=1.5 * 10 ** (-decimal),
             err_msg="coordinate mismatch between "
             "original and written trajectory at "
-            "frame {} (orig) vs {} (written)".format(
-                orig_ts.frame, written_ts.frame
-            ),
+            f"frame {orig_ts.frame} (orig) vs {written_ts.frame} (written)",
         )
 
 
@@ -445,7 +444,7 @@ def test_read_unitcell_triclinic(ref):
             atol=1.5e-4,
             err_msg="box dimensions A,B,C,alpha,"
             "beta,gamma not identical at frame "
-            "{}".format(ts.frame),
+            f"{ts.frame}",
         )
 
 
@@ -466,7 +465,7 @@ def test_write_unitcell_triclinic(ref, tmpdir):
                 rtol=0,
                 atol=1.5e-4,
                 err_msg="DCD->DCD: unit cell dimensions wrong "
-                "at frame {0}".format(ts_orig.frame),
+                f"at frame {ts_orig.frame}",
             )
 
 

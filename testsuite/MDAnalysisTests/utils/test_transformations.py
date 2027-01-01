@@ -460,7 +460,7 @@ class TestEulerFromMatrix(object):
         for axes in t._AXES2TUPLE.keys():
             R0 = t.euler_matrix(axes=axes, *angles)
             R1 = t.euler_matrix(axes=axes, *f(R0, axes))
-            assert_allclose(R0, R1, err_msg=("{0} failed".format(axes)))
+            assert_allclose(R0, R1, err_msg=f"{axes} failed")
 
 
 def test_euler_from_quaternion():

@@ -351,9 +351,8 @@ class MemoryReader(base.ProtoReader):
                 velocities = velocities[np.newaxis, :, :]
             if not velocities.shape == self.coordinate_array.shape:
                 raise ValueError(
-                    "Velocities has wrong shape {} "
-                    "to match coordinates {}"
-                    "".format(velocities.shape, self.coordinate_array.shape)
+                    f"Velocities has wrong shape {velocities.shape} "
+                    f"to match coordinates {self.coordinate_array.shape}"
                 )
             self.velocity_array = velocities.astype(np.float32, copy=False)
         else:
@@ -369,9 +368,8 @@ class MemoryReader(base.ProtoReader):
                 forces = forces[np.newaxis, :, :]
             if not forces.shape == self.coordinate_array.shape:
                 raise ValueError(
-                    "Forces has wrong shape {} "
-                    "to match coordinates {}"
-                    "".format(forces.shape, self.coordinate_array.shape)
+                    f"Forces has wrong shape {forces.shape} "
+                    f"to match coordinates {self.coordinate_array.shape}"
                 )
             self.force_array = forces.astype(np.float32, copy=False)
         else:
@@ -380,9 +378,9 @@ class MemoryReader(base.ProtoReader):
         provided_n_atoms = kwargs.pop("n_atoms", None)
         if provided_n_atoms is not None and provided_n_atoms != self.n_atoms:
             raise ValueError(
-                "The provided value for n_atoms ({}) "
+                f"The provided value for n_atoms ({provided_n_atoms}) "
                 "does not match the shape of the coordinate "
-                "array ({})".format(provided_n_atoms, self.n_atoms)
+                f"array ({self.n_atoms})"
             )
 
         self.ts = self._Timestep(self.n_atoms, **kwargs)
@@ -407,9 +405,9 @@ class MemoryReader(base.ProtoReader):
                 dimensions = np.tile(dimensions, (self.n_frames, 1))
             elif dimensions.shape != (self.n_frames, 6):
                 raise ValueError(
-                    "Provided dimensions array has shape {}. "
+                    f"Provided dimensions array has shape {dimensions.shape}. "
                     "This must be a array of shape (6,) or "
-                    "(n_frames, 6)".format(dimensions.shape)
+                    "(n_frames, 6)"
                 )
             self.dimensions_array = dimensions
 
@@ -650,10 +648,9 @@ class MemoryReader(base.ProtoReader):
 
     def __repr__(self):
         """String representation"""
-        return "<{cls} with {nframes} frames of {natoms} atoms>" "".format(
-            cls=self.__class__.__name__,
-            nframes=self.n_frames,
-            natoms=self.n_atoms,
+        return (
+            f"<{self.__class__.__name__} with {self.n_frames} frames of "
+            f"{self.n_atoms} atoms>"
         )
 
     def add_transformations(self, *transformations):

@@ -125,7 +125,7 @@ class FileIOPicklable(io.FileIO):
         if self._mode != "r":
             raise RuntimeError(
                 "Can only pickle files that were opened "
-                "in read mode, not {}".format(self._mode)
+                f"in read mode, not {self._mode}"
             )
         return (
             self.__class__,
@@ -313,7 +313,7 @@ class BZ2Picklable(bz2.BZ2File):
         if not self._bz_mode.startswith("r"):
             raise RuntimeError(
                 "Can only pickle files that were opened "
-                "in read mode, not {}".format(self._bz_mode)
+                f"in read mode, not {self._bz_mode}"
             )
         return {"name_val": self._fp.name, "tell_val": self.tell()}
 
@@ -385,7 +385,7 @@ class GzipPicklable(gzip.GzipFile):
         if not self._gz_mode.startswith("r"):
             raise RuntimeError(
                 "Can only pickle files that were opened "
-                "in read mode, not {}".format(self._gz_mode)
+                f"in read mode, not {self._gz_mode}"
             )
         return {"name_val": self.name, "tell_val": self.tell()}
 

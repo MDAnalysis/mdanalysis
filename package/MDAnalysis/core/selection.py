@@ -483,24 +483,27 @@ class CylindricalSelection(Selection):
 
             if 2 * self.exRadius > box[0]:
                 raise NotImplementedError(
-                    "The diameter of the cylinder selection ({:.3f}) is larger "
-                    "than the unit cell's x dimension ({:.3f}). Can only do "
+                    "The diameter of the cylinder selection "
+                    f"({2 * self.exRadius:.3f}) is larger "
+                    f"than the unit cell's x dimension ({box[0]:.3f}). Can "
+                    "only do "
                     "selections where it is smaller or equal."
-                    "".format(2 * self.exRadius, box[0])
                 )
             if 2 * self.exRadius > box[1]:
                 raise NotImplementedError(
-                    "The diameter of the cylinder selection ({:.3f}) is larger "
-                    "than the unit cell's y dimension ({:.3f}). Can only do "
+                    "The diameter of the cylinder selection "
+                    f"({2 * self.exRadius:.3f}) is larger "
+                    f"than the unit cell's y dimension ({box[1]:.3f}). Can "
+                    "only do "
                     "selections where it is smaller or equal."
-                    "".format(2 * self.exRadius, box[1])
                 )
             if cyl_z_hheight > box[2]:
                 raise NotImplementedError(
-                    "The total length of the cylinder selection in z ({:.3f}) "
-                    "is larger than the unit cell's z dimension ({:.3f}). Can "
+                    "The total length of the cylinder selection in z "
+                    f"({cyl_z_hheight:.3f}) "
+                    "is larger than the unit cell's z dimension "
+                    f"({box[2]:.3f}). Can "
                     "only do selections where it is smaller or equal."
-                    "".format(cyl_z_hheight, box[2])
                 )
 
             if np.all(group.dimensions[3:] == 90.0):
@@ -645,8 +648,8 @@ class SelgroupSelection(Selection):
         grpname = tokens.popleft()
         if grpname in _RESERVED_KWARGS:
             raise TypeError(
-                "The '{}' keyword is reserved and cannot be "
-                "used as a selection group name.".format(grpname)
+                f"The '{grpname}' keyword is reserved and cannot be "
+                "used as a selection group name."
             )
         try:
             self.grp = parser.selgroups[grpname]
@@ -669,7 +672,7 @@ class SingleCharSelection(Selection):
         super().__init__(parser, tokens)
         vals = grab_not_keywords(tokens)
         if not vals:
-            raise ValueError("Unexpected token '{0}'".format(tokens[0]))
+            raise ValueError(f"Unexpected token '{tokens[0]}'")
 
         self.values = vals
 
@@ -693,7 +696,7 @@ class _ProtoStringSelection(Selection):
         super().__init__(parser, tokens)
         vals = grab_not_keywords(tokens)
         if not vals:
-            raise ValueError("Unexpected token '{0}'".format(tokens[0]))
+            raise ValueError(f"Unexpected token '{tokens[0]}'")
 
         self.values = vals
 
@@ -833,7 +836,7 @@ class ResidSelection(Selection):
         super().__init__(parser, tokens)
         values = grab_not_keywords(tokens)
         if not values:
-            raise ValueError("Unexpected token: '{0}'".format(tokens[0]))
+            raise ValueError(f"Unexpected token: '{tokens[0]}'")
 
         values = join_separated_values(values)
 
@@ -854,7 +857,7 @@ class ResidSelection(Selection):
                 pattern += f"({INT_PATTERN})(\\w?)"
                 selrange = re.match(pattern, val)
                 if selrange is None:  # re.match returns None on failure
-                    raise ValueError("Failed to parse value: {0}".format(val))
+                    raise ValueError(f"Failed to parse value: {val}")
                 res = selrange.groups()
                 # resid and icode
                 lower = int(res[0]), res[1]
@@ -998,7 +1001,7 @@ class RangeSelection(Selection):
 
         values = grab_not_keywords(tokens)
         if not values:
-            raise ValueError("Unexpected token: '{0}'".format(tokens[0]))
+            raise ValueError(f"Unexpected token: '{tokens[0]}'")
 
         values = join_separated_values(values)
 
@@ -1631,9 +1634,8 @@ class SameSelection(Selection):
         prop = tokens.popleft()
         if prop not in self.prop_trans:
             raise ValueError(
-                "Unknown same property : {0}"
-                "Choose one of : {1}"
-                "".format(prop, self.prop_trans.keys())
+                f"Unknown same property : {prop}"
+                f"Choose one of : {self.prop_trans.keys()}"
             )
         self.prop = prop
         parser.expect("as")
@@ -1708,8 +1710,7 @@ class SelectionParser(object):
             self.tokens.popleft()
         else:
             raise SelectionError(
-                "Unexpected token: '{0}' Expected: '{1}'"
-                "".format(self.tokens[0], token)
+                f"Unexpected token: '{self.tokens[0]}' Expected: '{token}'"
             )
 
     def parse(
@@ -1781,8 +1782,8 @@ class SelectionParser(object):
         parsetree = self.parse_expression(0)
         if self.tokens[0] is not None:
             raise SelectionError(
-                "Unexpected token at end of selection string: '{0}'"
-                "".format(self.tokens[0])
+                "Unexpected token at end of selection string: "
+                f"'{self.tokens[0]}'"
             )
         return parsetree
 

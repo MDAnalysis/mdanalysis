@@ -153,9 +153,10 @@ class GSDReader(base.ReaderBase):
         n_atoms_now = frame_positions.shape[0]
         if n_atoms_now != self.n_atoms:
             raise ValueError(
-                "Frame %d has %d atoms but the initial frame has %d"
+                f"Frame {frame:d} has {n_atoms_now:d} atoms but the initial "
+                f"frame has {self.n_atoms:d}"
                 " atoms. MDAnalysis in unable to deal with variable"
-                " topology!" % (frame, n_atoms_now, self.n_atoms)
+                " topology!"
             )
         else:
             self.ts.positions = frame_positions

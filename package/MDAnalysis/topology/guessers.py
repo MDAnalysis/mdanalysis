@@ -161,9 +161,8 @@ def validate_atom_types(atom_types):
                 tables.masses[atom_type.upper()]
             except KeyError:
                 warnings.warn(
-                    "Failed to guess the mass for the following atom types: {}".format(
-                        atom_type
-                    )
+                    "Failed to guess the mass for the following atom types: "
+                    f"{atom_type}"
                 )
 
 

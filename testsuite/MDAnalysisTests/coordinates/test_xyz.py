@@ -92,9 +92,8 @@ class TestXYZWriter(BaseWriterTest):
                     rtol=0,
                     atol=1.5 * 10 ** (-ref.prec),
                     err_msg="coordinate mismatch between original and written "
-                    "trajectory at frame {} (orig) vs {} (copy)".format(
-                        orig_ts.frame, copy_ts.frame
-                    ),
+                    f"trajectory at frame {orig_ts.frame} (orig) vs "
+                    f"{copy_ts.frame} (copy)",
                 )
 
     def test_write_different_models_in_trajectory(self, ref, universe, tmpdir):
@@ -120,9 +119,8 @@ class TestXYZWriter(BaseWriterTest):
             2 * [""],
             [
                 None,
-                "frame 0 | Written by MDAnalysis XYZWriter (release {0})".format(
-                    __version__
-                ),
+                "frame 0 | Written by MDAnalysis XYZWriter (release "
+                f"{__version__})",
             ],
         ],
     )

@@ -73,10 +73,10 @@ except Exception as err:
         import logging
         import warnings
 
-        errmsg = "Failed to import duecredit due to {}".format(str(err))
+        errmsg = f"Failed to import duecredit due to {err!s}"
         warnings.warn(errmsg)
         logging.getLogger("duecredit").error(
-            "Failed to import duecredit due to {}".format(str(err))
+            f"Failed to import duecredit due to {err!s}"
         )
     # else:
     #   Do not issue any warnings if duecredit is not installed;

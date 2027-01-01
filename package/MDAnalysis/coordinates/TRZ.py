@@ -216,9 +216,9 @@ class TRZReader(base.ReaderBase):
             data = np.fromfile(self.trzfile, dtype=self._dtype, count=1)
             if data["natoms"][0] != self.n_atoms:
                 raise ValueError(
-                    "Supplied n_atoms {} is incompatible "
+                    f"Supplied n_atoms {self.n_atoms} is incompatible "
                     "with provided trajectory file. "
-                    "Maybe `topology` is wrong?".format(self.n_atoms)
+                    "Maybe `topology` is wrong?"
                 )
             ts.frame = data["nframe"][0] - 1  # 0 based for MDA
             ts.data["frame"] = data["ntrj"][0]  # moved from attr to data
@@ -595,9 +595,9 @@ class TRZWriter(base.WriterBase):
             faked_attrs.append("time")
         if faked_attrs:
             warnings.warn(
-                "Timestep didn't have the following attributes: '{0}', "
+                "Timestep didn't have the following attributes: "
+                f"'{', '.join(faked_attrs)}', "
                 "these will be set to 0 in the output trajectory"
-                "".format(", ".join(faked_attrs))
             )
 
         # Convert other stuff into our format

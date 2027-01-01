@@ -376,8 +376,8 @@ inconsistent results",
             expected_value,
             rtol=0,
             atol=1.5e-7,
-            err_msg="Harmonic Ensemble Similarity to itself\
-                                 not zero:{0:f}".format(result_value),
+            err_msg=f"Harmonic Ensemble Similarity to itself\
+                                 not zero:{result_value:f}",
         )
 
     def test_hes(self, ens1, ens2):
@@ -386,9 +386,7 @@ inconsistent results",
         min_bound = 1e5
         assert result_value > min_bound, (
             "Unexpected value for Harmonic "
-            "Ensemble Similarity: {0:f}. Expected {1:f}.".format(
-                result_value, min_bound
-            )
+            f"Ensemble Similarity: {result_value:f}. Expected {min_bound:f}."
         )
 
     def test_hes_custom_weights(self, ens1, ens2):
@@ -415,9 +413,8 @@ inconsistent results",
             expected_value,
             rtol=0,
             atol=1.5e3,
-            err_msg="Unexpected value for Harmonic Ensemble Similarity: {0:f}. Expected {1:f}.".format(
-                result_value, expected_value
-            ),
+            err_msg="Unexpected value for Harmonic Ensemble Similarity: "
+            f"{result_value:f}. Expected {expected_value:f}.",
         )
 
     def test_ces_to_self(self, ens1):
@@ -434,9 +431,8 @@ inconsistent results",
             expected_value,
             rtol=0,
             atol=1.5e-7,
-            err_msg="ClusteringEnsemble Similarity to itself not zero: {0:f}".format(
-                result_value
-            ),
+            err_msg="ClusteringEnsemble Similarity to itself not zero: "
+            f"{result_value:f}",
         )
 
     def test_ces(self, ens1, ens2):
@@ -448,9 +444,8 @@ inconsistent results",
             expected_value,
             rtol=0,
             atol=1.5e-2,
-            err_msg="Unexpected value for Cluster Ensemble Similarity: {0:f}. Expected {1:f}.".format(
-                result_value, expected_value
-            ),
+            err_msg="Unexpected value for Cluster Ensemble Similarity: "
+            f"{result_value:f}. Expected {expected_value:f}.",
         )
 
     def test_dres_to_self(self, ens1):
@@ -462,9 +457,8 @@ inconsistent results",
             expected_value,
             rtol=0,
             atol=1.5e-2,
-            err_msg="Dim. Reduction Ensemble Similarity to itself not zero: {0:f}".format(
-                result_value
-            ),
+            err_msg="Dim. Reduction Ensemble Similarity to itself not zero: "
+            f"{result_value:f}",
         )
 
     def test_dres(self, ens1, ens2):
@@ -475,9 +469,8 @@ inconsistent results",
         upper_bound = 0.6
         assert result_value < upper_bound, (
             "Unexpected value for Dim. "
-            "reduction Ensemble Similarity: {0:f}. Expected {1:f}.".format(
-                result_value, upper_bound
-            )
+            f"reduction Ensemble Similarity: {result_value:f}. Expected "
+            f"{upper_bound:f}."
         )
 
     @pytest.mark.xfail  # sporadically fails, see Issue #2158
@@ -495,9 +488,9 @@ inconsistent results",
             expected_value,
             rtol=0,
             atol=1.5e-1,
-            err_msg="Unexpected value for Dim. reduction Ensemble Similarity: {0:f}. Expected {1:f}.".format(
-                result_value, expected_value
-            ),
+            err_msg="Unexpected value for Dim. reduction Ensemble "
+            f"Similarity: {result_value:f}. Expected "
+            f"{expected_value:f}.",
         )
 
     def test_ces_convergence(self, ens1):
@@ -699,14 +692,14 @@ class TestEncoreClustering(object):
         expected_value = 7
         assert (
             len(cluster_collection) == expected_value
-        ), "Unexpected " "results: {0}".format(cluster_collection)
+        ), f"Unexpected results: {cluster_collection}"
 
     def test_clustering_two_ensembles(self, ens1, ens2):
         cluster_collection = encore.cluster([ens1, ens2])
         expected_value = 14
         assert (
             len(cluster_collection) == expected_value
-        ), "Unexpected " "results: {0}".format(cluster_collection)
+        ), f"Unexpected results: {cluster_collection}"
 
     @pytest.mark.xfail(
         platform.machine() == "arm64" and platform.system() == "Darwin",
@@ -717,7 +710,7 @@ class TestEncoreClustering(object):
         expected_value = 40
         assert (
             len(cluster_collection) == expected_value
-        ), "Unexpected result:" " {0}".format(cluster_collection)
+        ), f"Unexpected result: {cluster_collection}"
 
     def test_clustering_two_methods(self, ens1):
         cluster_collection = encore.cluster(
@@ -729,7 +722,7 @@ class TestEncoreClustering(object):
         )
         assert len(cluster_collection[0]) == len(
             cluster_collection[1]
-        ), "Unexpected result: {0}".format(cluster_collection)
+        ), f"Unexpected result: {cluster_collection}"
 
     def test_clustering_AffinityPropagationNative_direct(self, ens1):
         method = encore.AffinityPropagationNative()
@@ -738,7 +731,7 @@ class TestEncoreClustering(object):
         expected_value = 7
         assert (
             len(set(cluster_assignment)) == expected_value
-        ), "Unexpected result: {0}".format(cluster_assignment)
+        ), f"Unexpected result: {cluster_assignment}"
 
     def test_clustering_AffinityPropagation_direct(self, ens1):
         pytest.importorskip("sklearn")
@@ -748,7 +741,7 @@ class TestEncoreClustering(object):
         expected_value = 7
         assert (
             len(set(cluster_assignment)) == expected_value
-        ), "Unexpected result: {0}".format(cluster_assignment)
+        ), f"Unexpected result: {cluster_assignment}"
 
     def test_clustering_KMeans_direct(self, ens1):
         pytest.importorskip("sklearn")
@@ -759,7 +752,7 @@ class TestEncoreClustering(object):
         cluster_assignment = method(coordinates)
         assert (
             len(set(cluster_assignment)) == clusters
-        ), "Unexpected result: {0}".format(cluster_assignment)
+        ), f"Unexpected result: {cluster_assignment}"
 
     def test_clustering_DBSCAN_direct(self, ens1):
         pytest.importorskip("sklearn")
@@ -769,7 +762,7 @@ class TestEncoreClustering(object):
         expected_value = 2
         assert (
             len(set(cluster_assignment)) == expected_value
-        ), "Unexpected result: {0}".format(cluster_assignment)
+        ), f"Unexpected result: {cluster_assignment}"
 
     def test_clustering_two_different_methods(self, ens1):
         pytest.importorskip("sklearn")
@@ -782,14 +775,14 @@ class TestEncoreClustering(object):
         )
         assert len(cluster_collection[0]) == len(
             cluster_collection[1]
-        ), "Unexpected result: {0}".format(cluster_collection)
+        ), f"Unexpected result: {cluster_collection}"
 
     def test_clustering_method_w_no_distance_matrix(self, ens1):
         pytest.importorskip("sklearn")
         cluster_collection = encore.cluster([ens1], method=encore.KMeans(10))
-        assert len(cluster_collection) == 10, "Unexpected result: {0}".format(
-            cluster_collection
-        )
+        assert (
+            len(cluster_collection) == 10
+        ), f"Unexpected result: {cluster_collection}"
 
     def test_clustering_two_methods_one_w_no_distance_matrix(self, ens1):
         pytest.importorskip("sklearn")
@@ -799,7 +792,7 @@ class TestEncoreClustering(object):
         )
         assert len(cluster_collection[0]) == len(
             cluster_collection[0]
-        ), "Unexpected result: {0}".format(cluster_collection)
+        ), f"Unexpected result: {cluster_collection}"
 
     def test_sklearn_affinity_propagation(self, ens1):
         pytest.importorskip("sklearn")
@@ -810,7 +803,7 @@ class TestEncoreClustering(object):
         assert len(cc1) == len(cc2), (
             "Native and sklearn implementations of affinity "
             "propagation don't agree: mismatch in number of "
-            "clusters: {0} {1}".format(len(cc1), len(cc2))
+            f"clusters: {len(cc1)} {len(cc2)}"
         )
 
     def test_ClusterCollection_init(self, cc):
@@ -994,7 +987,7 @@ class TestEncoreClusteringSklearn(object):
         )
         assert self.n_clusters == len(ccs), (
             "Basic clustering test failed to give the right"
-            "number of clusters: {0} vs {1}".format(self.n_clusters, len(ccs))
+            f"number of clusters: {self.n_clusters} vs {len(ccs)}"
         )
 
 
@@ -1033,9 +1026,8 @@ class TestEncoreDimensionalityReduction(object):
         assert_equal(
             coordinates.shape[0],
             dimension,
-            err_msg="Unexpected result in dimensionality reduction: {0}".format(
-                coordinates
-            ),
+            err_msg="Unexpected result in dimensionality reduction: "
+            f"{coordinates}",
         )
 
     def test_dimensionality_reduction_two_ensembles(self, ens1, ens2):
@@ -1044,9 +1036,8 @@ class TestEncoreDimensionalityReduction(object):
         assert_equal(
             coordinates.shape[0],
             dimension,
-            err_msg="Unexpected result in dimensionality reduction: {0}".format(
-                coordinates
-            ),
+            err_msg="Unexpected result in dimensionality reduction: "
+            f"{coordinates}",
         )
 
     def test_dimensionality_reduction_three_ensembles_two_identical(
@@ -1064,9 +1055,8 @@ class TestEncoreDimensionalityReduction(object):
             coordinates_ens3,
             rtol=0,
             atol=1.5,
-            err_msg="Unexpected result in dimensionality reduction: {0}".format(
-                coordinates
-            ),
+            err_msg="Unexpected result in dimensionality reduction: "
+            f"{coordinates}",
         )
 
     def test_dimensionality_reduction_specified_dimension(self, ens1, ens2):
@@ -1080,9 +1070,8 @@ class TestEncoreDimensionalityReduction(object):
         assert_equal(
             coordinates.shape[0],
             dimension,
-            err_msg="Unexpected result in dimensionality reduction: {0}".format(
-                coordinates
-            ),
+            err_msg="Unexpected result in dimensionality reduction: "
+            f"{coordinates}",
         )
 
     def test_dimensionality_reduction_SPENative_direct(self, ens1):
@@ -1093,9 +1082,8 @@ class TestEncoreDimensionalityReduction(object):
         assert_equal(
             coordinates.shape[0],
             dimension,
-            err_msg="Unexpected result in dimensionality reduction: {0}".format(
-                coordinates
-            ),
+            err_msg="Unexpected result in dimensionality reduction: "
+            f"{coordinates}",
         )
 
     def test_dimensionality_reduction_PCA_direct(self, ens1):
@@ -1108,9 +1096,8 @@ class TestEncoreDimensionalityReduction(object):
         assert_equal(
             coordinates.shape[0],
             dimension,
-            err_msg="Unexpected result in dimensionality reduction: {0}".format(
-                coordinates
-            ),
+            err_msg="Unexpected result in dimensionality reduction: "
+            f"{coordinates}",
         )
 
     def test_dimensionality_reduction_different_method(self, ens1, ens2):
@@ -1123,9 +1110,8 @@ class TestEncoreDimensionalityReduction(object):
         assert_equal(
             coordinates.shape[0],
             dimension,
-            err_msg="Unexpected result in dimensionality reduction: {0}".format(
-                coordinates
-            ),
+            err_msg="Unexpected result in dimensionality reduction: "
+            f"{coordinates}",
         )
 
     def test_dimensionality_reduction_two_methods(self, ens1, ens2):

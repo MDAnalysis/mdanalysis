@@ -131,7 +131,7 @@ class Models(SegmentAttr):
         """
         model_ids = np.unique(self.segments.models)
 
-        return [self.select_atoms("model {}".format(i)) for i in model_ids]
+        return [self.select_atoms(f"model {i}") for i in model_ids]
 
     transplants["Universe"].append(
         ("models", property(models, None, None, models.__doc__))

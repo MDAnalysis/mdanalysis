@@ -303,8 +303,8 @@ class PDBQTWriter(base.WriterBase):
         if missing_topology:
             warnings.warn(
                 "Supplied AtomGroup was missing the following attributes: "
-                "{miss}. These will be written with default values. "
-                "".format(miss=", ".join(missing_topology))
+                f"{', '.join(missing_topology)}. These will be written with "
+                "default values. "
             )
 
         # check if any coordinates are illegal (coordinates are already
@@ -317,11 +317,10 @@ class PDBQTWriter(base.WriterBase):
                 if err.errno == errno.ENOENT:
                     pass
             raise ValueError(
-                "PDB files must have coordinate values between {0:.3f}"
-                " and {1:.3f} Angstroem: No file was written."
-                "".format(
-                    self.pdb_coor_limits["min"], self.pdb_coor_limits["max"]
-                )
+                "PDB files must have coordinate values between "
+                f"{self.pdb_coor_limits['min']:.3f}"
+                f" and {self.pdb_coor_limits['max']:.3f} Angstroem: No file "
+                "was written."
             )
 
         # Write title record

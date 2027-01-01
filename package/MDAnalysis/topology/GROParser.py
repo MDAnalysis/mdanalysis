@@ -114,7 +114,7 @@ class GROParser(TopologyReaderBase):
         if not np.all(names):
             missing = np.where(names == "")
             raise IOError(
-                "Missing atom name on line: {0}" "".format(missing[0][0] + 3)
+                f"Missing atom name on line: {missing[0][0] + 3}"
             )  # 2 header, 1 based
 
         # Fix wrapping of resids (if we ever saw a wrap)

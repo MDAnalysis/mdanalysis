@@ -188,9 +188,7 @@ class TestUniverseCreation(object):
 
             if os.name == "nt":
                 subprocess.call(
-                    "icacls {filename} /deny Users:RX".format(
-                        filename=temp_file
-                    ),
+                    f"icacls {temp_file} /deny Users:RX",
                     shell=True,
                 )
             else:
@@ -1167,9 +1165,7 @@ class TestAddTopologyObjects(object):
         ),
     )
     def test_add_wrong_number_of_atoms_error(self, universe, attr, n):
-        errmsg = (
-            "{} must be an iterable of " "tuples with {} atom indices"
-        ).format(attr, n)
+        errmsg = f"{attr} must be an iterable of tuples with {n} atom indices"
         idx = [(0, 1), (0, 1, 2), (8, 22, 1, 3), (5, 3, 4, 2)]
         self._check_invalid_addition(universe, attr, idx, errmsg)
 
@@ -1352,9 +1348,7 @@ class TestDeleteTopologyObjects(object):
     )
     def test_delete_wrong_number_of_atoms_error(self, universe, attr, n):
         idx = [(0, 1), (0, 1, 2), (8, 22, 1, 3), (5, 3, 4, 2)]
-        errmsg = (
-            "{} must be an iterable of " "tuples with {} atom indices"
-        ).format(attr, n)
+        errmsg = f"{attr} must be an iterable of tuples with {n} atom indices"
         self._check_invalid_deleted(universe, attr, idx, errmsg)
 
     @pytest.mark.parametrize("attr,values", existing_atom_indices)
