@@ -54,6 +54,8 @@ Fixes
    docstrings (Issue #5575).
 
 Enhancements
+ * Improved PCA performance by computing covariance matrix via batched BLAS matrix
+   multiply instead of per-frame outer product accumulation (PR #5352)
  * DSSP finds the hydrogens of all residues with one selection instead of
    one per residue, so constructing DSSP is 30-50x faster, and fills in
    hydrogen positions without a loop over residues for
