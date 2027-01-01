@@ -59,8 +59,8 @@ def capping(ref, ace, nma, output):
         ace,
         ref,
         select={
-            "mobile": "resid {0} and backbone".format(resid_min),
-            "reference": "resid {0} and backbone".format(resid_min),
+            "mobile": f"resid {resid_min} and backbone",
+            "reference": f"resid {resid_min} and backbone",
         },
         strict=True,
     )
@@ -68,12 +68,9 @@ def capping(ref, ace, nma, output):
         nma,
         ref,
         select={
-            "mobile": "resid {0} and backbone and not (resname NMA NME)".format(
-                resid_max
-            ),
-            "reference": "resid {0} and (backbone or name OT2)".format(
-                resid_max
-            ),
+            "mobile": f"resid {resid_max} and backbone and not (resname NMA "
+            "NME)",
+            "reference": f"resid {resid_max} and (backbone or name OT2)",
         },
         strict=True,
     )
@@ -83,8 +80,8 @@ def capping(ref, ace, nma, output):
     u = Merge(
         ace.select_atoms("resname ACE"),
         ref.select_atoms(
-            "not (resid {0} and name HT*) and not (resid {1} and (name HT* OT1))"
-            "".format(resid_min, resid_max)
+            f"not (resid {resid_min} and name HT*) and not (resid "
+            f"{resid_max} and (name HT* OT1))"
         ),
         nma.select_atoms("resname NME NMA"),
     )

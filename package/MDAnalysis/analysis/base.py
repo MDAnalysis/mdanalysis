@@ -1148,8 +1148,9 @@ def _filter_baseanalysis_kwargs(function, kwargs):
     for base_kw in base_kwargs.keys():
         if base_kw in argspec.args:
             raise ValueError(
-                "argument name '{}' clashes with AnalysisBase argument."
-                "Now allowed are: {}".format(base_kw, base_kwargs.keys())
+                f"argument name '{base_kw}' clashes with AnalysisBase "
+                "argument."
+                f"Now allowed are: {base_kwargs.keys()}"
             )
 
     base_args = {}

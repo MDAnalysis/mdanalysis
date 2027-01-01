@@ -468,8 +468,7 @@ class TestAlign(object):
             desired,
             rtol=0,
             atol=1.5e-5,
-            err_msg="frame {0:d} of fit does not have "
-            "expected RMSD".format(frame),
+            err_msg=f"frame {frame:d} of fit does not have expected RMSD",
         )
 
     def test_alignto_checks_selections(self, universe, reference):

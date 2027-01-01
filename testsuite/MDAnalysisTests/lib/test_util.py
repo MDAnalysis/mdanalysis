@@ -659,7 +659,7 @@ class TestGuessFormat(object):
     )
     def test_get_extention(self, extention):
         """Check that get_ext works"""
-        file_name = "file.{0}".format(extention)
+        file_name = f"file.{extention}"
         a, b = util.get_ext(file_name)
 
         assert a == "file"
@@ -672,7 +672,7 @@ class TestGuessFormat(object):
     )
     def test_compressed_without_compression_extention(self, extention):
         """Check that format suffixed by compressed extension works"""
-        file_name = "file.{0}".format(extention)
+        file_name = f"file.{extention}"
         a = util.format_from_filename_extension(file_name)
         # expect answer to always be uppercase
         assert a == extention.upper()
@@ -685,7 +685,7 @@ class TestGuessFormat(object):
     @pytest.mark.parametrize("compression_extention", compressed_extensions)
     def test_compressed(self, extention, compression_extention):
         """Check that format suffixed by compressed extension works"""
-        file_name = "file.{0}{1}".format(extention, compression_extention)
+        file_name = f"file.{extention}{compression_extention}"
         a = util.format_from_filename_extension(file_name)
         # expect answer to always be uppercase
         assert a == extention.upper()
@@ -696,7 +696,7 @@ class TestGuessFormat(object):
         + [format_tuple[0].lower() for format_tuple in formats],
     )
     def test_guess_format(self, extention):
-        file_name = "file.{0}".format(extention)
+        file_name = f"file.{extention}"
         a = util.guess_format(file_name)
         # expect answer to always be uppercase
         assert a == extention.upper()
@@ -708,7 +708,7 @@ class TestGuessFormat(object):
     )
     @pytest.mark.parametrize("compression_extention", compressed_extensions)
     def test_guess_format_compressed(self, extention, compression_extention):
-        file_name = "file.{0}{1}".format(extention, compression_extention)
+        file_name = f"file.{extention}{compression_extention}"
         a = util.guess_format(file_name)
         # expect answer to always be uppercase
         assert a == extention.upper()
@@ -722,7 +722,7 @@ class TestGuessFormat(object):
         ],
     )
     def test_get_parser(self, extention, parser):
-        file_name = "file.{0}".format(extention)
+        file_name = f"file.{extention}"
         a = mda.topology.core.get_parser_for(file_name)
 
         assert a == parser
@@ -739,7 +739,7 @@ class TestGuessFormat(object):
     def test_get_parser_compressed(
         self, extention, parser, compression_extention
     ):
-        file_name = "file.{0}{1}".format(extention, compression_extention)
+        file_name = f"file.{extention}{compression_extention}"
         a = mda.topology.core.get_parser_for(file_name)
 
         assert a == parser
@@ -753,7 +753,7 @@ class TestGuessFormat(object):
         ],
     )
     def test_get_parser_invalid(self, extention):
-        file_name = "file.{0}".format(extention)
+        file_name = f"file.{extention}"
         with pytest.raises(ValueError):
             mda.topology.core.get_parser_for(file_name)
 
@@ -766,7 +766,7 @@ class TestGuessFormat(object):
         ],
     )
     def test_get_reader(self, extention, reader):
-        file_name = "file.{0}".format(extention)
+        file_name = f"file.{extention}"
         a = mda.coordinates.core.get_reader_for(file_name)
 
         assert a == reader
@@ -783,7 +783,7 @@ class TestGuessFormat(object):
     def test_get_reader_compressed(
         self, extention, reader, compression_extention
     ):
-        file_name = "file.{0}{1}".format(extention, compression_extention)
+        file_name = f"file.{extention}{compression_extention}"
         a = mda.coordinates.core.get_reader_for(file_name)
 
         assert a == reader
@@ -797,7 +797,7 @@ class TestGuessFormat(object):
         ],
     )
     def test_get_reader_invalid(self, extention):
-        file_name = "file.{0}".format(extention)
+        file_name = f"file.{extention}"
         with pytest.raises(ValueError):
             mda.coordinates.core.get_reader_for(file_name)
 
@@ -1268,13 +1268,9 @@ class TestWarnIfNotUnique(object):
 
     def warn_msg(self, func, group, group_name):
         msg = (
-            "{}.{}(): {} {} contains duplicates. Results might be "
-            "biased!".format(
-                group.__class__.__name__,
-                func.__name__,
-                group_name,
-                group.__repr__(),
-            )
+            f"{group.__class__.__name__}.{func.__name__}(): {group_name} "
+            f"{group.__repr__()} contains duplicates. Results might be "
+            "biased!"
         )
         return msg
 
@@ -1410,7 +1406,7 @@ class TestWarnIfNotUnique(object):
         msg = self.warn_msg(
             func,
             atoms + atoms[0],
-            "'unnamed {}'".format(atoms.__class__.__name__),
+            f"'unnamed {atoms.__class__.__name__}'",
         )
         with pytest.warns(DuplicateWarning) as w:
             func(atoms + atoms[0])
@@ -1839,25 +1835,23 @@ def test_deprecate(old_name, new_name, remove, message, release="2.7.1"):
     doc = oldfunc.__doc__
     name = old_name if old_name else AlternateUniverse.__name__
 
-    deprecation_line_1 = ".. deprecated:: {0}".format(release)
+    deprecation_line_1 = f".. deprecated:: {release}"
     assert re.search(deprecation_line_1, doc)
 
     if message:
         deprecation_line_2 = message
     else:
         if new_name is None:
-            default_message = "`{0}` is deprecated!".format(name)
+            default_message = f"`{name}` is deprecated!"
         else:
-            default_message = "`{0}` is deprecated, use `{1}` instead!".format(
-                name, new_name
+            default_message = (
+                f"`{name}` is deprecated, use `{new_name}` instead!"
             )
         deprecation_line_2 = default_message
     assert re.search(deprecation_line_2, doc)
 
     if remove:
-        deprecation_line_3 = "`{0}` will be removed in release {1}".format(
-            name, remove
-        )
+        deprecation_line_3 = f"`{name}` will be removed in release {remove}"
         assert re.search(deprecation_line_3, doc)
 
     # check that the old docs are still present

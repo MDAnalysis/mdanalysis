@@ -363,9 +363,7 @@ class DATAWriter(base.WriterBase):
         )
         for index, vel in zip(indices, velocities):
             self.f.write(
-                "{i:d} {x:.10f} {y:.10f} {z:.10f}\n".format(
-                    i=index, x=vel[0], y=vel[1], z=vel[2]
-                )
+                f"{index:d} {vel[0]:.10f} {vel[1]:.10f} {vel[2]:.10f}\n"
             )
 
     def _write_masses(self, atoms):
@@ -377,9 +375,7 @@ class DATAWriter(base.WriterBase):
         for atype in range(1, max_type + 1):
             # search entire universe for mass info, not just writing selection
             masses = set(
-                atoms.universe.atoms.select_atoms(
-                    "type {:d}".format(atype)
-                ).masses
+                atoms.universe.atoms.select_atoms(f"type {atype:d}").masses
             )
             if len(masses) == 0:
                 mass_dict[atype] = 1.0
@@ -391,16 +387,16 @@ class DATAWriter(base.WriterBase):
                     + "atoms with same type must have same mass"
                 )
         for atype, mass in mass_dict.items():
-            self.f.write("{:d} {:f}\n".format(atype, mass))
+            self.f.write(f"{atype:d} {mass:f}\n")
 
     def _write_bonds(self, bonds):
         self.f.write("\n")
-        self.f.write("{}\n".format(btype_sections[bonds.btype]))
+        self.f.write(f"{btype_sections[bonds.btype]}\n")
         self.f.write("\n")
         for bond, i in zip(bonds, range(1, len(bonds) + 1)):
             try:
                 self.f.write(
-                    "{:d} {:d} ".format(i, int(bond.type))
+                    f"{i:d} {int(bond.type):d} "
                     + " ".join((bond.atoms.indices + 1).astype(str))
                     + "\n"
                 )
@@ -420,14 +416,12 @@ class DATAWriter(base.WriterBase):
                 mdamath.triclinic_vectors(dimensions), inplace=False
             )
         self.f.write("\n")
-        self.f.write("{:f} {:f} xlo xhi\n".format(0.0, triv[0][0]))
-        self.f.write("{:f} {:f} ylo yhi\n".format(0.0, triv[1][1]))
-        self.f.write("{:f} {:f} zlo zhi\n".format(0.0, triv[2][2]))
+        self.f.write(f"{0.0:f} {triv[0][0]:f} xlo xhi\n")
+        self.f.write(f"{0.0:f} {triv[1][1]:f} ylo yhi\n")
+        self.f.write(f"{0.0:f} {triv[2][2]:f} zlo zhi\n")
         if any([triv[1][0], triv[2][0], triv[2][1]]):
             self.f.write(
-                "{xy:f} {xz:f} {yz:f} xy xz yz\n".format(
-                    xy=triv[1][0], xz=triv[2][0], yz=triv[2][1]
-                )
+                f"{triv[1][0]:f} {triv[2][0]:f} {triv[2][1]:f} xy xz yz\n"
             )
         self.f.write("\n")
 
@@ -489,7 +483,7 @@ class DATAWriter(base.WriterBase):
         with util.openany(self.filename, "wt") as self.f:
             self.f.write("LAMMPS data file via MDAnalysis\n")
             self.f.write("\n")
-            self.f.write("{:>12d}  atoms\n".format(len(atoms)))
+            self.f.write(f"{len(atoms):>12d}  atoms\n")
 
             attrs = [
                 ("bond", "bonds"),
@@ -500,24 +494,18 @@ class DATAWriter(base.WriterBase):
 
             for btype, attr_name in attrs:
                 features[btype] = atoms.__getattribute__(attr_name)
-                self.f.write(
-                    "{:>12d}  {}\n".format(len(features[btype]), attr_name)
-                )
+                self.f.write(f"{len(features[btype]):>12d}  {attr_name}\n")
                 features[btype] = features[btype].atomgroup_intersection(
                     atoms, strict=True
                 )
 
             self.f.write("\n")
             self.f.write(
-                "{:>12d}  atom types\n".format(
-                    max(atoms.types.astype(np.int32))
-                )
+                f"{max(atoms.types.astype(np.int32)):>12d}  atom types\n"
             )
 
             for btype, attr in features.items():
-                self.f.write(
-                    "{:>12d}  {} types\n".format(len(attr.types()), btype)
-                )
+                self.f.write(f"{len(attr.types()):>12d}  {btype} types\n")
 
             self._write_dimensions(atoms.dimensions)
 

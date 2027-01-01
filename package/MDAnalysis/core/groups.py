@@ -321,9 +321,8 @@ class _TopologyAttrContainer(object):
             or hasattr(self, attr)
         ):  # preexisting (eg properties) allowed
             raise AttributeError(
-                "Cannot set arbitrary attributes to a {}".format(
-                    "Group" if self._is_group else "Component"
-                )
+                "Cannot set arbitrary attributes to a "
+                f"{'Group' if self._is_group else 'Component'}"
             )
         # if it is, we allow the setattr to proceed by deferring to the super
         # behaviour (ie do it)
@@ -434,12 +433,10 @@ class _MutableBase(object):
 
         else:
             clean = attr.lower().replace("_", "")
-            err = "{selfcls} has no attribute {attr}. ".format(
-                selfcls=selfcls, attr=attr
-            )
+            err = f"{selfcls} has no attribute {attr}. "
             if clean in _TOPOLOGY_ATTRNAMES:
                 match = _TOPOLOGY_ATTRNAMES[clean]
-                err += "Did you mean {match}?".format(match=match)
+                err += f"Did you mean {match}?"
             raise AttributeError(err)
 
     def get_connections(self, typename, outside=True):
@@ -523,17 +520,13 @@ def _only_same_level(function):
     def wrapped(self, other):
         if not isinstance(other, (ComponentBase, GroupBase)):  # sanity check
             raise TypeError(
-                "Can't perform '{}' between objects:"
-                " '{}' and '{}'".format(
-                    function.__name__,
-                    type(self).__name__,
-                    type(other).__name__,
-                )
+                f"Can't perform '{function.__name__}' between objects:"
+                f" '{type(self).__name__}' and '{type(other).__name__}'"
             )
         if self.level != other.level:
             raise TypeError(
-                "Can't perform '{}' on different level objects"
-                "".format(function.__name__)
+                f"Can't perform '{function.__name__}' on different level "
+                "objects"
             )
         if self.universe is not other.universe:
             raise ValueError(
@@ -690,19 +683,19 @@ class GroupBase(_MutableBase):
 
     def __repr__(self):
         name = self.level.name
-        return "<{}Group with {} {}{}>" "".format(
-            name.capitalize(), len(self), name, "s"[len(self) == 1 :]
+        return (
+            f"<{name.capitalize()}Group with {len(self)} "
+            f"{name}{'s'[len(self) == 1 :]}>"
         )  # Shorthand for a conditional plural 's'.
 
     def __str__(self):
         name = self.level.name
         if len(self) <= 10:
-            return "<{}Group {}>".format(name.capitalize(), repr(list(self)))
+            return f"<{name.capitalize()}Group {list(self)!r}>"
         else:
-            return "<{}Group {}, ..., {}>".format(
-                name.capitalize(),
-                repr(list(self)[:3])[:-1],
-                repr(list(self)[-3:])[1:],
+            return (
+                f"<{name.capitalize()}Group {repr(list(self)[:3])[:-1]}, "
+                f"..., {repr(list(self)[-3:])[1:]}>"
             )
 
     def __add__(self, other):
@@ -742,9 +735,7 @@ class GroupBase(_MutableBase):
         else:
             raise TypeError(
                 "unsupported operand type(s) for +:"
-                " '{}' and '{}'".format(
-                    type(self).__name__, type(other).__name__
-                )
+                f" '{type(self).__name__}' and '{type(other).__name__}'"
             )
 
     def __sub__(self, other):
@@ -959,9 +950,9 @@ class GroupBase(_MutableBase):
             raise ValueError("This method does not accept compound='group'")
         else:
             raise ValueError(
-                "Unrecognized compound definition: {}\nPlease use"
+                f"Unrecognized compound definition: {compound}\nPlease use"
                 " one of 'residues', 'segments', 'molecules',"
-                " or 'fragments'.".format(compound)
+                " or 'fragments'."
             )
         return compound_indices
 
@@ -1395,9 +1386,9 @@ class GroupBase(_MutableBase):
             attribute_values = np.asarray(attribute)
             if len(attribute_values) != len(atoms):
                 raise ValueError(
-                    "The input array length ({}) does not match "
-                    "the number of atoms ({}) in the group."
-                    "".format(len(attribute_values), len(atoms))
+                    f"The input array length ({len(attribute_values)}) does "
+                    "not match "
+                    f"the number of atoms ({len(atoms)}) in the group."
                 )
 
         comp = compound.lower()
@@ -1862,10 +1853,9 @@ class GroupBase(_MutableBase):
             "fragments",
         ):
             raise ValueError(
-                "Unrecognized compound definition '{}'. "
+                f"Unrecognized compound definition '{compound}'. "
                 "Please use one of 'atoms', 'group', 'segments', "
                 "'residues', 'molecules', or 'fragments'."
-                "".format(compound)
             )
 
         if len(atoms) == 0:
@@ -1885,8 +1875,8 @@ class GroupBase(_MutableBase):
                     )
             elif ctr != "cog":
                 raise ValueError(
-                    "Unrecognized center definition '{}'. Please "
-                    "use one of 'com' or 'cog'.".format(center)
+                    f"Unrecognized center definition '{center}'. Please "
+                    "use one of 'com' or 'cog'."
                 )
             positions = atoms.positions
 
@@ -1896,9 +1886,9 @@ class GroupBase(_MutableBase):
                 if np.any(np.isnan(ctrpos)):
                     specifier = "the" if comp == "group" else "one of the"
                     raise ValueError(
-                        "Cannot use compound='{0}' with "
-                        "center='com' because {1} {0}'s total "
-                        "mass is zero.".format(comp, specifier)
+                        f"Cannot use compound='{comp}' with "
+                        f"center='com' because {specifier} {comp}'s total "
+                        "mass is zero."
                     )
             else:  # ctr == 'cog'
                 ctrpos = atoms.center_of_geometry(wrap=False, compound=comp)
@@ -2020,8 +2010,8 @@ class GroupBase(_MutableBase):
                     raise ValueError
             except (AttributeError, ValueError):
                 raise ValueError(
-                    "Unrecognized reference '{}'. Please use one "
-                    "of 'com', 'cog', or None.".format(reference)
+                    f"Unrecognized reference '{reference}'. Please use one "
+                    "of 'com', 'cog', or None."
                 )
         # Don't use hasattr(self, 'masses') because that's incredibly slow for
         # ResidueGroups or SegmentGroups
@@ -2084,7 +2074,7 @@ class GroupBase(_MutableBase):
                                 "Cannot perform unwrap with "
                                 "reference='com' because the "
                                 "total mass of at least one of "
-                                "the {} is zero.".format(comp)
+                                f"the {comp} is zero."
                             )
                         refpos = np.einsum(
                             "ijk,ijk->ik",
@@ -2852,17 +2842,14 @@ class AtomGroup(GroupBase):
             except AttributeError:
                 errmsg = (
                     "Can only set AtomGroup residues to Residue "
-                    "or ResidueGroup not {}".format(
-                        ", ".join(
-                            type(r) for r in new if not isinstance(r, Residue)
-                        )
-                    )
+                    "or ResidueGroup not "
+                    f"{', '.join(type(r) for r in new if not isinstance(r, Residue))}"
                 )
                 raise TypeError(errmsg) from None
         if not isinstance(r_ix, itertools.cycle) and len(r_ix) != len(self):
             raise ValueError(
-                "Incorrect size: {} for AtomGroup of size: {}"
-                "".format(len(new), len(self))
+                f"Incorrect size: {len(new)} for AtomGroup of size: "
+                f"{len(self)}"
             )
         # Optimisation TODO:
         # This currently rebuilds the tt len(self) times
@@ -2921,13 +2908,15 @@ class AtomGroup(GroupBase):
         # message from being overridden, we raise a RuntimeError instead.
         if self.isunique:
             msg = (
-                "{0}._unique_restore_mask is not available if the {0} is "
-                "unique. ".format(self.__class__.__name__)
+                f"{self.__class__.__name__}._unique_restore_mask is not "
+                f"available if the {self.__class__.__name__} is "
+                "unique. "
             )
         else:
             msg = (
-                "{0}._unique_restore_mask is only available after "
-                "accessing {0}.unique. ".format(self.__class__.__name__)
+                f"{self.__class__.__name__}._unique_restore_mask is only "
+                "available after "
+                f"accessing {self.__class__.__name__}.unique. "
             )
         msg += (
             "If you see this error message in an unmodified release "
@@ -3566,9 +3555,8 @@ class AtomGroup(GroupBase):
             if not isinstance(thing, AtomGroup):
                 raise TypeError(
                     "Passed groups must be AtomGroups. "
-                    "You provided {} for group '{}'".format(
-                        thing.__class__.__name__, group
-                    )
+                    f"You provided {thing.__class__.__name__} for group "
+                    f"'{group}'"
                 )
 
         selections = tuple(
@@ -3897,9 +3885,10 @@ class AtomGroup(GroupBase):
             else:
                 if test_trajectory is not trj:
                     raise ValueError(
-                        "The trajectory of {} provided to the frames keyword "
+                        f"The trajectory of {frames} provided to the frames "
+                        "keyword "
                         "attribute is different from the trajectory of the "
-                        "AtomGroup.".format(frames)
+                        "AtomGroup."
                     )
                 trj_frames = frames
 
@@ -3966,7 +3955,7 @@ class AtomGroup(GroupBase):
                 w.write(self.atoms)
             return
 
-        raise ValueError("No writer found for format: {}".format(filename))
+        raise ValueError(f"No writer found for format: {filename}")
 
     def sort(self, key="ix", keyfunc=None):
         """
@@ -4026,25 +4015,25 @@ class AtomGroup(GroupBase):
         idx = getattr(self.atoms, key)
         if len(idx) != len(self.atoms):
             raise ValueError(
-                "The array returned by the attribute '{}' "
+                f"The array returned by the attribute '{key}' "
                 "must have the same length as the number of "
-                "atoms in the input AtomGroup".format(key)
+                "atoms in the input AtomGroup"
             )
         if idx.ndim == 1:
             order = np.argsort(idx, kind="stable")
         elif idx.ndim > 1:
             if keyfunc is None:
                 raise NameError(
-                    "The {} attribute returns a multidimensional "
+                    f"The {key} attribute returns a multidimensional "
                     "array. In order to sort it, a function "
                     "returning a 1D array (to be used as the sort "
-                    "key) must be passed to the keyfunc argument".format(key)
+                    "key) must be passed to the keyfunc argument"
                 )
             sortkeys = keyfunc(idx)
             if sortkeys.ndim != 1:
                 raise ValueError(
                     "The function assigned to the argument "
-                    "'keyfunc':{} doesn't return a 1D array.".format(keyfunc)
+                    f"'keyfunc':{keyfunc} doesn't return a 1D array."
                 )
             order = np.argsort(sortkeys, kind="stable")
         return self.atoms[order]
@@ -4149,17 +4138,14 @@ class ResidueGroup(GroupBase):
             except AttributeError:
                 errmsg = (
                     "Can only set ResidueGroup segments to Segment "
-                    "or SegmentGroup, not {}".format(
-                        ", ".join(
-                            type(r) for r in new if not isinstance(r, Segment)
-                        )
-                    )
+                    "or SegmentGroup, not "
+                    f"{', '.join(type(r) for r in new if not isinstance(r, Segment))}"
                 )
                 raise TypeError(errmsg) from None
         if not isinstance(s_ix, itertools.cycle) and len(s_ix) != len(self):
             raise ValueError(
-                "Incorrect size: {} for ResidueGroup of size: {}"
-                "".format(len(new), len(self))
+                f"Incorrect size: {len(new)} for ResidueGroup of size: "
+                f"{len(self)}"
             )
         # Optimisation TODO:
         # This currently rebuilds the tt len(self) times
@@ -4554,9 +4540,7 @@ class ComponentBase(_MutableBase):
         else:
             raise TypeError(
                 "unsupported operand type(s) for +:"
-                " '{}' and '{}'".format(
-                    type(self).__name__, type(other).__name__
-                )
+                f" '{type(self).__name__}' and '{type(other).__name__}'"
             )
 
     @property
@@ -4598,19 +4582,19 @@ class Atom(ComponentBase):
     """
 
     def __repr__(self):
-        me = "<Atom {}:".format(self.ix + 1)
+        me = f"<Atom {self.ix + 1}:"
         if hasattr(self, "name"):
-            me += " {}".format(self.name)
+            me += f" {self.name}"
         if hasattr(self, "type"):
-            me += " of type {}".format(self.type)
+            me += f" of type {self.type}"
         if hasattr(self, "resname"):
-            me += " of resname {},".format(self.resname)
+            me += f" of resname {self.resname},"
         if hasattr(self, "resid"):
-            me += " resid {}".format(self.resid)
+            me += f" resid {self.resid}"
         if hasattr(self, "segid"):
-            me += " and segid {}".format(self.segid)
+            me += f" and segid {self.segid}"
         if hasattr(self, "altLoc"):
-            me += " and altLoc {}".format(self.altLoc)
+            me += f" and altLoc {self.altLoc}"
         return me + ">"
 
     def __reduce__(self):
@@ -4633,8 +4617,7 @@ class Atom(ComponentBase):
     def residue(self, new):
         if not isinstance(new, Residue):
             raise TypeError(
-                "Can only set Atom residue to Residue, not {}"
-                "".format(type(new))
+                f"Can only set Atom residue to Residue, not {type(new)}"
             )
         self.universe._topology.tt.move_atom(self.ix, new.resindex)
 
@@ -4735,9 +4718,9 @@ class Residue(ComponentBase):
     def __repr__(self):
         me = "<Residue"
         if hasattr(self, "resname"):
-            me += " {},".format(self.resname)
+            me += f" {self.resname},"
         if hasattr(self, "resid"):
-            me += " {}".format(self.resid)
+            me += f" {self.resid}"
 
         return me + ">"
 
@@ -4765,8 +4748,7 @@ class Residue(ComponentBase):
     def segment(self, new):
         if not isinstance(new, Segment):
             raise TypeError(
-                "Can only set Residue segment to Segment, not {}"
-                "".format(type(new))
+                f"Can only set Residue segment to Segment, not {type(new)}"
             )
         self.universe._topology.tt.move_residue(self.ix, new.segindex)
 
@@ -4792,7 +4774,7 @@ class Segment(ComponentBase):
     def __repr__(self):
         me = "<Segment"
         if hasattr(self, "segid"):
-            me += " {}".format(self.segid)
+            me += f" {self.segid}"
         return me + ">"
 
     def __reduce__(self):
@@ -4988,11 +4970,10 @@ class UpdatingAtomGroup(AtomGroup):
         else:
             basegrp = "another AtomGroup."
         # With a shorthand to conditionally append the 's' in 'selections'.
-        return "{}, with selection{} {} on {}>".format(
-            basestr[:-1],
-            "s"[len(self._selection_strings) == 1 :],
-            sels,
-            basegrp,
+        return (
+            f"{basestr[:-1]}, with "
+            f"selection{'s'[len(self._selection_strings) == 1 :]} {sels} "
+            f"on {basegrp}>"
         )
 
     @property
@@ -5100,12 +5081,9 @@ def requires(*attrs):
                     missing = [attr for attr in attrs if not hasattr(a, attr)]
                     if missing:
                         raise NoDataError(
-                            "{funcname} failed. "
+                            f"{func.__name__} failed. "
                             "AtomGroup is missing the following required "
-                            "attributes: {attrs}".format(
-                                funcname=func.__name__,
-                                attrs=", ".join(missing),
-                            )
+                            f"attributes: {', '.join(missing)}"
                         )
             return func(*args, **kwargs)
 

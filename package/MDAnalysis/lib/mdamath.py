@@ -245,7 +245,7 @@ def sarrus_det(matrix: npt.NDArray) -> float | npt.NDArray:
     if ndim < 2 or shape[-2:] != (3, 3):
         raise ValueError(
             "Invalid matrix shape: must be (3, 3) or (..., 3, 3), "
-            "got {}.".format(shape)
+            f"got {shape}."
         )
     if ndim == 2:
         return _sarrus_det_single(m)

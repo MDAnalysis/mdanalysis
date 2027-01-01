@@ -81,7 +81,7 @@ class TestConversion(object):
         val = units.convert(value, u1, u2)
         assert val == pytest.approx(
             ref, abs=1.5e-7
-        ), "Conversion {0} --> {1} failed".format(u1, u2)
+        ), f"Conversion {u1} --> {u2} failed"
 
     nm = 12.34567
     A = nm * 10.0

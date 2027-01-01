@@ -38,10 +38,9 @@ def test_import():
 def test_matching_versions():
     import MDAnalysis.version
 
-    assert (
-        MDAnalysis.version.__version__ == MDAnalysisTests.__version__
-    ), "MDAnalysis release {0} must be installed to have meaningful tests, not {1}".format(
-        MDAnalysisTests.__version__, MDAnalysis.__version__
+    assert MDAnalysis.version.__version__ == MDAnalysisTests.__version__, (
+        f"MDAnalysis release {MDAnalysisTests.__version__} must be installed "
+        f"to have meaningful tests, not {MDAnalysis.__version__}"
     )
 
 
@@ -55,10 +54,9 @@ def test_version_format(version=None):
         r"(?P<MAJOR>\d+)\.(?P<MINOR>\d+)\.(?P<PATCH>\d+)(-(?P<suffix>\w+))?$",
         version,
     )
-    assert (
-        m
-    ), "version {0} does not match the MAJOR.MINOR.PATCH(-suffix) format".format(
-        version
+    assert m, (
+        f"version {version} does not match the MAJOR.MINOR.PATCH(-suffix) "
+        "format"
     )
 
 

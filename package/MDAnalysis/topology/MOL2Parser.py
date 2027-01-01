@@ -162,8 +162,8 @@ class MOL2Parser(TopologyReaderBase):
 
         if not len(blocks):
             raise ValueError(
-                "The mol2 file '{0}' needs to have at least one"
-                " @<TRIPOS>MOLECULE block".format(self.filename)
+                f"The mol2 file '{self.filename}' needs to have at least one"
+                " @<TRIPOS>MOLECULE block"
             )
         block = blocks[0]
 
@@ -183,9 +183,9 @@ class MOL2Parser(TopologyReaderBase):
 
         if not len(atom_lines):
             raise ValueError(
-                "The mol2 block ({0}:{1}) has no atoms".format(
-                    os.path.basename(self.filename), block["start_line"]
-                )
+                "The mol2 block "
+                f"({os.path.basename(self.filename)}:{block['start_line']}) "
+                "has no atoms"
             )
 
         ids = []

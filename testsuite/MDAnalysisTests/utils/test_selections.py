@@ -57,7 +57,7 @@ class _SelectionWriter(object):
 
     def _selection(self, universe):
         return universe.select_atoms(
-            "protein and name CA and bynum 1-{0}".format(self.max_number)
+            f"protein and name CA and bynum 1-{self.max_number}"
         )
 
     def _write(self, universe, namedfile, **kwargs):
@@ -123,7 +123,7 @@ class TestSelectionWriter_Gromacs(_SelectionWriter):
         header = namedfile.readline().strip()
         assert_equal(
             header,
-            "[ {0} ]".format(self.ref_name),
+            f"[ {self.ref_name} ]",
             err_msg="NDX file has wrong selection name",
         )
         indices = ndx2array(namedfile.readlines())

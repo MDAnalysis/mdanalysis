@@ -86,9 +86,7 @@ class DimensionalityReductionMethod(object):
 
         """
         raise NotImplementedError(
-            "Class {0} doesn't implement __call__()".format(
-                self.__class__.__name__
-            )
+            f"Class {self.__class__.__name__} doesn't implement __call__()"
         )
 
 

@@ -110,7 +110,7 @@ class DMSParser(TopologyReaderBase):
         # Fix by SB: Needed because sqlite3.connect does not raise anything
         # if file is not there
         if not os.path.isfile(self.filename):
-            raise IOError("No such file: {0}".format(self.filename))
+            raise IOError(f"No such file: {self.filename}")
 
         def dict_factory(cursor, row):
             """
@@ -146,7 +146,7 @@ class DMSParser(TopologyReaderBase):
                 try:
                     cur = con.cursor()
                     cur.row_factory = facs[dt]
-                    cur.execute("SELECT {} FROM particle" "".format(attrname))
+                    cur.execute(f"SELECT {attrname} FROM particle")
                     vals = cur.fetchall()
                 except sqlite3.DatabaseError:
                     errmsg = "Failed reading the atoms from DMS Database"

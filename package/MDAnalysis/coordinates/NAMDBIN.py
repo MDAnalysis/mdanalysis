@@ -149,4 +149,4 @@ class NAMDBINWriter(base.WriterBase):
             # Write NUMATOMS
             namdbin.write(pack("i", n_atoms))
             # Write Coordinate
-            namdbin.write(pack("{:d}d".format(len(coor)), *coor))
+            namdbin.write(pack(f"{len(coor):d}d", *coor))

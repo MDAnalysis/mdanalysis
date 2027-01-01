@@ -170,7 +170,7 @@ class TestPDBMetadata(object):
             assert_equal(
                 parsed,
                 reference,
-                err_msg="TITLE line {0} do not match".format(lineno),
+                err_msg=f"TITLE line {lineno} do not match",
             )
 
     def test_COMPND(self, universe):
@@ -191,7 +191,7 @@ class TestPDBMetadata(object):
             assert_equal(
                 parsed,
                 reference,
-                err_msg="COMPND line {0} do not match".format(lineno),
+                err_msg=f"COMPND line {lineno} do not match",
             )
 
     def test_REMARK(self, universe):
@@ -214,7 +214,7 @@ class TestPDBMetadata(object):
             assert_equal(
                 parsed,
                 reference,
-                err_msg="REMARK line {0} do not match".format(lineno),
+                err_msg=f"REMARK line {lineno} do not match",
             )
 
 
@@ -408,8 +408,8 @@ class TestPDBWriter(object):
             rtol=0,
             atol=1.5 * 10 ** (-self.prec),
             err_msg="Written coordinates do not "
-            "agree with original coordinates from frame %d"
-            % u.trajectory.frame,
+            "agree with original coordinates from frame "
+            f"{u.trajectory.frame:d}",
         )
 
     def test_write_nodims(self, universe_and_expected_dims, outfile):
@@ -453,8 +453,8 @@ class TestPDBWriter(object):
             rtol=0,
             atol=1.5 * 10 ** (-self.prec),
             err_msg="Written coordinates do not "
-            "agree with original coordinates from frame %d"
-            % u.trajectory.frame,
+            "agree with original coordinates from frame "
+            f"{u.trajectory.frame:d}",
         )
 
     def test_check_coordinate_limits_min(self, universe, outfile):
@@ -521,7 +521,7 @@ class TestPDBWriter(object):
             # line[10:14] == '9999' or '   1'
 
             # test appearance with white space
-            assert line[5:14] == "{0:>9d}".format(int(str(model)[-4:]))
+            assert line[5:14] == f"{int(str(model)[-4:]):>9d}"
 
             # test number (only last 4 digits)
             assert int(line[10:14]) == model % 10000
@@ -700,10 +700,10 @@ class TestMultiPDBReader(object):
                 len(u.atoms),
                 desired,
                 err_msg="The number of atoms "
-                "in the Universe (%d) does not"
+                f"in the Universe ({len(u.atoms):d}) does not"
                 " match the number "
-                "of atoms in the test case (%d) at frame %d"
-                % (len(u.atoms), desired, u.trajectory.frame),
+                f"of atoms in the test case ({desired:d}) at frame "
+                f"{u.trajectory.frame:d}",
             )
 
     def test_rewind(self, multiverse):
@@ -733,9 +733,9 @@ class TestMultiPDBReader(object):
         assert_equal(
             len(frames),
             u.trajectory.n_frames,
-            "iterated number of frames %d is not the expected number %d; "
-            "trajectory iterator fails to rewind"
-            % (len(frames), u.trajectory.n_frames),
+            f"iterated number of frames {len(frames):d} is not the expected "
+            f"number {u.trajectory.n_frames:d}; "
+            "trajectory iterator fails to rewind",
         )
 
     def test_slice_iteration(self, multiverse):
@@ -834,8 +834,9 @@ class TestMultiPDBReader(object):
             conect,
             desired,
             err_msg="The bond list does not match "
-            "the test reference; len(actual) is %d, len(desired) "
-            "is %d" % (len(u._topology.bonds.values), len(desired)),
+            "the test reference; len(actual) is "
+            f"{len(u._topology.bonds.values):d}, len(desired) "
+            f"is {len(desired):d}",
         )
 
 
@@ -923,16 +924,16 @@ class TestMultiPDBWriter(object):
             len(u2.atoms),
             desired_group,
             err_msg="MultiPDBWriter trajectory written for an "
-            "AtomGroup contains %d atoms, it should contain %d"
-            % (len(u2.atoms), desired_group),
+            f"AtomGroup contains {len(u2.atoms):d} atoms, it should contain "
+            f"{desired_group:d}",
         )
 
         assert_equal(
             len(u2.trajectory),
             desired_frames,
             err_msg="MultiPDBWriter trajectory written for an "
-            "AtomGroup contains %d frames, it should have %d"
-            % (len(u.trajectory), desired_frames),
+            f"AtomGroup contains {len(u.trajectory):d} frames, it should "
+            f"have {desired_frames:d}",
         )
 
     def test_write_all_timesteps(self, multiverse, outfile):
@@ -952,16 +953,16 @@ class TestMultiPDBWriter(object):
             len(u2.atoms),
             desired_group,
             err_msg="MultiPDBWriter trajectory written for an "
-            "AtomGroup contains %d atoms, it should contain %d"
-            % (len(u2.atoms), desired_group),
+            f"AtomGroup contains {len(u2.atoms):d} atoms, it should contain "
+            f"{desired_group:d}",
         )
 
         assert_equal(
             len(u2.trajectory),
             desired_frames,
             err_msg="MultiPDBWriter trajectory written for an "
-            "AtomGroup contains %d frames, it should have %d"
-            % (len(u.trajectory), desired_frames),
+            f"AtomGroup contains {len(u.trajectory):d} frames, it should "
+            f"have {desired_frames:d}",
         )
 
         with open(outfile, "r") as f:

@@ -145,9 +145,8 @@ class FHIAIMSReader(base.SingleFrameReaderBase):
                 if line.startswith("velocity"):
                     if not "atom" in oldline:
                         raise ValueError(
-                            "Non-conforming line (velocity must follow atom): ({0})in FHI-AIMS input file {0}".format(
-                                line, self.filename
-                            )
+                            "Non-conforming line (velocity must follow "
+                            f"atom): ({line})in FHI-AIMS input file {line}"
                         )
                     velocities.append(line.split()[1:])
                     oldline = line
@@ -160,9 +159,8 @@ class FHIAIMSReader(base.SingleFrameReaderBase):
                     oldline = line
                     continue
                 raise ValueError(
-                    "Non-conforming line: ({0})in FHI-AIMS input file {0}".format(
-                        line, self.filename
-                    )
+                    f"Non-conforming line: ({line})in FHI-AIMS input file "
+                    f"{line}"
                 )
 
         # positions and velocities are lists of lists of strings; they will be
@@ -171,9 +169,9 @@ class FHIAIMSReader(base.SingleFrameReaderBase):
 
         if len(velocities) not in (0, len(positions)):
             raise ValueError(
-                "Found incorrect number of velocity tags ({0}) in the FHI-AIMS file, should be {1}.".format(
-                    len(velocities), len(positions)
-                )
+                "Found incorrect number of velocity tags "
+                f"({len(velocities)}) in the FHI-AIMS file, should be "
+                f"{len(positions)}."
             )
         if len(lattice_vectors) not in (0, 3):
             raise ValueError(
@@ -294,8 +292,8 @@ class FHIAIMSWriter(base.WriterBase):
         if missing_topology:
             warnings.warn(
                 "Supplied AtomGroup was missing the following attributes: "
-                "{miss}. These will be written with default values. "
-                "".format(miss=", ".join(missing_topology))
+                f"{', '.join(missing_topology)}. These will be written with "
+                "default values. "
             )
 
         positions = ag.positions

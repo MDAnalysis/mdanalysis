@@ -165,12 +165,12 @@ def check_allowed_filetypes(readers, allowed):
         raise ValueError(
             "ChainReader: continuous=true only supported"
             " when all files are using the same reader. "
-            "Found: {}".format(readernames)
+            f"Found: {readernames}"
         )
     if readers[0].format not in allowed:
         raise NotImplementedError(
             "ChainReader: continuous=True only "
-            "supported for formats: {}".format(allowed)
+            f"supported for formats: {allowed}"
         )
 
 
@@ -466,9 +466,7 @@ class ChainReader(base.ReaderBase):
         # trajectory index i
         i = bisect.bisect_right(self._start_frames, k) - 1
         if i < 0:
-            raise IndexError(
-                "Cannot find trajectory for virtual frame {0:d}".format(k)
-            )
+            raise IndexError(f"Cannot find trajectory for virtual frame {k:d}")
         # local frame index f in trajectory i (frame indices are 0-based)
         f = k - self._start_frames[i]
         return i, f
@@ -585,8 +583,8 @@ class ChainReader(base.ReaderBase):
         if not np.allclose(values, value):
             bad_traj = np.array(self.filenames)[values != value]
             raise ValueError(
-                "The following trajectories do not have the correct {0} "
-                " ({1}):\n{2}".format(attr, value, bad_traj)
+                f"The following trajectories do not have the correct {attr} "
+                f" ({value}):\n{bad_traj}"
             )
         return value
 
@@ -595,7 +593,7 @@ class ChainReader(base.ReaderBase):
         # private method, not to be used by user to avoid a total mess
         if not (0 <= i < len(self.readers)):
             raise IndexError(
-                "Reader index must be 0 <= i < {0:d}".format(len(self.readers))
+                f"Reader index must be 0 <= i < {len(self.readers):d}"
             )
         self.__active_reader_index = i
         self.filename = self.filenames[i]
@@ -662,9 +660,7 @@ class ChainReader(base.ReaderBase):
                 if self.filenames[0]
                 else "numpy.ndarray"
             )
-            fnames = "{fname} and {nfnames} more".format(
-                fname=fname, nfnames=len(self.filenames) - 1
-            )
+            fnames = f"{fname} and {len(self.filenames) - 1} more"
         else:
             fnames = ", ".join(
                 [
@@ -673,11 +669,6 @@ class ChainReader(base.ReaderBase):
                 ]
             )
         return (
-            "<{clsname} containing {fname} with {nframes} frames of {natoms} atoms>"
-            "".format(
-                clsname=self.__class__.__name__,
-                fname=fnames,
-                nframes=self.n_frames,
-                natoms=self.n_atoms,
-            )
+            f"<{self.__class__.__name__} containing {fnames} with "
+            f"{self.n_frames} frames of {self.n_atoms} atoms>"
         )

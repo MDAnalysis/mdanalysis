@@ -943,8 +943,8 @@ def hes(
         logging.info("    Covariance matrix estimator: Maximum Likelihood")
     else:
         logging.error(
-            "Covariance estimator {0} is not supported. "
-            "Choose between 'shrinkage' and 'ml'.".format(cov_estimator)
+            f"Covariance estimator {cov_estimator} is not supported. "
+            "Choose between 'shrinkage' and 'ml'."
         )
         return None
 
@@ -1031,8 +1031,8 @@ def hes(
     # Save details as required
     details = {}
     for i in range(out_matrix_eln):
-        details["ensemble{0:d}_mean".format(i + 1)] = xs[i]
-        details["ensemble{0:d}_covariance_matrix".format(i + 1)] = sigmas[i]
+        details[f"ensemble{i + 1:d}_mean"] = xs[i]
+        details[f"ensemble{i + 1:d}_covariance_matrix"] = sigmas[i]
 
     return values, details
 

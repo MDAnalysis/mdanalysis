@@ -609,7 +609,7 @@ class Topology(object):
                 )
                 raise NoDataError(
                     "Missing the following attributes for the new"
-                    " Residue: {}".format(", ".join(missing))
+                    f" Residue: {', '.join(missing)}"
                 )
 
         # Resize topology table
@@ -659,8 +659,7 @@ class Topology(object):
                     )
                     raise NoDataError(
                         "Missing the following attributes for the"
-                        " new Segment: {}"
-                        "".format(", ".join(missing))
+                        f" new Segment: {', '.join(missing)}"
                     )
 
         segidx = self.tt.add_Segment()

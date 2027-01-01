@@ -198,8 +198,8 @@ class XVGReader(base.AuxReader):
             # check the number of columns is consistent
             if len(auxdata_values[i]) != len(auxdata_values[0]):
                 raise ValueError(
-                    "Step {0} has {1} columns instead of "
-                    "{2}".format(i, auxdata_values[i], auxdata_values[0])
+                    f"Step {i} has {auxdata_values[i]} columns instead of "
+                    f"{auxdata_values[0]}"
                 )
         self._auxdata_values = np.array(auxdata_values)
         self._n_steps = len(self._auxdata_values)
@@ -250,8 +250,8 @@ class XVGReader(base.AuxReader):
         """
         if i >= self.n_steps or i < 0:
             raise ValueError(
-                "Step index {0} is not valid for auxiliary "
-                "(num. steps {1})".format(i, self.n_steps)
+                f"Step index {i} is not valid for auxiliary "
+                f"(num. steps {self.n_steps})"
             )
         self.auxstep.step = i - 1
         self.next()

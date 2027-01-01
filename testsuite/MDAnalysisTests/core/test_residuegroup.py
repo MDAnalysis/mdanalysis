@@ -176,8 +176,8 @@ class TestResidueGroup(object):
                     at.resid,
                     resid,
                     err_msg="failed to set_resid residues 10:18 to same "
-                    "resid in residue {0}\n"
-                    "(resids = {1}\nresidues = {2})".format(r, resids, rg),
+                    f"resid in residue {r}\n"
+                    f"(resids = {resids}\nresidues = {rg})",
                 )
         assert_equal(
             rg.resids,
@@ -267,14 +267,12 @@ class TestResidueGroup(object):
         assert_equal(
             len(r_merged),
             1,
-            err_msg="set_resid failed to merge "
-            "residues: merged = {0}".format(r_merged),
+            err_msg=f"set_resid failed to merge residues: merged = {r_merged}",
         )
         assert_equal(
             nres_new,
             nres_old - 2,
-            err_msg="set_resid failed to merge residues: "
-            "merged = {0}".format(r_merged),
+            err_msg=f"set_resid failed to merge residues: merged = {r_merged}",
         )
         assert_equal(
             natoms_new,
@@ -300,9 +298,7 @@ class TestResidueGroup(object):
         assert_equal(
             [a.mass for a in rg.atoms],
             mass * np.ones(rg.n_atoms),
-            err_msg="failed to set_mass H* atoms in resid 12:42 to {0}".format(
-                mass
-            ),
+            err_msg=f"failed to set_mass H* atoms in resid 12:42 to {mass}",
         )
 
     # VALID

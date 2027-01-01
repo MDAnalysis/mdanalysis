@@ -57,7 +57,7 @@ class SelectionWriter(base.SelectionWriterBase):
         return base.join(atoms, " ", _index)
 
     def _write_head(self, out, **kwargs):
-        out.write("@~{name!s} ({{".format(**kwargs))
+        out.write(f"@~{kwargs['name']!s} ({{")
 
     def _write_tail(self, out, **kwargs):
         out.write("});")

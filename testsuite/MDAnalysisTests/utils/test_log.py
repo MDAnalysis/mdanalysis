@@ -36,7 +36,7 @@ def test_start_stop_logging():
         logger = logging.getLogger("MDAnalysis")
         logger.info("Using the MDAnalysis logger works")
     except Exception as err:
-        raise AssertionError("Problem with logger: {0}".format(err))
+        raise AssertionError(f"Problem with logger: {err}")
     finally:
         MDAnalysis.log.stop_logging()
 

@@ -367,9 +367,7 @@ class TestLAMMPSDCDReader(RefLAMMPSDataDCD):
         assert_allclose(
             u.trajectory[iframe].time,
             iframe * self.dt,
-            err_msg="Time for frame {0} (dt={1}) is wrong.".format(
-                iframe, self.dt
-            ),
+            err_msg=f"Time for frame {iframe} (dt={self.dt}) is wrong.",
         )
 
     def test_LAMMPSDCDReader_set_dt(self, u, dt=1500.0):
@@ -380,8 +378,8 @@ class TestLAMMPSDCDReader(RefLAMMPSDataDCD):
         assert_allclose(
             u.trajectory[iframe].time,
             iframe * dt,
-            err_msg="setting time step dt={0} failed: "
-            "actually used dt={1}".format(dt, u.trajectory._ts_kwargs["dt"]),
+            err_msg=f"setting time step dt={dt} failed: "
+            f"actually used dt={u.trajectory._ts_kwargs['dt']}",
         )
 
     def test_wrong_time_unit(self):

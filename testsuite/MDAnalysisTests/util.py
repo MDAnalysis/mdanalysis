@@ -62,7 +62,7 @@ def block_import(package):
         @wraps(func)
         def func_wrapper(*args, **kwargs):
             with mock.patch(
-                "{}.__import__".format(builtins_name), wraps=importer
+                f"{builtins_name}.__import__", wraps=importer
             ) as mbi:
 
                 def blocker(*args, **kwargs):
@@ -201,9 +201,8 @@ def assert_nowarns(warning_class, *args, **kwargs):
     else:
         # There was a warning even though we do not want to see one.
         raise AssertionError(
-            "function {0} raises warning of class {1}".format(
-                func.__name__, warning_class.__name__
-            )
+            f"function {func.__name__} raises warning of class "
+            f"{warning_class.__name__}"
         )
 
 
@@ -215,7 +214,7 @@ def no_warning(warning_class):
         yield
     if len(record) != 0:
         raise AssertionError(
-            "Raised warning of class {}".format(warning_class.__name__)
+            f"Raised warning of class {warning_class.__name__}"
         )
 
 

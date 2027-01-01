@@ -152,9 +152,7 @@ class rotateby(TransformationBase):
         try:
             self.direction = np.asarray(self.direction, np.float32)
             if self.direction.shape != (3,) and self.direction.shape != (1, 3):
-                raise ValueError(
-                    "{} is not a valid direction".format(self.direction)
-                )
+                raise ValueError(f"{self.direction} is not a valid direction")
             self.direction = self.direction.reshape(
                 3,
             )
@@ -165,7 +163,7 @@ class rotateby(TransformationBase):
         if self.point is not None:
             self.point = np.asarray(self.point, np.float32)
             if self.point.shape != (3,) and self.point.shape != (1, 3):
-                raise ValueError("{} is not a valid point".format(self.point))
+                raise ValueError(f"{self.point} is not a valid point")
             self.point = self.point.reshape(
                 3,
             )

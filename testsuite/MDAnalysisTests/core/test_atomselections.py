@@ -1043,9 +1043,7 @@ def gen_sel_strings(prop, oper):
 
     """
     for x, y in itertools.product([" ", ""], [" ", ""]):
-        yield "prop {prop}{spc1}{oper}{spc2}1.5".format(
-            prop=prop, spc1=x, oper=oper, spc2=y
-        )
+        yield f"prop {prop}{x}{oper}{y}1.5"
 
 
 class TestPropSelection(object):
@@ -1178,9 +1176,7 @@ class TestPropSelection(object):
         # reference group, doing things forwards
         ref = ag[func(getattr(ag, self.plurals[prop]), 1.5)]
 
-        selstr = "prop 1.5 {op} {prop}".format(
-            op=self.opposites[op], prop=prop
-        )
+        selstr = f"prop 1.5 {self.opposites[op]} {prop}"
         sel = ag.select_atoms(selstr)
 
         assert_equal(set(ref.indices), set(sel.indices))
@@ -1766,7 +1762,7 @@ def test_chirality_selection(sel, size):
     m = Chem.MolFromSmiles("CC[C@H](C)[C@H](C(=O)O)N")
     u = mda.Universe(m)
 
-    ag = u.select_atoms("chirality {}".format(sel))
+    ag = u.select_atoms(f"chirality {sel}")
 
     assert len(ag) == size
 

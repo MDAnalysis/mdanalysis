@@ -103,15 +103,14 @@ def get_reader_for(filename, format=None):
         return _READERS[format]
     except KeyError:
         errmsg = (
-            "Unknown coordinate trajectory format '{0}' for '{1}'. The FORMATs \n"
-            "           {2}\n"
+            f"Unknown coordinate trajectory format '{format}' for "
+            f"'{filename}'. The FORMATs \n"
+            f"           {_READERS.keys()}\n"
             "           are implemented in MDAnalysis.\n"
             "           See https://docs.mdanalysis.org/documentation_pages/coordinates/init.html#id1\n"
             "           Use the format keyword to explicitly set the format: 'Universe(...,format=FORMAT)'\n"
             "           For missing formats, raise an issue at "
-            "https://github.com/MDAnalysis/mdanalysis/issues".format(
-                format, filename, _READERS.keys()
-            )
+            "https://github.com/MDAnalysis/mdanalysis/issues"
         )
         raise ValueError(errmsg) from None
 
@@ -184,10 +183,10 @@ def get_writer_for(filename, format=None, multiframe=None):
     if format == "":
         raise ValueError(
             (
-                "File format could not be guessed from {}, "
+                f"File format could not be guessed from {filename}, "
                 "resulting in empty string - "
                 "only None or valid formats are supported."
-            ).format(filename)
+            )
         )
 
     format = format.upper()
@@ -208,9 +207,8 @@ def get_writer_for(filename, format=None, multiframe=None):
         errmsg = "No single frame writer for format '{0}'"
     else:
         raise ValueError(
-            "Unknown value '{0}' for multiframe,"
+            f"Unknown value '{multiframe}' for multiframe,"
             " only True, False, None allowed"
-            "".format(multiframe)
         )
 
     try:
@@ -260,17 +258,16 @@ def get_parser_for(filename, format=None):
             rdr = get_reader_for(filename)
         except ValueError:
             errmsg = (
-                "'{0}' isn't a valid topology format, nor a coordinate format\n"
+                f"'{format}' isn't a valid topology format, nor a coordinate "
+                "format\n"
                 "   from which a topology can be minimally inferred.\n"
                 "   You can use 'Universe(topology, ..., topology_format=FORMAT)'\n"
                 "   to explicitly specify the format and\n"
                 "   override automatic detection. Known FORMATs are:\n"
-                "   {1}\n"
+                f"   {_PARSERS.keys()}\n"
                 "   See https://docs.mdanalysis.org/documentation_pages/topology/init.html#supported-topology-formats\n"
                 "   For missing formats, raise an issue at \n"
-                "   https://github.com/MDAnalysis/mdanalysis/issues".format(
-                    format, _PARSERS.keys()
-                )
+                "   https://github.com/MDAnalysis/mdanalysis/issues"
             )
             raise ValueError(errmsg) from None
         else:

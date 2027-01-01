@@ -376,9 +376,7 @@ class UnWrapUniverse(object):
         if reference is not None:
             ref = reference.lower()
             if ref not in ["com", "cog"]:
-                raise ValueError(
-                    "Unknown unwrap reference: {}" "".format(reference)
-                )
+                raise ValueError(f"Unknown unwrap reference: {reference}")
         comp = compound.lower()
         if comp not in [
             "group",
@@ -387,7 +385,7 @@ class UnWrapUniverse(object):
             "molecules",
             "fragments",
         ]:
-            raise ValueError("Unknown unwrap compound: {}".format(compound))
+            raise ValueError(f"Unknown unwrap compound: {compound}")
 
         # get relative positions:
         relpos = self._relpos.copy()
@@ -522,7 +520,7 @@ class UnWrapUniverse(object):
         """
         ctr = center.lower()
         if ctr not in ["com", "cog"]:
-            raise ValueError("Unknown unwrap reference: {}".format(center))
+            raise ValueError(f"Unknown unwrap reference: {center}")
         comp = compound.lower()
         if comp not in [
             "atoms",
@@ -532,7 +530,7 @@ class UnWrapUniverse(object):
             "molecules",
             "fragments",
         ]:
-            raise ValueError("Unknown unwrap compound: {}".format(compound))
+            raise ValueError(f"Unknown unwrap compound: {compound}")
 
         # wrapped relative positions:
         relpos = self._relpos.copy()
@@ -629,7 +627,7 @@ class UnWrapUniverse(object):
             "molecules",
             "fragments",
         ]:
-            raise ValueError("Unknown unwrap compound: {}".format(compound))
+            raise ValueError(f"Unknown unwrap compound: {compound}")
 
         pos = 0
 

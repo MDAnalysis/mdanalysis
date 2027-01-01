@@ -326,7 +326,7 @@ class ParmEdParser(TopologyReaderBase):
         ):
 
             for p in pmdlist:
-                atoms = ["atom{}".format(i) for i in range(1, na + 1)]
+                atoms = [f"atom{i}" for i in range(1, na + 1)]
                 idx = tuple(getattr(p, a).idx for a in atoms)
                 if idx not in values:
                     values[idx] = [p]

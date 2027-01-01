@@ -556,7 +556,7 @@ def _parse_conect(conect):
         if len(conect[11:]) % n_bond_atoms != 0:
             raise RuntimeError(
                 "Bond atoms aren't aligned proberly for CONECT "
-                "record: {}".format(conect)
+                f"record: {conect}"
             )
     except ZeroDivisionError:
         # Conect record with only one entry (CONECT A\n)

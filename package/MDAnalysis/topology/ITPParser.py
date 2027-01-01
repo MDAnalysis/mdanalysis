@@ -257,7 +257,7 @@ class GmxTopIterator:
             elif line.startswith("#endif") or line.startswith("#else"):
                 break
         else:
-            raise IOError("Missing #endif in {}".format(self.current_file))
+            raise IOError(f"Missing #endif in {self.current_file}")
 
     def skip_until_endif(self, infile):
         """Skip lines until #endif"""
@@ -267,7 +267,7 @@ class GmxTopIterator:
             elif line.startswith("#endif"):
                 break
         else:
-            raise IOError("Missing #endif in {}".format(self.current_file))
+            raise IOError(f"Missing #endif in {self.current_file}")
 
     def find_path(self, path):
         try:
@@ -287,7 +287,7 @@ class GmxTopIterator:
         include_path = os.path.join(self.include_dir, path)
         if os.path.exists(include_path):
             return include_path
-        raise IOError("Could not find {}".format(path))
+        raise IOError(f"Could not find {path}")
 
 
 class Molecule:

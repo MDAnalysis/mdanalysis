@@ -82,7 +82,7 @@ class translate(TransformationBase):
         if len(self.vector) > 2:
             self.vector = np.float32(self.vector)
         else:
-            raise ValueError("{} vector is too short".format(self.vector))
+            raise ValueError(f"{self.vector} vector is too short")
 
     def _transform(self, ts):
         ts.positions += self.vector
@@ -155,7 +155,7 @@ class center_in_box(TransformationBase):
         if self.point:
             self.point = np.asarray(self.point, np.float32)
             if self.point.shape != (3,) and self.point.shape != (1, 3):
-                raise ValueError("{} is not a valid point".format(self.point))
+                raise ValueError(f"{self.point} is not a valid point")
         try:
             if self.center == "geometry":
                 self.center_method = partial(

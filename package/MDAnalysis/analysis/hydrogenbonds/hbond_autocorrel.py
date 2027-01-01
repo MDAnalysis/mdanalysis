@@ -400,10 +400,8 @@ class HydrogenBondAutoCorrel(object):
         n_frames = len(self.u.trajectory)
         if req_frames > n_frames:
             warnings.warn(
-                "Number of required frames ({}) greater than the"
-                " number of frames in trajectory ({})".format(
-                    req_frames, n_frames
-                ),
+                f"Number of required frames ({req_frames}) greater than the"
+                f" number of frames in trajectory ({n_frames})",
                 RuntimeWarning,
             )
 
@@ -411,8 +409,8 @@ class HydrogenBondAutoCorrel(object):
         if numruns > n_frames:
             numruns = n_frames
             warnings.warn(
-                "Number of runs ({}) greater than the number of"
-                " frames in trajectory ({})".format(self.nruns, n_frames),
+                f"Number of runs ({self.nruns}) greater than the number of"
+                f" frames in trajectory ({n_frames})",
                 RuntimeWarning,
             )
 
@@ -423,9 +421,8 @@ class HydrogenBondAutoCorrel(object):
         self._skip = req_frames // self.nsamples
         if self._skip == 0:  # If nsamples > req_frames
             warnings.warn(
-                "Desired number of sample points too high, using {0}".format(
-                    req_frames
-                ),
+                "Desired number of sample points too high, using "
+                f"{req_frames}",
                 RuntimeWarning,
             )
             self._skip = 1
@@ -740,6 +737,5 @@ class HydrogenBondAutoCorrel(object):
     def __repr__(self):
         return (
             "<MDAnalysis HydrogenBondAutoCorrel analysis measuring the "
-            "{btype} lifetime of {n} different hydrogens>"
-            "".format(btype=self.bond_type, n=len(self.h))
+            f"{self.bond_type} lifetime of {len(self.h)} different hydrogens>"
         )

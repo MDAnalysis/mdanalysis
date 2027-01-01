@@ -224,8 +224,8 @@ class TOPParser(TopologyReaderBase):
             header = next(self.topfile)
             if not header.startswith("%VE"):
                 raise ValueError(
-                    "{0} is not a valid TOP file. %VE Missing in header"
-                    "".format(self.filename)
+                    f"{self.filename} is not a valid TOP file. %VE Missing "
+                    "in header"
                 )
             title = next(self.topfile).split()
 
@@ -233,14 +233,15 @@ class TOPParser(TopologyReaderBase):
                 # Raise a separate warning if Chamber-style TOP is detected
                 if title[1] == "CTITLE":
                     emsg = (
-                        "{0} is detected as a Chamber-style TOP file. "
+                        f"{self.filename} is detected as a Chamber-style TOP "
+                        "file. "
                         "At this time MDAnalysis does not support such "
-                        "topologies".format(self.filename)
+                        "topologies"
                     )
                 else:
                     emsg = (
-                        "{0} is not a valid TOP file. "
-                        "'TITLE' missing in header".format(self.filename)
+                        f"{self.filename} is not a valid TOP file. "
+                        "'TITLE' missing in header"
                     )
                 raise ValueError(emsg)
 

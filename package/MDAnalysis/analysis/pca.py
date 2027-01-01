@@ -282,9 +282,9 @@ class PCA(AnalysisBase):
             self.mean = np.asarray(self._mean)
             if self.mean.shape[0] != self._n_atoms:
                 raise ValueError(
-                    "Number of atoms in reference ({}) does "
+                    f"Number of atoms in reference ({self._n_atoms}) does "
                     "not match number of atoms in the "
-                    "selection ({})".format(self._n_atoms, self.mean.shape[0])
+                    f"selection ({self.mean.shape[0]})"
                 )
             self._calc_mean = False
 
@@ -449,8 +449,8 @@ class PCA(AnalysisBase):
         if self._n_atoms != atomgroup.n_atoms:
             raise ValueError(
                 "PCA has been fit for"
-                "{} atoms. Your atomgroup"
-                "has {} atoms".format(self._n_atoms, atomgroup.n_atoms)
+                f"{self._n_atoms} atoms. Your atomgroup"
+                f"has {atomgroup.n_atoms} atoms"
             )
         if not (self._atoms.types == atomgroup.types).all():
             warnings.warn("Atom types do not match with types used to fit PCA")

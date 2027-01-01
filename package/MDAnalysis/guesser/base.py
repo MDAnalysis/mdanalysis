@@ -224,5 +224,5 @@ def get_guesser(context, u=None, **kwargs):
     try:
         guesser = _GUESSERS[context.upper()](u, **kwargs)
     except KeyError:
-        raise KeyError("Unidentified guesser type {0}".format(context))
+        raise KeyError(f"Unidentified guesser type {context}")
     return guesser

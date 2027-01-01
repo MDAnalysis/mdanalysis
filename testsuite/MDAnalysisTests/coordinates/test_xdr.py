@@ -368,9 +368,8 @@ class TestTRRReader(_GromacsReader):
                 v_known,
                 rtol=0,
                 atol=1.5 * 10 ** (-self.prec),
-                err_msg="atom[{0:d}].velocity does not match known values".format(
-                    index
-                ),
+                err_msg=f"atom[{index:d}].velocity does not match known "
+                "values",
             )
 
 
@@ -454,8 +453,8 @@ class _GromacsWriter(object):
                 atol=1.5e-3,
                 err_msg="coordinate mismatch between "
                 "original and written trajectory at "
-                "frame %d (orig) vs %d (written)"
-                % (orig_ts.frame, written_ts.frame),
+                f"frame {orig_ts.frame:d} (orig) vs {written_ts.frame:d} "
+                "(written)",
             )
 
     def test_timestep_not_modified_by_writer(self, universe, Writer, outfile):
@@ -508,8 +507,8 @@ class TestTRRWriter(_GromacsWriter):
                 atol=1.5e-3,
                 err_msg="velocities mismatch between "
                 "original and written trajectory at "
-                "frame %d (orig) vs %d (written)"
-                % (orig_ts.frame, written_ts.frame),
+                f"frame {orig_ts.frame:d} (orig) vs {written_ts.frame:d} "
+                "(written)",
             )
 
     def test_gaps(self, universe, Writer, outfile):
@@ -539,8 +538,8 @@ class TestTRRWriter(_GromacsWriter):
                     atol=1.5e-3,
                     err_msg="coordinates mismatch "
                     "between original and written "
-                    "trajectory at frame {} (orig) "
-                    "vs {} (written)".format(orig_ts.frame, written_ts.frame),
+                    f"trajectory at frame {orig_ts.frame} (orig) "
+                    f"vs {written_ts.frame} (written)",
                 )
             else:
                 with pytest.raises(mda.NoDataError):
@@ -554,8 +553,8 @@ class TestTRRWriter(_GromacsWriter):
                     atol=1.5e-3,
                     err_msg="velocities mismatch "
                     "between original and written "
-                    "trajectory at frame {} (orig) "
-                    "vs {} (written)".format(orig_ts.frame, written_ts.frame),
+                    f"trajectory at frame {orig_ts.frame} (orig) "
+                    f"vs {written_ts.frame} (written)",
                 )
             else:
                 with pytest.raises(mda.NoDataError):
@@ -636,7 +635,7 @@ class _GromacsWriterIssue101(object):
             u.atoms.positions,
             rtol=0,
             atol=1.5 * 10 ** (-self.prec),
-            err_msg="coordinates do not match for {0!r}".format(filename),
+            err_msg=f"coordinates do not match for {filename!r}",
         )
 
 

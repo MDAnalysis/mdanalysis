@@ -254,7 +254,7 @@ def _test_is_in_topology(name, elements, topology_path, topology_section):
     for element in elements:
         assert (
             element in getattr(top, topology_section).values
-        ), 'Interaction type "{}" not found'.format(name)
+        ), f'Interaction type "{name}" not found'
 
 
 @pytest.mark.parametrize("topology", BONDED_TPRS)

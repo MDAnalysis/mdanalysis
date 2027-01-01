@@ -53,4 +53,4 @@ class SelectionWriter(base.SelectionWriterBase):
         return [str(atom.index + 1) for atom in atoms]
 
     def _write_head(self, out, **kwargs):
-        out.write("[ {name!s} ]\n".format(**kwargs))
+        out.write(f"[ {kwargs['name']!s} ]\n")

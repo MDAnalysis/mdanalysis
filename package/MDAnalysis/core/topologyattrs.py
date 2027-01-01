@@ -238,23 +238,19 @@ def _build_stub(method_name, method, attribute_name):
 
     def stub_method(self, *args, **kwargs):
         message = (
-            "{class_name}.{method_name}() "
-            "not available; this requires {attribute_name}"
-        ).format(
-            class_name=self.__class__.__name__,
-            method_name=method_name,
-            attribute_name=attribute_name,
+            f"{self.__class__.__name__}.{method_name}() "
+            f"not available; this requires {attribute_name}"
         )
         raise NoDataError(message)
 
-    annotation = textwrap.dedent("""\
+    annotation = textwrap.dedent(f"""\
         .. note::
 
-          This requires the underlying topology to have {}. Otherwise, a
+          This requires the underlying topology to have {attribute_name}. Otherwise, a
           :exc:`~MDAnalysis.exceptions.NoDataError` is raised.
 
 
-    """.format(attribute_name))
+    """)
     # The original docstring is assumed to be formatted with black
     # (i.e., *all text* lines are already indented, the first line
     # is a triple quote followed by newline)
@@ -907,7 +903,7 @@ class Atomnames(AtomStringAttr):
         sid = residue.segment.segid
         rid = residue.resid - 1
         if not (prev.segment.segid == sid and prev.resid == rid):
-            sel = "segid {} and resid {}".format(sid, rid)
+            sel = f"segid {sid} and resid {rid}"
             try:
                 prev = residue.universe.select_atoms(sel).residues[0]
             except IndexError:
@@ -1031,7 +1027,7 @@ class Atomnames(AtomStringAttr):
                 _manual_sel = True
 
         if _manual_sel:
-            sel = "segid {} and resid {}".format(sid, rid)
+            sel = f"segid {sid} and resid {rid}"
             try:
                 nxt = residue.universe.select_atoms(sel).residues[0]
             except IndexError:
@@ -1223,7 +1219,7 @@ class Atomnames(AtomStringAttr):
                 _manual_sel = True
 
         if _manual_sel:
-            sel = "segid {} and resid {}".format(sid, rid)
+            sel = f"segid {sid} and resid {rid}"
             try:
                 nxt = residue.universe.select_atoms(sel).residues[0]
             except IndexError:
@@ -3034,9 +3030,8 @@ class Resnames(ResidueStringAttr):
         format = kwargs.pop("format", "SeqRecord")
         if format not in formats:
             raise TypeError(
-                "Unknown format='{0}': must be one of: {1}".format(
-                    format, ", ".join(formats)
-                )
+                f"Unknown format='{format}': must be one of: "
+                f"{', '.join(formats)}"
             )
         try:
             sequence = "".join(
@@ -3180,8 +3175,10 @@ def _check_connection_values(func):
         ):
             raise ValueError(
                 (
-                    "{} must be an iterable of tuples with {}" " atom indices"
-                ).format(self.attrname, self._n_atoms)
+                    f"{self.attrname} must be an iterable of tuples with "
+                    f"{self._n_atoms}"
+                    " atom indices"
+                )
             )
         clean = []
         for v in values:
@@ -3331,9 +3328,9 @@ class _Connection(AtomAttr, metaclass=_ConnectionTopologyAttrMeta):
             raise ValueError(
                 (
                     "Cannot delete nonexistent "
-                    "{attrname} with atom indices:"
-                    "{indices}"
-                ).format(attrname=self.attrname, indices=indices)
+                    f"{self.attrname} with atom indices:"
+                    f"{indices}"
+                )
             )
         # allow multiple matches
         idx = [i for i, x in enumerate(self.values) if x in to_check]

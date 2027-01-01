@@ -59,7 +59,7 @@ class SelectionWriter(base.SelectionWriterBase):
 
     def _write_head(self, out, **kwargs):
         out.write(self.comment("MDAnalysis VMD selection"))
-        out.write("atomselect macro {name!s} {{index ".format(**kwargs))
+        out.write(f"atomselect macro {kwargs['name']!s} {{index ")
 
     def _translate(self, atoms, **kwargs):
         # VMD index is 0-based (as is MDAnalysis)

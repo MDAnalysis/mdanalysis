@@ -57,16 +57,12 @@ class ParserBase(object):
         # attributes required as part of the API
         # ALL parsers must provide these
         for attr in mandatory_attrs:
-            assert hasattr(top, attr), "Missing required attribute: {}".format(
-                attr
-            )
+            assert hasattr(top, attr), f"Missing required attribute: {attr}"
 
     def test_expected_attributes(self, top):
         # Extra attributes as declared in specific implementations
         for attr in self.expected_attrs:
-            assert hasattr(top, attr), "Missing expected attribute: {}".format(
-                attr
-            )
+            assert hasattr(top, attr), f"Missing expected attribute: {attr}"
 
     def test_no_unexpected_attributes(self, top):
         attrs = set(
@@ -76,28 +72,25 @@ class ParserBase(object):
             + self.guessed_attrs
         )
         for attr in top.attrs:
-            assert attr.attrname in attrs, "Unexpected attribute: {}".format(
-                attr.attrname
-            )
+            assert (
+                attr.attrname in attrs
+            ), f"Unexpected attribute: {attr.attrname}"
 
     def test_size(self, top):
         """Check that the Topology is correctly sized"""
-        assert (
-            top.n_atoms == self.expected_n_atoms
-        ), "{} atoms read, {} expected in {}".format(
-            top.n_atoms, self.expected_n_atoms, self.__class__.__name__
+        assert top.n_atoms == self.expected_n_atoms, (
+            f"{top.n_atoms} atoms read, {self.expected_n_atoms} expected in "
+            f"{self.__class__.__name__}"
         )
 
-        assert (
-            top.n_residues == self.expected_n_residues
-        ), "{} residues read, {} expected in {}".format(
-            top.n_residues, self.expected_n_residues, self.__class__.__name__
+        assert top.n_residues == self.expected_n_residues, (
+            f"{top.n_residues} residues read, {self.expected_n_residues} "
+            f"expected in {self.__class__.__name__}"
         )
 
-        assert (
-            top.n_segments == self.expected_n_segments
-        ), "{} segment read, {} expected in {}".format(
-            top.n_segments, self.expected_n_segments, self.__class__.__name__
+        assert top.n_segments == self.expected_n_segments, (
+            f"{top.n_segments} segment read, {self.expected_n_segments} "
+            f"expected in {self.__class__.__name__}"
         )
 
     def test_tt_size(self, top):

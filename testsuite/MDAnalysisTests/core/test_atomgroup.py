@@ -108,7 +108,7 @@ class TestAtomGroupWriting(object):
             assert len(files) == 1
 
             name = path.splitext(path.basename(DCD))[0]
-            assert_equal(files[0], "{}_0.pdb".format(name))
+            assert_equal(files[0], f"{name}_0.pdb")
 
     def test_raises_unknown_format(self, u, tmpdir):
         with tmpdir.as_cwd():
@@ -249,8 +249,9 @@ class _WriteAtoms(object):
             rtol=0,
             atol=1.5 * 10 ** (-self.precision),
             err_msg=(
-                "atom coordinate mismatch between original and {0!s} "
-                "file".format(self.ext + compression)
+                "atom coordinate mismatch between original and "
+                f"{self.ext + compression!s} "
+                "file"
             ),
         )
 
@@ -692,8 +693,7 @@ class TestAtomGroupProperties(object):
         assert_equal(
             ref,
             getattr(ag, atts),
-            err_msg="AtomGroup doesn't match Atoms for property: "
-            "{0}".format(att),
+            err_msg=f"AtomGroup doesn't match Atoms for property: {att}",
         )
 
     @pytest.mark.parametrize("att, atts, att_type", attributes)
@@ -710,7 +710,7 @@ class TestAtomGroupProperties(object):
             vals,
             other,
             err_msg="Change to Atoms not reflected in AtomGroup for "
-            "property: {0}".format(att),
+            f"property: {att}",
         )
 
     def test_ag_unique_restore_mask(self, ag):

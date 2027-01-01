@@ -241,9 +241,7 @@ class TestTNGTraj(object):
         assert_equal(
             universe.trajectory.ts.frame,
             0,
-            "initial frame is not 0 but {0}".format(
-                universe.trajectory.ts.frame
-            ),
+            f"initial frame is not 0 but {universe.trajectory.ts.frame}",
         )
 
     def test_starts_with_first_frame(self, universe):

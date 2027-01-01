@@ -54,12 +54,10 @@ class SelectionWriter(base.SelectionWriterBase):
     def _translate(self, atoms, **kwargs):
         # PyMol index is 1-based
         def _index(atom):
-            return "index {0:d}".format((atom.index + 1))
+            return f"index {atom.index + 1:d}"
 
         return base.join(atoms, " |", _index)
 
     def _write_head(self, out, **kwargs):
         out.write(self.comment("MDAnalysis PyMol selection"))
-        out.write(
-            "select {name!s}, ".format(**kwargs) + self.continuation + "\n"
-        )
+        out.write(f"select {kwargs['name']!s}, " + self.continuation + "\n")

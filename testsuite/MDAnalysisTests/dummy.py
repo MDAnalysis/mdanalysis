@@ -109,7 +109,7 @@ def make_altLocs(size):
     """AltLocs cycling through A B C D E"""
     na, nr, ns = size
     alts = itertools.cycle(("A", "B", "C", "D", "E"))
-    return np.array(["{}".format(next(alts)) for _ in range(na)], dtype=object)
+    return np.array([f"{next(alts)}" for _ in range(na)], dtype=object)
 
 
 def make_bfactors(size):
@@ -133,7 +133,7 @@ def make_resnames(size):
     """Creates residues named RsA RsB ..."""
     na, nr, ns = size
     return np.array(
-        ["Rs{}".format(string.ascii_uppercase[i]) for i in range(nr)],
+        [f"Rs{string.ascii_uppercase[i]}" for i in range(nr)],
         dtype=object,
     )
 
@@ -142,7 +142,7 @@ def make_segids(size):
     """Segids SegA -> SegY"""
     na, nr, ns = size
     return np.array(
-        ["Seg{}".format(string.ascii_uppercase[i]) for i in range(ns)],
+        [f"Seg{string.ascii_uppercase[i]}" for i in range(ns)],
         dtype=object,
     )
 
@@ -151,9 +151,7 @@ def make_types(size):
     """Atoms are given types TypeA -> TypeE on a loop"""
     na, nr, ns = size
     types = itertools.cycle(string.ascii_uppercase[:5])
-    return np.array(
-        ["Type{}".format(next(types)) for _ in range(na)], dtype=object
-    )
+    return np.array([f"Type{next(types)}" for _ in range(na)], dtype=object)
 
 
 def make_names(size):
@@ -162,7 +160,7 @@ def make_names(size):
     # produces, AAA, AAB, AAC, ABA etc
     names = itertools.product(*[string.ascii_uppercase] * 3)
     return np.array(
-        ["{}".format("".join(next(names))) for _ in range(na)], dtype=object
+        [f"{''.join(next(names))}" for _ in range(na)], dtype=object
     )
 
 

@@ -47,7 +47,7 @@ def assert_not_view(arr):
 
 
 def assert_correct_errormessage(func, var):
-    errmsg = "Timestep has no {}".format(var)
+    errmsg = f"Timestep has no {var}"
     try:
         func[0](*func[1:])
     except NoDataError as e:

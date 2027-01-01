@@ -131,9 +131,7 @@ class SelectionWriterBase(metaclass=_Selectionmeta):
         """
         self.filename = util.filename(filename, ext=self.ext)
         if not mode in ("a", "w"):
-            raise ValueError(
-                "mode must be one of 'w', 'a', not {0!r}".format(mode)
-            )
+            raise ValueError(f"mode must be one of 'w', 'a', not {mode!r}")
         self.mode = mode
         self._current_mode = mode[0]
         if numterms is None or numterms < 0:
@@ -199,7 +197,7 @@ class SelectionWriterBase(metaclass=_Selectionmeta):
             if number is None:
                 self.number += 1
                 number = self.number
-            name = "mdanalysis{number:03d}".format(**vars())
+            name = f"mdanalysis{number:03d}"
         # build whole selection in one go (cleaner way to deal with
         # to deal with line breaks after self.numterms entries)
         # selection_list must contain entries to be joined with spaces or linebreaks

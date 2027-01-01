@@ -93,36 +93,28 @@ class TestContactMatrix(object):
         contacts = MDAnalysis.analysis.distances.contact_matrix(
             coord, cutoff=1, returntype="numpy"
         )
-        assert contacts.shape == shape, "wrong shape (should be {0})".format(
-            shape
-        )
+        assert contacts.shape == shape, f"wrong shape (should be {shape})"
         assert_array_equal(contacts, res_no_pbc)
 
     def test_sparse(self, coord, shape, res_no_pbc):
         contacts = MDAnalysis.analysis.distances.contact_matrix(
             coord, cutoff=1.5, returntype="sparse"
         )
-        assert contacts.shape == shape, "wrong shape (should be {0})".format(
-            shape
-        )
+        assert contacts.shape == shape, f"wrong shape (should be {shape})"
         assert_array_equal(contacts.toarray(), res_no_pbc)
 
     def test_box_numpy(self, coord, box, shape, res_pbc):
         contacts = MDAnalysis.analysis.distances.contact_matrix(
             coord, box=box, cutoff=1
         )
-        assert contacts.shape == shape, "wrong shape (should be {0})".format(
-            shape
-        )
+        assert contacts.shape == shape, f"wrong shape (should be {shape})"
         assert_array_equal(contacts, res_pbc)
 
     def test_box_sparse(self, coord, box, shape, res_pbc):
         contacts = MDAnalysis.analysis.distances.contact_matrix(
             coord, box=box, cutoff=1, returntype="sparse"
         )
-        assert contacts.shape == shape, "wrong shape (should be {0})".format(
-            shape
-        )
+        assert contacts.shape == shape, f"wrong shape (should be {shape})"
         assert_array_equal(contacts.toarray(), res_pbc)
 
 

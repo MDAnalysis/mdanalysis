@@ -404,8 +404,8 @@ class EDRReader(base.AuxReader):
         """
         if i >= self.n_steps or i < 0:
             raise ValueError(
-                "Step index {0} is not valid for auxiliary "
-                "(num. steps {1})".format(i, self.n_steps)
+                f"Step index {i} is not valid for auxiliary "
+                f"(num. steps {self.n_steps})"
             )
         self.auxstep.step = i - 1
         self.next()

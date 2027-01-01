@@ -848,14 +848,12 @@ class _NCDFWriterTest(object):
         assert_equal(
             coords[:].dtype.name,
             np.dtype(np.float32).name,
-            err_msg="ncdf coord output not float32 "
-            "but {}".format(coords[:].dtype),
+            err_msg=f"ncdf coord output not float32 but {coords[:].dtype}",
         )
         assert_equal(
             time[:].dtype.name,
             np.dtype(np.float32).name,
-            err_msg="ncdf time output not float32 "
-            "but {}".format(time[:].dtype),
+            err_msg=f"ncdf time output not float32 but {time[:].dtype}",
         )
 
     def test_write_trajectory_netCDF4(self, universe, outfile):
@@ -900,13 +898,13 @@ class _NCDFWriterTest(object):
                 atol=1.5 * 10 ** (-self.prec),
                 err_msg="coordinate mismatch between "
                 "original and written trajectory at "
-                "frame %d (orig) vs %d (written)"
-                % (orig_ts.frame, written_ts.frame),
+                f"frame {orig_ts.frame:d} (orig) vs {written_ts.frame:d} "
+                "(written)",
             )
             # not a good test because in the example trajectory all times are 0
             assert orig_ts.time == pytest.approx(
                 written_ts.time, abs=1.5 * 10 ** (-self.prec)
-            ), "Time for step {0} are not the same.".format(orig_ts.frame)
+            ), f"Time for step {orig_ts.frame} are not the same."
             assert_allclose(
                 written_ts.dimensions,
                 orig_ts.dimensions,
@@ -925,13 +923,13 @@ class _NCDFWriterTest(object):
                 dim_new = nc_copy.dimensions[k]
             except KeyError:
                 raise AssertionError(
-                    "NCDFWriter did not write " "dimension '{0}'".format(k)
+                    f"NCDFWriter did not write dimension '{k}'"
                 )
             else:
                 assert_equal(
                     dim,
                     dim_new,
-                    err_msg="Dimension '{0}' size mismatch".format(k),
+                    err_msg=f"Dimension '{k}' size mismatch",
                 )
 
         for k, v in nc_orig.variables.items():
@@ -939,7 +937,7 @@ class _NCDFWriterTest(object):
                 v_new = nc_copy.variables[k]
             except KeyError:
                 raise AssertionError(
-                    "NCDFWriter did not write " "variable '{0}'".format(k)
+                    f"NCDFWriter did not write variable '{k}'"
                 )
             else:
                 try:
@@ -948,15 +946,13 @@ class _NCDFWriterTest(object):
                         v_new[:],
                         rtol=0,
                         atol=1.5 * 10 ** (-self.prec),
-                        err_msg="Variable '{0}' not "
-                        "written correctly".format(k),
+                        err_msg=f"Variable '{k}' not written correctly",
                     )
                 except TypeError:
                     assert_equal(
                         v[:],
                         v_new[:],
-                        err_msg="Variable {0} not written "
-                        "correctly".format(k),
+                        err_msg=f"Variable {k} not written correctly",
                     )
 
     def test_TRR2NCDF(self, outfile):
@@ -977,9 +973,8 @@ class _NCDFWriterTest(object):
                 atol=1.5 * 10 ** (-self.prec),
                 err_msg="coordinate mismatch between "
                 "original and written trajectory at "
-                "frame {0} (orig) vs {1} (written)".format(
-                    orig_ts.frame, written_ts.frame
-                ),
+                f"frame {orig_ts.frame} (orig) vs {written_ts.frame} "
+                "(written)",
             )
             assert_allclose(
                 written_ts._velocities,
@@ -988,13 +983,12 @@ class _NCDFWriterTest(object):
                 atol=1.5 * 10 ** (-self.prec),
                 err_msg="velocity mismatch between "
                 "original and written trajectory at "
-                "frame {0} (orig) vs {1} (written)".format(
-                    orig_ts.frame, written_ts.frame
-                ),
+                f"frame {orig_ts.frame} (orig) vs {written_ts.frame} "
+                "(written)",
             )
             assert orig_ts.time == pytest.approx(
                 written_ts.time, abs=1.5 * 10 ** (-self.prec)
-            ), "Time for step {0} are not the same.".format(orig_ts.frame)
+            ), f"Time for step {orig_ts.frame} are not the same."
             assert_allclose(
                 written_ts.dimensions,
                 orig_ts.dimensions,
@@ -1023,12 +1017,12 @@ class _NCDFWriterTest(object):
                 atol=1.5 * 10 ** (-self.prec),
                 err_msg="coordinate mismatch between "
                 "original and written trajectory at "
-                "frame %d (orig) vs %d (written)"
-                % (orig_ts.frame, written_ts.frame),
+                f"frame {orig_ts.frame:d} (orig) vs {written_ts.frame:d} "
+                "(written)",
             )
             assert orig_ts.time == pytest.approx(
                 written_ts.time, abs=1.5 * 10 ** (-self.prec)
-            ), "Time for step {0} are not the same.".format(orig_ts.frame)
+            ), f"Time for step {orig_ts.frame} are not the same."
             assert_allclose(
                 written_ts.dimensions,
                 orig_ts.dimensions,

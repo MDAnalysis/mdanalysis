@@ -101,9 +101,9 @@ class CRDReader(base.SingleFrameReaderBase):
         # sanity check
         if self.n_atoms != natoms:
             raise ValueError(
-                "Found %d coordinates in %r but the header claims that there "
-                "should be %d coordinates."
-                % (self.n_atoms, self.filename, natoms)
+                f"Found {self.n_atoms:d} coordinates in {self.filename!r} "
+                "but the header claims that there "
+                f"should be {natoms:d} coordinates."
             )
 
     def Writer(self, filename, **kwargs):
@@ -265,8 +265,8 @@ class CRDWriter(base.WriterBase):
         if missing_topology:
             warnings.warn(
                 "Supplied AtomGroup was missing the following attributes: "
-                "{miss}. These will be written with default values. "
-                "".format(miss=", ".join(missing_topology))
+                f"{', '.join(missing_topology)}. These will be written with "
+                "default values. "
             )
 
         with util.openany(self.filename, "wt") as crd:

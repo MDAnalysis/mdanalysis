@@ -565,11 +565,7 @@ class HydrogenBondAnalysis(AnalysisBase):
             donors_ag = donors_ag.intersection(self.u.select_atoms(select))
         else:
             donors_ag = hydrogens_ag.residues.atoms.select_atoms(
-                "({donors_sel}) and around {d_h_cutoff} {hydrogens_sel}".format(
-                    donors_sel=select,
-                    d_h_cutoff=self.d_h_cutoff,
-                    hydrogens_sel=hydrogens_sel,
-                )
+                f"({select}) and around {self.d_h_cutoff} {hydrogens_sel}"
             )
 
         donors_ag = donors_ag[donors_ag.charges < max_charge]
@@ -650,14 +646,12 @@ class HydrogenBondAnalysis(AnalysisBase):
         if hasattr(group, "resnames") and hasattr(group, "names"):
             group_list = np.unique(
                 [
-                    "(resname {} and name {})".format(r, p)
+                    f"(resname {r} and name {p})"
                     for r, p in zip(group.resnames, group.names)
                 ]
             )
         else:
-            group_list = np.unique(
-                ["type {}".format(tp) for tp in group.types]
-            )
+            group_list = np.unique([f"type {tp}" for tp in group.types])
 
         return " or ".join(group_list)
 

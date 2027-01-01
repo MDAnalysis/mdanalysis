@@ -376,9 +376,7 @@ def get_distance_matrix(
 
     # Load the matrix if required
     if load_matrix:
-        logging.info(
-            "        Loading similarity matrix from: {0}".format(load_matrix)
-        )
+        logging.info(f"        Loading similarity matrix from: {load_matrix}")
         confdistmatrix = TriangularMatrix(
             size=ensemble.trajectory.timeseries(
                 ensemble.select_atoms(select), order="fac"
@@ -388,9 +386,7 @@ def get_distance_matrix(
         logging.info("        Done!")
         for key in confdistmatrix.metadata.dtype.names:
             logging.info(
-                "        {0} : {1}".format(
-                    key, str(confdistmatrix.metadata[key][0])
-                )
+                f"        {key} : {confdistmatrix.metadata[key][0]!s}"
             )
 
         # Check matrix size for consistency
@@ -421,17 +417,11 @@ def get_distance_matrix(
             weight_type = "None"
         else:
             weight_type = "Custom"
-        logging.info(
-            "        Perform pairwise alignment: {0}".format(str(superimpose))
-        )
-        logging.info(
-            "        weighted alignment and RMSD: {0}".format(weight_type)
-        )
+        logging.info(f"        Perform pairwise alignment: {superimpose!s}")
+        logging.info(f"        weighted alignment and RMSD: {weight_type}")
         if superimpose:
             logging.info(
-                "        Atoms subset for alignment: {0}".format(
-                    superimposition_subset
-                )
+                f"        Atoms subset for alignment: {superimposition_subset}"
             )
         logging.info("    Calculating similarity matrix . . .")
 
