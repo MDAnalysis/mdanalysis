@@ -1313,6 +1313,111 @@ class TestUnwrapFlag(object):
         )
 
 
+class TestCompoundSizeMethods(object):
+    """Tests for ``compound`` handling in the size methods.
+
+    ``moment_of_inertia`` and ``radius_of_gyration`` used to break when
+    ``compound`` was passed to them on an
+    :class:`~MDAnalysis.core.groups.AtomGroup`: the former raised a
+    ``ValueError`` from a broadcast of the per-compound centre of mass
+    against the per-atom masses, and the latter silently ignored ``compound``
+    and returned the value for the whole group (Issue #5668).
+    """
+
+    @pytest.fixture()
+    def unequal_universe(self):
+        # 4 residues with 2, 5, 3 and 6 atoms in two segments, so that the
+        # compounds do not all have the same size
+        counts = [2, 5, 3, 6]
+        n_residues = len(counts)
+        n_atoms = sum(counts)
+        u = mda.Universe.empty(
+            n_atoms,
+            n_residues=n_residues,
+            n_segments=2,
+            atom_resindex=np.repeat(np.arange(n_residues), counts),
+            residue_segindex=np.array([0, 0, 1, 1]),
+            trajectory=True,
+        )
+        rng = np.random.default_rng(42)
+        u.add_TopologyAttr("masses", rng.random(n_atoms) + 1.0)
+        u.add_TopologyAttr("resids", np.arange(1, n_residues + 1))
+        u.add_TopologyAttr("segids", np.array(["A", "B"]))
+        u.atoms.positions = rng.random((n_atoms, 3)) * 10
+        starts = np.concatenate([[0], np.cumsum(counts)])
+        return u, starts
+
+    def test_moment_of_inertia_compound(self, unequal_universe):
+        u, _ = unequal_universe
+        moi = u.atoms.moment_of_inertia(compound="residues")
+        assert moi.shape == (3, 3)
+
+        # the tensor is taken about the mass-weighted centre of the compounds
+        com = u.atoms.center_of_mass(compound="residues")
+        weights = u.atoms.accumulate("masses", compound="residues")
+        com_all = np.average(com, axis=0, weights=weights)
+        pos = u.atoms.positions - com_all
+        masses = u.atoms.masses
+        ref = np.array(
+            [
+                [
+                    (
+                        masses
+                        * (
+                            (pos**2).sum(axis=1) * (i == j)
+                            - pos[:, i] * pos[:, j]
+                        )
+                    ).sum()
+                    for j in range(3)
+                ]
+                for i in range(3)
+            ]
+        )
+        assert_allclose(moi, ref, atol=1e-10)
+
+    @pytest.mark.parametrize("compound", ("residues", "segments"))
+    def test_radius_of_gyration_compound(self, unequal_universe, compound):
+        u, starts = unequal_universe
+        result = u.atoms.radius_of_gyration(compound=compound)
+        if compound == "residues":
+            groups = [
+                u.atoms[starts[i] : starts[i + 1]]
+                for i in range(len(starts) - 1)
+            ]
+        else:
+            groups = [segment.atoms for segment in u.segments]
+        ref = np.array([group.radius_of_gyration() for group in groups])
+        assert result.shape == ref.shape
+        assert_allclose(result, ref, atol=1e-12)
+
+    def test_radius_of_gyration_compound_residuegroup(self, unequal_universe):
+        u, starts = unequal_universe
+        result = u.residues[:3].radius_of_gyration(compound="residues")
+        ref = [
+            u.atoms[starts[i] : starts[i + 1]].radius_of_gyration()
+            for i in range(3)
+        ]
+        assert_allclose(result, ref, atol=1e-12)
+
+    def test_radius_of_gyration_unknown_kwarg(self, unequal_universe):
+        u, _ = unequal_universe
+        with pytest.raises(TypeError):
+            u.atoms.radius_of_gyration(compund="residues")
+
+    @pytest.mark.parametrize("compound", ("group", "residues"))
+    def test_radius_of_gyration_unwrap(self, compound):
+        # unwrap needs bonds, so this uses the same universe as TestUnwrapFlag
+        u = UnWrapUniverse(is_triclinic=False)
+        group = u.atoms[31:39]
+        group.masses = [100.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+        kwargs = {} if compound == "group" else {"compound": compound}
+        result = group.radius_of_gyration(unwrap=True, **kwargs)
+        expected = np.sqrt(
+            np.sum(group.gyration_moments(unwrap=True, **kwargs), axis=-1)
+        )
+        assert_allclose(result, expected, atol=1e-10)
+
+
 class TestPBCFlag(object):
 
     prec = 3
