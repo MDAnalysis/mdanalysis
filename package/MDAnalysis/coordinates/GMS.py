@@ -198,7 +198,8 @@ class GMSReader(base.ReaderBase):
         flag = 0
         counter = 0
 
-        for line in self.outfile:
+        # File iteration disables tell(), which pickling needs to resume here.
+        for line in iter(self.outfile.readline, ""):
             if self.runtyp == "optimize":
                 if (flag == 0) and (
                     re.match(r"^.NSERCH=.*", line) is not None

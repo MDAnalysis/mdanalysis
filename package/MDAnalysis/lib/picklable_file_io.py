@@ -236,7 +236,7 @@ class TextIOPicklable(io.TextIOWrapper):
     def __reduce_ex__(self, prot):
         try:
             curr_loc = self.tell()
-        # some readers (e.g. GMS) disable tell() due to using next()
+        # Iterating over a text file with next() can disable tell().
         except OSError:
             curr_loc = None
         try:

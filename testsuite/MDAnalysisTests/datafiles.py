@@ -319,6 +319,7 @@ __all__ = [
     "COORDINATES_TNG",
     "COORDINATES_H5MD",
     "COORDINATES_DCD",
+    "COORDINATES_GMS",
     "COORDINATES_TOPOLOGY",
     "NUCLsel",
     "GRO_empty_atom",
@@ -446,6 +447,7 @@ COORDINATES_TRR = (_data_ref / "coordinates/test.trr").as_posix()
 COORDINATES_TNG = (_data_ref / "coordinates/test.tng").as_posix()
 COORDINATES_H5MD = (_data_ref / "coordinates/test.h5md").as_posix()
 COORDINATES_DCD = (_data_ref / "coordinates/test.dcd").as_posix()
+COORDINATES_GMS = (_data_ref / "coordinates/test.gms").as_posix()
 COORDINATES_TOPOLOGY = (_data_ref / "coordinates/test_topology.pdb").as_posix()
 
 PSF = (_data_ref / "adk.psf").as_posix()

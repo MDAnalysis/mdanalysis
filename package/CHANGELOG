@@ -16,12 +16,14 @@ The rules for this file:
 -------------------------------------------------------------------------------
 ??/??/?? IAlibay, sumitsaraswat362, BradyAJohnston, carlosvega, erikfransson,
          orbeckst, jberg5, jpkrowe, javin1106, thebhavye, tanmaysainighy,
-         srikarjy, amruthesht, RMeli, Athul-205
+         srikarjy, amruthesht, RMeli, Athul-205, HeeraThakurrr
 
 
  * 2.12.0
 
 Fixes
+ * Fixed `GMSReader` returning coordinates from the first frame when
+   advancing a trajectory after unpickling (part of Issue #516).
  * Fixed residue indexing in `closeContactGNMAnalysis` for non-contiguous
    residue selections, ensuring that the Kirchhoff matrix uses local indices
    for selected residues (Issue #5627).
