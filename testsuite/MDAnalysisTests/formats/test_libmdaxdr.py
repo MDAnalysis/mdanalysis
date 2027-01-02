@@ -191,8 +191,7 @@ class TestCommonAPI(object):
     os.name != "posix", reason="requires POSIX file descriptors"
 )
 def test_close_failure_raises_ioerror(xdrfile, fname):
-    script = textwrap.dedent(
-        """
+    script = textwrap.dedent("""
         import os
         import sys
 
@@ -219,8 +218,7 @@ def test_close_failure_raises_ioerror(xdrfile, fname):
             assert "XDR error = close" in str(err)
         else:
             raise AssertionError("close() did not raise IOError")
-        """
-    )
+        """)
     env = os.environ.copy()
     existing_pythonpath = env.get("PYTHONPATH")
     env["PYTHONPATH"] = os.pathsep.join(
