@@ -493,7 +493,9 @@ class closeContactGNMAnalysis(GNMAnalysis):
     def generate_kirchoff(self):
         nresidues = self.ca.n_residues
         positions = self.ca.positions
-        residue_index_map = self.ca.resindices.copy()
+        residue_index_map = np.searchsorted(
+            self.ca.residues.resindices, self.ca.resindices
+        )
         matrix = np.zeros((nresidues, nresidues), dtype=np.float64)
 
         # cache sqrt of residue sizes (slow) so that sr[i]*sr[j] == sqrt(r[i]*r[j])
