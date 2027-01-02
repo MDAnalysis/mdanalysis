@@ -224,7 +224,9 @@ def test_close_failure_raises_ioerror(xdrfile, fname):
     env = os.environ.copy()
     existing_pythonpath = env.get("PYTHONPATH")
     env["PYTHONPATH"] = os.pathsep.join(
-        path for path in (os.pathsep.join(sys.path), existing_pythonpath) if path
+        path
+        for path in (os.pathsep.join(sys.path), existing_pythonpath)
+        if path
     )
     result = subprocess.run(
         [sys.executable, "-c", script, str(fname), xdrfile.__name__],
