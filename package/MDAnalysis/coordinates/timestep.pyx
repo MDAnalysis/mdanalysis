@@ -491,9 +491,9 @@ cdef class Timestep:
         --------
         The unitcell for a given system can be queried as either three
         vector lengths followed by their respective angles, or as three
-        triclinic vectors. Both ``dimensions`` and ``triclinic_dimensions``
+        triclinic vectors. These usually come from the trajectory or
+        topology file, but both ``dimensions`` and ``triclinic_dimensions``
         can also be set manually::
-
         >>> import MDAnalysis as mda
         >>> ts = mda.coordinates.base.Timestep(10)
         >>> ts.dimensions = [13., 14., 15., 90., 90., 90.]
