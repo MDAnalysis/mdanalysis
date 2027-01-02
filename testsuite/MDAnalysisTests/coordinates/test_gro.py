@@ -44,8 +44,8 @@ from MDAnalysisTests.datafiles import (
     PDB_closed,
 )
 from numpy.testing import (
-    assert_almost_equal,
     assert_equal,
+    assert_allclose,
 )
 import pytest
 from io import StringIO
@@ -72,10 +72,11 @@ class TestGROReaderOld(RefAdK):
 
     def test_coordinates(self, universe):
         A10CA = universe.select_atoms("name CA")[10]
-        assert_almost_equal(
+        assert_allclose(
             A10CA.position,
             self.ref_coordinates["A10CA"],
-            self.prec,
+            rtol=0,
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="wrong coordinates for A10:CA",
         )
 
@@ -86,10 +87,11 @@ class TestGROReaderOld(RefAdK):
         NTERM = universe.select_atoms("name N")[0]
         CTERM = universe.select_atoms("name C")[-1]
         d = mda.lib.mdamath.norm(NTERM.position - CTERM.position)
-        assert_almost_equal(
+        assert_allclose(
             d,
             self.ref_distances["endtoend"],
-            self.prec - 1,
+            rtol=0,
+            atol=1.5 * 10 ** (-(self.prec - 1)),
             err_msg="distance between M1:N and G214:C",
         )
 
@@ -102,10 +104,11 @@ class TestGROReaderOld(RefAdK):
         )
 
     def test_unitcell(self, universe):
-        assert_almost_equal(
+        assert_allclose(
             universe.trajectory.ts.dimensions,
             self.ref_unitcell,
-            self.prec,
+            rtol=0,
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="unit cell dimensions (rhombic dodecahedron)",
         )
 
@@ -122,10 +125,11 @@ class TestGROReaderNoConversionOld(RefAdK):
         # we loaded with convert_units=False
         A10CA = universe.select_atoms("name CA")[10]
         # coordinates in nm
-        assert_almost_equal(
+        assert_allclose(
             A10CA.position,
             RefAdK.ref_coordinates["A10CA"] / 10.0,
-            self.prec,
+            rtol=0,
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="wrong native coordinates " "(in nm) for A10:CA",
         )
 
@@ -140,35 +144,39 @@ class TestGROReaderNoConversionOld(RefAdK):
         CTERM = universe.select_atoms("name C")[-1]
         d = mda.lib.mdamath.norm(NTERM.position - CTERM.position)
         # coordinates in nm
-        assert_almost_equal(
+        assert_allclose(
             d,
             RefAdK.ref_distances["endtoend"] / 10.0,
-            self.prec - 1,
+            rtol=0,
+            atol=1.5 * 10 ** (-(self.prec - 1)),
             err_msg="distance between M1:N " "and G214:C",
         )
 
     def test_unitcell(self, universe):
         # lengths in A : convert to nm
-        assert_almost_equal(
+        assert_allclose(
             universe.trajectory.ts.dimensions[:3],
             self.ref_unitcell[:3] / 10.0,
-            self.prec,
+            rtol=0,
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="unit cell A,B,C (rhombic dodecahedron)",
         )
         # angles should not have changed
-        assert_almost_equal(
+        assert_allclose(
             universe.trajectory.ts.dimensions[3:],
             self.ref_unitcell[3:],
-            self.prec,
+            rtol=0,
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="unit cell alpha,beta,gamma (rhombic dodecahedron)",
         )
 
     def test_volume(self, universe):
         # ref lengths in A (which was originally converted from nm)
-        assert_almost_equal(
+        assert_allclose(
             universe.trajectory.ts.volume,
             self.ref_volume / 1000.0,
-            3,
+            rtol=0,
+            atol=1.5e-3,
             err_msg="wrong volume for unitcell (rhombic dodecahedron)",
         )
 
@@ -227,7 +235,9 @@ class TestGROWriter(BaseWriterTest):
             u.atoms.write(outfile)
 
             u2 = mda.Universe(outfile)
-            assert_almost_equal(u.atoms.velocities, u2.atoms.velocities)
+            assert_allclose(
+                u.atoms.velocities, u2.atoms.velocities, rtol=0, atol=1.5e-7
+            )
 
     def test_write_no_resnames(self, u_no_resnames, ref, tmpdir):
         outfile = "write-no-resnames-test." + ref.ext

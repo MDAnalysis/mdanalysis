@@ -24,7 +24,10 @@ import sys
 from unittest.mock import patch
 import pytest
 import numpy as np
-from numpy.testing import assert_equal, assert_almost_equal, assert_allclose
+from numpy.testing import (
+    assert_equal,
+    assert_allclose,
+)
 import itertools
 from itertools import combinations_with_replacement as comb
 from types import ModuleType
@@ -33,7 +36,10 @@ import numpy as np
 import pytest
 from MDAnalysis.lib import distances, mdamath
 from MDAnalysis.tests.datafiles import DCD, PSF, TRIC
-from numpy.testing import assert_allclose, assert_almost_equal, assert_equal
+from numpy.testing import (
+    assert_allclose,
+    assert_equal,
+)
 from MDAnalysisTests.util import distopia_conditional_backend
 
 
@@ -339,7 +345,7 @@ class TestCappedDistances(object):
                 assert d_ref < 0.2
                 if min_cutoff is not None:
                     assert d_ref > min_cutoff
-                assert_almost_equal(d, d_ref, decimal=6)
+                assert_allclose(d, d_ref, rtol=0, atol=1.5e-6)
         else:
             for i, j in pairs:
                 d_ref = ref[i, j]
@@ -446,7 +452,7 @@ class TestDistanceArray(object):
         _, all, ref, _ = request.getfixturevalue(pos)
 
         d = distances.distance_array(ref, all, backend=backend)
-        assert_almost_equal(
+        assert_allclose(
             d,
             np.array(
                 [
@@ -458,6 +464,8 @@ class TestDistanceArray(object):
                     ]
                 ]
             ),
+            rtol=0,
+            atol=1.5e-7,
         )
 
     # cycle through combinations of numpy array and AtomGroup
@@ -470,7 +478,7 @@ class TestDistanceArray(object):
         _, _, ref_val, _ = request.getfixturevalue(pos0)
         _, points_val, _, _ = request.getfixturevalue(pos1)
         d = distances.distance_array(ref_val, points_val, backend=backend)
-        assert_almost_equal(
+        assert_allclose(
             d,
             np.array(
                 [
@@ -482,6 +490,8 @@ class TestDistanceArray(object):
                     ]
                 ]
             ),
+            rtol=0,
+            atol=1.5e-7,
         )
 
     # test both AtomGroup and numpy array
@@ -492,9 +502,11 @@ class TestDistanceArray(object):
 
         d = distances.distance_array(ref, all, box=box, backend=backend)
 
-        assert_almost_equal(
+        assert_allclose(
             d,
             np.array([[0.0, 0.0, 0.0, self._dist(points[3], ref=[1, 1, 2])]]),
+            rtol=0,
+            atol=1.5e-7,
         )
 
     # cycle through combinations of numpy array and AtomGroup
@@ -509,9 +521,11 @@ class TestDistanceArray(object):
         d = distances.distance_array(
             ref_val, points_val, box=box, backend=backend
         )
-        assert_almost_equal(
+        assert_allclose(
             d,
             np.array([[0.0, 0.0, 0.0, self._dist(points[3], ref=[1, 1, 2])]]),
+            rtol=0,
+            atol=1.5e-7,
         )
 
     def test_PBC2(self, backend):
@@ -529,12 +543,9 @@ class TestDistanceArray(object):
         ref = mindist(a, b, box[:3])
         val = distances.distance_array(a, b, box=box, backend=backend)[0, 0]
 
-        assert_almost_equal(
-            val,
-            ref,
-            decimal=6,
-            err_msg="Issue 151 not correct (PBC in distance array)",
-        )
+        assert val == pytest.approx(
+            ref, abs=1.5e-6
+        ), "Issue 151 not correct (PBC in distance array)"
 
 
 def test_distance_array_overflow_exception():
@@ -600,18 +611,12 @@ class TestDistanceArrayDCD_TRIC(object):
         assert_equal(
             d.shape, (3341, 3341), "wrong shape (should be" "(Natoms,Natoms))"
         )
-        assert_almost_equal(
-            d.min(),
-            0.11981228170520701,
-            self.prec,
-            err_msg="wrong minimum distance value",
-        )
-        assert_almost_equal(
-            d.max(),
-            53.572192429459619,
-            self.prec,
-            err_msg="wrong maximum distance value",
-        )
+        assert d.min() == pytest.approx(
+            0.11981228170520701, abs=1.5 * 10 ** (-self.prec)
+        ), "wrong minimum distance value"
+        assert d.max() == pytest.approx(
+            53.572192429459619, abs=1.5 * 10 ** (-self.prec)
+        ), "wrong maximum distance value"
 
     def test_outarray(self, DCD_Universe, backend):
         U = DCD_Universe
@@ -628,18 +633,12 @@ class TestDistanceArrayDCD_TRIC(object):
             (natoms, natoms),
             "wrong shape, should be" " (Natoms,Natoms) entries",
         )
-        assert_almost_equal(
-            d.min(),
-            0.11981228170520701,
-            self.prec,
-            err_msg="wrong minimum distance value",
-        )
-        assert_almost_equal(
-            d.max(),
-            53.572192429459619,
-            self.prec,
-            err_msg="wrong maximum distance value",
-        )
+        assert d.min() == pytest.approx(
+            0.11981228170520701, abs=1.5 * 10 ** (-self.prec)
+        ), "wrong minimum distance value"
+        assert d.max() == pytest.approx(
+            53.572192429459619, abs=1.5 * 10 ** (-self.prec)
+        ), "wrong maximum distance value"
 
     def test_periodic(self, DCD_Universe, backend):
         # boring with the current dcd as that has no PBC
@@ -657,18 +656,12 @@ class TestDistanceArrayDCD_TRIC(object):
             (3341, 3341),
             "should be square matrix with" " Natoms entries",
         )
-        assert_almost_equal(
-            d.min(),
-            0.11981228170520701,
-            self.prec,
-            err_msg="wrong minimum distance value with PBC",
-        )
-        assert_almost_equal(
-            d.max(),
-            53.572192429459619,
-            self.prec,
-            err_msg="wrong maximum distance value with PBC",
-        )
+        assert d.min() == pytest.approx(
+            0.11981228170520701, abs=1.5 * 10 ** (-self.prec)
+        ), "wrong minimum distance value with PBC"
+        assert d.max() == pytest.approx(
+            53.572192429459619, abs=1.5 * 10 ** (-self.prec)
+        ), "wrong maximum distance value with PBC"
 
     def test_atomgroup_simple(self, DCD_Universe, DCD_Universe2, backend):
         # need two copies as moving ts updates underlying array on atomgroup
@@ -685,18 +678,12 @@ class TestDistanceArrayDCD_TRIC(object):
         assert_equal(
             d.shape, (3341, 3341), "wrong shape (should be" " (Natoms,Natoms))"
         )
-        assert_almost_equal(
-            d.min(),
-            0.11981228170520701,
-            self.prec,
-            err_msg="wrong minimum distance value",
-        )
-        assert_almost_equal(
-            d.max(),
-            53.572192429459619,
-            self.prec,
-            err_msg="wrong maximum distance value",
-        )
+        assert d.min() == pytest.approx(
+            0.11981228170520701, abs=1.5 * 10 ** (-self.prec)
+        ), "wrong minimum distance value"
+        assert d.max() == pytest.approx(
+            53.572192429459619, abs=1.5 * 10 ** (-self.prec)
+        ), "wrong maximum distance value"
 
     # check no box and ortho box types and some slices
     @pytest.mark.parametrize("box", [None, [50, 50, 50, 90, 90, 90]])
@@ -766,18 +753,12 @@ class TestSelfDistanceArrayDCD_TRIC(object):
         assert_equal(
             d.shape, (N,), "wrong shape (should be (Natoms*(Natoms-1)/2,))"
         )
-        assert_almost_equal(
-            d.min(),
-            0.92905562402529318,
-            self.prec,
-            err_msg="wrong minimum distance value",
-        )
-        assert_almost_equal(
-            d.max(),
-            52.4702570624190590,
-            self.prec,
-            err_msg="wrong maximum distance value",
-        )
+        assert d.min() == pytest.approx(
+            0.92905562402529318, abs=1.5 * 10 ** (-self.prec)
+        ), "wrong minimum distance value"
+        assert d.max() == pytest.approx(
+            52.4702570624190590, abs=1.5 * 10 ** (-self.prec)
+        ), "wrong maximum distance value"
 
     def test_outarray(self, DCD_Universe, backend):
         U = DCD_Universe
@@ -791,18 +772,12 @@ class TestSelfDistanceArrayDCD_TRIC(object):
         assert_equal(
             d.shape, (N,), "wrong shape (should be (Natoms*(Natoms-1)/2,))"
         )
-        assert_almost_equal(
-            d.min(),
-            0.92905562402529318,
-            self.prec,
-            err_msg="wrong minimum distance value",
-        )
-        assert_almost_equal(
-            d.max(),
-            52.4702570624190590,
-            self.prec,
-            err_msg="wrong maximum distance value",
-        )
+        assert d.min() == pytest.approx(
+            0.92905562402529318, abs=1.5 * 10 ** (-self.prec)
+        ), "wrong minimum distance value"
+        assert d.max() == pytest.approx(
+            52.4702570624190590, abs=1.5 * 10 ** (-self.prec)
+        ), "wrong maximum distance value"
 
     def test_periodic(self, DCD_Universe, backend):
         # boring with the current dcd as that has no PBC
@@ -818,18 +793,12 @@ class TestSelfDistanceArrayDCD_TRIC(object):
         assert_equal(
             d.shape, (N,), "wrong shape (should be (Natoms*(Natoms-1)/2,))"
         )
-        assert_almost_equal(
-            d.min(),
-            0.92905562402529318,
-            self.prec,
-            err_msg="wrong minimum distance value with PBC",
-        )
-        assert_almost_equal(
-            d.max(),
-            52.4702570624190590,
-            self.prec,
-            err_msg="wrong maximum distance value with PBC",
-        )
+        assert d.min() == pytest.approx(
+            0.92905562402529318, abs=1.5 * 10 ** (-self.prec)
+        ), "wrong minimum distance value with PBC"
+        assert d.max() == pytest.approx(
+            52.4702570624190590, abs=1.5 * 10 ** (-self.prec)
+        ), "wrong maximum distance value with PBC"
 
     def test_atomgroup_simple(self, DCD_Universe, backend):
         U = DCD_Universe
@@ -841,18 +810,12 @@ class TestSelfDistanceArrayDCD_TRIC(object):
         assert_equal(
             d.shape, (N,), "wrong shape (should be" " (Natoms*(Natoms-1)/2,))"
         )
-        assert_almost_equal(
-            d.min(),
-            0.92905562402529318,
-            self.prec,
-            err_msg="wrong minimum distance value",
-        )
-        assert_almost_equal(
-            d.max(),
-            52.4702570624190590,
-            self.prec,
-            err_msg="wrong maximum distance value",
-        )
+        assert d.min() == pytest.approx(
+            0.92905562402529318, abs=1.5 * 10 ** (-self.prec)
+        ), "wrong minimum distance value"
+        assert d.max() == pytest.approx(
+            52.4702570624190590, abs=1.5 * 10 ** (-self.prec)
+        ), "wrong maximum distance value"
 
     # check no box and ortho box types and some slices
     @pytest.mark.parametrize("box", [None, [50, 50, 50, 90, 90, 90]])
@@ -956,16 +919,18 @@ class TestTriclinicDistances(object):
         R_mol2 = distances.transform_StoR(S_mol2, box, backend=backend)
         R_np2 = np.dot(S_mol2, tri_vec_box)
 
-        assert_almost_equal(
+        assert_allclose(
             R_mol1,
             R_np1,
-            self.prec,
+            rtol=0,
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="StoR transform failed for S_mol1",
         )
-        assert_almost_equal(
+        assert_allclose(
             R_mol2,
             R_np2,
-            self.prec,
+            rtol=0,
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="StoR transform failed for S_mol2",
         )
 
@@ -973,16 +938,18 @@ class TestTriclinicDistances(object):
         S_test1 = distances.transform_RtoS(R_mol1, box, backend=backend)
         S_test2 = distances.transform_RtoS(R_mol2, box, backend=backend)
 
-        assert_almost_equal(
+        assert_allclose(
             S_test1,
             S_mol1,
-            self.prec,
+            rtol=0,
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="Round trip 1 failed in transform",
         )
-        assert_almost_equal(
+        assert_allclose(
             S_test2,
             S_mol2,
-            self.prec,
+            rtol=0,
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="Round trip 2 failed in transform",
         )
 
@@ -1009,10 +976,11 @@ class TestTriclinicDistances(object):
                 manual[distpos] = Rij  # and done, phew
                 distpos += 1
 
-        assert_almost_equal(
+        assert_allclose(
             dists,
             manual,
-            self.prec,
+            rtol=0,
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="self_distance_array failed with input 1",
         )
 
@@ -1037,10 +1005,11 @@ class TestTriclinicDistances(object):
                 manual[distpos] = Rij  # and done, phew
                 distpos += 1
 
-        assert_almost_equal(
+        assert_allclose(
             dists,
             manual,
-            self.prec,
+            rtol=0,
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="self_distance_array failed with input 2",
         )
 
@@ -1067,8 +1036,12 @@ class TestTriclinicDistances(object):
                 Rij = np.linalg.norm(Rij)  # find norm of Rij vector
                 manual[i][j] = Rij
 
-        assert_almost_equal(
-            dists, manual, self.prec, err_msg="distance_array failed with box"
+        assert_allclose(
+            dists,
+            manual,
+            rtol=0,
+            atol=1.5 * 10 ** (-self.prec),
+            err_msg="distance_array failed with box",
         )
 
     @pytest.mark.parametrize("backend", distopia_conditional_backend())
@@ -1079,10 +1052,11 @@ class TestTriclinicDistances(object):
             S_mol1, S_mol2, box=box, backend=backend
         )
 
-        assert_almost_equal(
+        assert_allclose(
             dists,
             results,
-            self.prec,
+            rtol=0,
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="distance_array failed to retrieve PBC distance",
         )
 
@@ -1096,7 +1070,7 @@ class TestTriclinicDistances(object):
         dist = distances.distance_array(
             point_a, point_b, box=box, backend=backend
         )
-        assert_almost_equal(dist[0, 0], 1)
+        assert_allclose(dist[0, 0], 1, rtol=0, atol=1.5e-7)
         # check that our distance is different from the wassenaar distance as
         # expected.
         assert np.linalg.norm(point_a - point_b) != dist[0, 0]
@@ -1275,32 +1249,48 @@ class TestCythonFunctions(object):
         )
         dists_pbc = distances.calc_bonds(a, b, box=box, backend=backend)
         # tests 0 length
-        assert_almost_equal(
-            dists[0], 0.0, self.prec, err_msg="Zero length calc_bonds fail"
+        assert_allclose(
+            dists[0],
+            0.0,
+            rtol=0,
+            atol=1.5 * 10 ** (-self.prec),
+            err_msg="Zero length calc_bonds fail",
         )
-        assert_almost_equal(
+        assert_allclose(
             dists[1],
             1.7320508075688772,
-            self.prec,
+            rtol=0,
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="Standard length calc_bonds fail",
         )  # arbitrary length check
         # PBC checks, 2 without, 2 with
-        assert_almost_equal(
-            dists[2], 11.0, self.prec, err_msg="PBC check #1 w/o box"
+        assert_allclose(
+            dists[2],
+            11.0,
+            rtol=0,
+            atol=1.5 * 10 ** (-self.prec),
+            err_msg="PBC check #1 w/o box",
         )  # pbc check 1, subtract single box length
-        assert_almost_equal(
-            dists_pbc[2], 1.0, self.prec, err_msg="PBC check #1 with box"
+        assert_allclose(
+            dists_pbc[2],
+            1.0,
+            rtol=0,
+            atol=1.5 * 10 ** (-self.prec),
+            err_msg="PBC check #1 with box",
         )
-        assert_almost_equal(
+        assert_allclose(
             dists[3],
             104.26888318,
-            self.prec,  # pbc check 2, subtract multiple box
+            rtol=0,
+            atol=1.5
+            * 10 ** (-self.prec),  # pbc check 2, subtract multiple box
             err_msg="PBC check #2 w/o box",
         )  # lengths in all directions
-        assert_almost_equal(
+        assert_allclose(
             dists_pbc[3],
             3.46410072,
-            self.prec,
+            rtol=0,
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="PBC check #w with box",
         )
 
@@ -1319,8 +1309,12 @@ class TestCythonFunctions(object):
         distances.calc_bonds(c0, c1, result=result, backend=backend)
         expected = np.ones(N, dtype=dtype) * 3 ** (1 / 2)
         # test the result array is updated in place
-        assert_almost_equal(
-            result, expected, self.prec, err_msg="calc_bonds inplace failed"
+        assert_allclose(
+            result,
+            expected,
+            rtol=0,
+            atol=1.5 * 10 ** (-self.prec),
+            err_msg="calc_bonds inplace failed",
         )
 
     @pytest.mark.parametrize("backend", distopia_conditional_backend())
@@ -1358,10 +1352,11 @@ class TestCythonFunctions(object):
         a, b, c, d = convert_position_dtype_if_ndarray(a, b, c, d, dtype)
         dists = distances.calc_bonds(a, b, box=triclinic_box, backend=backend)
         reference = np.array([0.0, 1.7320508, 1.4142136, 2.82842712])
-        assert_almost_equal(
+        assert_allclose(
             dists,
             reference,
-            self.prec,
+            rtol=0,
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="calc_bonds with triclinic box failed",
         )
 
@@ -1385,7 +1380,9 @@ class TestCythonFunctions(object):
 
         reference = 2.0 if periodic else np.linalg.norm(coords[0] - coords[1])
 
-        assert_almost_equal(result, reference, decimal=self.prec)
+        assert_allclose(
+            result, reference, rtol=0, atol=1.5 * 10 ** (-self.prec)
+        )
 
     @pytest.mark.parametrize("dtype", (np.float32, np.float64))
     @pytest.mark.parametrize("pos", ["positions", "positions_atomgroups"])
@@ -1398,22 +1395,25 @@ class TestCythonFunctions(object):
         assert_equal(
             len(angles), 4, err_msg="calc_angles results have wrong length"
         )
-        assert_almost_equal(
+        assert_allclose(
             angles[1],
             np.pi,
-            self.prec,
+            rtol=0,
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="180 degree angle calculation failed",
         )
-        assert_almost_equal(
+        assert_allclose(
             np.rad2deg(angles[2]),
             90.0,
-            self.prec,
+            rtol=0,
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="Ninety degree angle in calc_angles failed",
         )
-        assert_almost_equal(
+        assert_allclose(
             angles[3],
             0.098174833,
-            self.prec,
+            rtol=0,
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="Small angle failed in calc_angles",
         )
 
@@ -1433,8 +1433,12 @@ class TestCythonFunctions(object):
         distances.calc_angles(c0, c1, c2, result=result, backend=backend)
         expected = np.ones(N, dtype=dtype) * np.pi
         # test the result array is updated in place
-        assert_almost_equal(
-            result, expected, self.prec, err_msg="calc_angles inplace failed"
+        assert_allclose(
+            result,
+            expected,
+            rtol=0,
+            atol=1.5 * 10 ** (-self.prec),
+            err_msg="calc_angles inplace failed",
         )
 
     @pytest.mark.parametrize("backend", distopia_conditional_backend())
@@ -1480,7 +1484,7 @@ class TestCythonFunctions(object):
         box = box if periodic else None
         result = distances.calc_angles(a, b, c, box, backend=backend)
         reference = ref if periodic else manual_angle(a, b, c)
-        assert_almost_equal(result, reference, decimal=4)
+        assert_allclose(result, reference, rtol=0, atol=1.5e-4)
 
     @pytest.mark.parametrize("dtype", (np.float32, np.float64))
     @pytest.mark.parametrize("pos", ["positions", "positions_atomgroups"])
@@ -1498,16 +1502,18 @@ class TestCythonFunctions(object):
         assert np.isnan(dihedrals[0]), "Zero length dihedral failed"
         assert np.isnan(dihedrals[1]), "Straight line dihedral failed"
         # 180 degree dihedral can be either pi or (-pi for distopia)
-        assert_almost_equal(
+        assert_allclose(
             np.abs(dihedrals[2]),
             np.pi,
-            self.prec,
+            rtol=0,
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="180 degree dihedral failed",
         )
-        assert_almost_equal(
+        assert_allclose(
             dihedrals[3],
             -0.50714064,
-            self.prec,
+            rtol=0,
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="arbitrary dihedral angle failed",
         )
 
@@ -1536,10 +1542,11 @@ class TestCythonFunctions(object):
         )
         expected = np.ones(N, dtype=dtype) * 0
         # test the result array is updated in place
-        assert_almost_equal(
+        assert_allclose(
             result,
             expected,
-            self.prec,
+            rtol=0,
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="calc_dihedrals inplace failed",
         )
 
@@ -1636,7 +1643,7 @@ class TestCythonFunctions(object):
         box = box if periodic else None
         result = distances.calc_dihedrals(a, b, c, d, box, backend=backend)
         reference = ref if periodic else manual_dihedral(a, b, c, d)
-        assert_almost_equal(abs(result), abs(reference), decimal=4)
+        assert_allclose(abs(result), abs(reference), rtol=0, atol=1.5e-4)
 
     @pytest.mark.parametrize("backend", distopia_conditional_backend())
     def test_numpy_compliance_bonds(self, positions, backend):
@@ -1646,10 +1653,11 @@ class TestCythonFunctions(object):
         bonds = distances.calc_bonds(a, b, backend=backend)
         bonds_numpy = np.array([mdamath.norm(y - x) for x, y in zip(a, b)])
 
-        assert_almost_equal(
+        assert_allclose(
             bonds,
             bonds_numpy,
-            self.prec,
+            rtol=0,
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="Cython bonds didn't match numpy calculations",
         )
 
@@ -1665,10 +1673,11 @@ class TestCythonFunctions(object):
             [mdamath.angle(x, y) for x, y in zip(vec1, vec2)]
         )
         # numpy 0 angle returns NaN rather than 0
-        assert_almost_equal(
+        assert_allclose(
             angles[1:],
             angles_numpy[1:],
-            self.prec,
+            rtol=0,
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="Cython angles didn't match numpy calcuations",
         )
 
@@ -1686,10 +1695,11 @@ class TestCythonFunctions(object):
         )
         # 180 (and 360) degree dihedral can be either pi or (-pi for distopia)
         dihedrals[2] = np.abs(dihedrals[2])
-        assert_almost_equal(
+        assert_allclose(
             dihedrals,
             dihedrals_numpy,
-            self.prec,
+            rtol=0,
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="Cython dihedrals didn't match numpy calculations",
         )
 
@@ -1739,10 +1749,11 @@ class Test_apply_PBC(object):
             DCD_universe_pos - np.floor(DCD_universe_pos / box[:3]) * box[:3]
         )
 
-        assert_almost_equal(
+        assert_allclose(
             cyth2,
             reference,
-            self.prec,
+            rtol=0,
+            atol=1.5 * 10 ** (-self.prec),
             err_msg="Ortho apply_PBC #2 failed comparison with np",
         )
 
@@ -1769,10 +1780,11 @@ class Test_apply_PBC(object):
 
         reference = numpy_PBC(positions, box)
 
-        assert_almost_equal(
+        assert_allclose(
             cyth1,
             reference,
-            decimal=4,
+            rtol=0,
+            atol=1.5e-4,
             err_msg="Triclinic apply_PBC failed comparison with np",
         )
 
@@ -1780,7 +1792,12 @@ class Test_apply_PBC(object):
         r = np.array([5.75, 0.36066014, 0.75], dtype=np.float32)
         r_in_cell = distances.apply_PBC(r, box)
 
-        assert_almost_equal([5.75, 7.3606596, 0.75], r_in_cell, self.prec)
+        assert_allclose(
+            [5.75, 7.3606596, 0.75],
+            r_in_cell,
+            rtol=0,
+            atol=1.5 * 10 ** (-self.prec),
+        )
 
     def test_coords_strictly_in_central_image_ortho(self, backend):
         box = np.array([10.1, 10.1, 10.1, 90.0, 90.0, 90.0], dtype=np.float32)
@@ -1891,12 +1908,9 @@ class TestPeriodicAngles(object):
         test4 = distances.calc_angles(a2, b2, c2, box=box, backend=backend)
 
         for val in [test1, test2, test3, test4]:
-            assert_almost_equal(
-                ref,
-                val,
-                self.prec,
-                err_msg="Min image in angle calculation failed",
-            )
+            assert val == pytest.approx(
+                ref, abs=1.5 * 10 ** (-self.prec)
+            ), "Min image in angle calculation failed"
 
     def test_dihedrals(self, positions, backend):
         a, b, c, d, box = positions
@@ -1917,12 +1931,9 @@ class TestPeriodicAngles(object):
         )
 
         for val in [test1, test2, test3, test4, test5]:
-            assert_almost_equal(
-                ref,
-                val,
-                self.prec,
-                err_msg="Min image in dihedral calculation failed",
-            )
+            assert val == pytest.approx(
+                ref, abs=1.5 * 10 ** (-self.prec)
+            ), "Min image in dihedral calculation failed"
 
 
 class TestInputUnchanged(object):
