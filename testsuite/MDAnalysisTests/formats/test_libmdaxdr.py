@@ -20,7 +20,11 @@
 # MDAnalysis: A Toolkit for the Analysis of Molecular Dynamics Simulations.
 # J. Comput. Chem. 32 (2011), 2319--2327, doi:10.1002/jcc.21787
 #
+import os
 import pickle
+import subprocess
+import sys
+import textwrap
 
 import numpy as np
 
@@ -177,6 +181,59 @@ class TestCommonAPI(object):
 
         assert reader.fname == new_reader.fname
         assert reader.tell() == new_reader.tell()
+
+
+@pytest.mark.parametrize(
+    "xdrfile, fname",
+    ((XTCFile, XTC_multi_frame), (TRRFile, TRR_multi_frame)),
+)
+@pytest.mark.skipif(
+    os.name != "posix", reason="requires POSIX file descriptors"
+)
+def test_close_failure_raises_ioerror(xdrfile, fname):
+    script = textwrap.dedent(
+        """
+        import os
+        import sys
+
+        from MDAnalysis.lib.formats.libmdaxdr import TRRFile, XTCFile
+
+        path = sys.argv[1]
+        xdrfile = {"XTCFile": XTCFile, "TRRFile": TRRFile}[sys.argv[2]]
+        reader = xdrfile(path)
+        target = os.stat(path)
+        for fd in range(3, 256):
+            try:
+                info = os.fstat(fd)
+            except OSError:
+                continue
+            if (info.st_dev, info.st_ino) == (target.st_dev, target.st_ino):
+                os.close(fd)
+                break
+        else:
+            raise AssertionError("could not find the XDR file descriptor")
+
+        try:
+            reader.close()
+        except IOError as err:
+            assert "XDR error = close" in str(err)
+        else:
+            raise AssertionError("close() did not raise IOError")
+        """
+    )
+    env = os.environ.copy()
+    existing_pythonpath = env.get("PYTHONPATH")
+    env["PYTHONPATH"] = os.pathsep.join(
+        path for path in (os.pathsep.join(sys.path), existing_pythonpath) if path
+    )
+    result = subprocess.run(
+        [sys.executable, "-c", script, str(fname), xdrfile.__name__],
+        capture_output=True,
+        text=True,
+        env=env,
+        timeout=30,
+    )
+    assert result.returncode == 0, result.stderr
 
 
 @pytest.mark.parametrize(
