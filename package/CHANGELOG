@@ -16,12 +16,13 @@ The rules for this file:
 -------------------------------------------------------------------------------
 ??/??/?? IAlibay, sumitsaraswat362, BradyAJohnston, carlosvega, erikfransson,
          orbeckst, jberg5, jpkrowe, javin1106, thebhavye, tanmaysainighy,
-         srikarjy, amruthesht, RMeli, Athul-205
-
+         srikarjy, amruthesht, RMeli, Athul-205, CheeseCakeyy
 
  * 2.12.0
 
 Fixes
+ * Fixed `MemoryReader.timeseries()` raising an `AttributeError` when the
+   new `atomgroup` argument was given a subset of atoms (Issue #5651)
  * Fixed residue indexing in `closeContactGNMAnalysis` for non-contiguous
    residue selections, ensuring that the Kirchhoff matrix uses local indices
    for selected residues (Issue #5627).

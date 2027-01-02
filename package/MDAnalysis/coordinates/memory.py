@@ -614,7 +614,7 @@ class MemoryReader(base.ProtoReader):
                     "Timeseries requires at least one atom " "to analyze"
                 )
             # If selection is specified, return a copy
-            return array.take(asel.indices, a_index)
+            return array.take(atomgroup.indices, a_index)
 
     def _read_next_timestep(self, ts=None):
         """copy next frame into timestep"""
