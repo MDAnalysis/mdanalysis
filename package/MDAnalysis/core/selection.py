@@ -105,14 +105,14 @@ def grab_not_keywords(tokens):
 
     Examples
     --------
-    grab_not_keywords(['H', 'and','resname', 'MET'])
-    >>> ['H']
-
-    grab_not_keywords(['H', 'Ca', 'N', 'and','resname', 'MET'])
-    >>> ['H', 'Ca' ,'N']
-
-    grab_not_keywords(['and','resname', 'MET'])
-    >>> []
+    >>> from collections import deque
+    >>> from MDAnalysis.core.selection import grab_not_keywords
+    >>> grab_not_keywords(deque(['H', 'and', 'resname', 'MET']))
+    ['H']
+    >>> grab_not_keywords(deque(['H', 'Ca', 'N', 'and', 'resname', 'MET']))
+    ['H', 'Ca', 'N']
+    >>> grab_not_keywords(deque(['and', 'resname', 'MET']))
+    []
     """
     values = []
     while not is_keyword(tokens[0]):
@@ -136,8 +136,9 @@ def join_separated_values(values):
 
     Examples
     --------
-    join_separated_values(['37', 'to', '22'])
-    >>> ['37 to 22']
+    >>> from MDAnalysis.core.selection import join_separated_values
+    >>> join_separated_values(['37', 'to', '22'])
+    ['37 to 22']
 
     .. versionadded:: 2.0.0
     """
