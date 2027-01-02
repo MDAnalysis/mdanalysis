@@ -490,20 +490,21 @@ cdef class Timestep:
         Examples
         --------
         The unitcell for a given system can be queried as either three
-        vectors lengths followed by their respective angle, or as three
-        triclinic vectors.
-
-          >>> ts.dimensions
-          array([ 13.,  14.,  15.,  90.,  90.,  90.], dtype=float32)
-          >>> ts.triclinic_dimensions
-          array([[ 13.,   0.,   0.],
-                 [  0.,  14.,   0.],
-                 [  0.,   0.,  15.]], dtype=float32)
-
-        Setting the attribute also works::
-
-          >>> ts.triclinic_dimensions = [[15, 0, 0], [5, 15, 0], [5, 5, 15]]
-          >>> ts.dimensions
+        vector lengths followed by their respective angles, or as three
+        triclinic vectors. These usually come from the trajectory or
+        topology file, but both ``dimensions`` and ``triclinic_dimensions``
+        can also be set manually::
+        >>> import MDAnalysis as mda
+        >>> ts = mda.coordinates.base.Timestep(10)
+        >>> ts.dimensions = [13., 14., 15., 90., 90., 90.]
+        >>> ts.dimensions
+        array([13., 14., 15., 90., 90., 90.], dtype=float32)
+        >>> ts.triclinic_dimensions
+        array([[13.,  0.,  0.],
+               [ 0., 14.,  0.],
+               [ 0.,  0., 15.]], dtype=float32)
+        >>> ts.triclinic_dimensions = [[15, 0, 0], [5, 15, 0], [5, 5, 15]]
+        >>> ts.dimensions
           array([ 15.        ,  15.81138802,  16.58312416,  67.58049774,
                   72.45159912,  71.56504822], dtype=float32)
 
