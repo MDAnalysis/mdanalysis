@@ -150,7 +150,7 @@ cdef class _XDRFile:
             self.is_open = False
             if res != EOK:
                 raise IOError('Couldn\'t close file: {}  XDR error = {}'.format(
-                    self.fname, error_message[res]))
+                    self.fname, error_message[ECLOSE]))
         # forget old offsets in case we open a different file with the same instance.
         self._has_offsets = False
         return True

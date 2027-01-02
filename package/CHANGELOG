@@ -22,6 +22,8 @@ The rules for this file:
  * 2.12.0
 
 Fixes
+ * Closing an XTC or TRR file now reports an `IOError` instead of potentially
+   segfaulting when the underlying `fclose` call fails (Issue #5664).
  * Fixed residue indexing in `closeContactGNMAnalysis` for non-contiguous
    residue selections, ensuring that the Kirchhoff matrix uses local indices
    for selected residues (Issue #5627).
