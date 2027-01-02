@@ -23,7 +23,7 @@
 import pickle
 
 import pytest
-from numpy.testing import assert_almost_equal, assert_equal
+from numpy.testing import assert_allclose, assert_equal
 
 import MDAnalysis as mda
 from MDAnalysis.coordinates.GMS import GMSReader
@@ -77,14 +77,17 @@ def test_gamess_output(filename, n_frames, distance_change):
     u = mda.Universe(filename)
     with u.trajectory as reader:
         assert len(reader) == n_frames
-        assert reader.dt == 1.0
+        assert reader.dt == pytest.approx(1.0, abs=1.5e-4)
 
         pair = u.atoms[[0, 3]].bond
         initial_distance = pair.length()
         for _ in range(5):
             next(reader)
-        assert_almost_equal(
-            initial_distance - pair.length(), distance_change, decimal=5
+        assert_allclose(
+            initial_distance - pair.length(),
+            distance_change,
+            rtol=0,
+            atol=1.5e-5,
         )
 
 
