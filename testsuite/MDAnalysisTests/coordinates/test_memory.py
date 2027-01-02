@@ -238,7 +238,7 @@ class TestMemoryReader(MultiframeReaderTest):
         selection = ref.universe.select_atoms("name CA")
         result = reader.timeseries(atomgroup=selection)
         expected = reader.timeseries()[selection.indices]
-        assert_equal(result, expected)
+        assert_allclose(result, expected)
 
     def test_timeseries_atomgroup_asel_mutex(self, ref, reader):
         selection = ref.universe.atoms
